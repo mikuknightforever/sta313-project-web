@@ -16,7 +16,7 @@ from PIL import Image, ImageDraw, ImageEnhance
 
 OUT = Path(__file__).resolve().parents[1] / "media"
 FPS = 24
-SECONDS = 8
+SECONDS = 24
 PAPER = "#f0e0cb"
 RESAMPLE = Image.Resampling.LANCZOS
 
@@ -73,61 +73,155 @@ def map_art():
     return image
 
 
-def room_art(width, height):
-    image = Image.new("RGB", (width, height), PAPER)
+def family_art():
+    """Two larger bears and one smaller bear, in a simple family photograph."""
+    image = Image.new("RGB", (900, 660), "#a98255")
     d = ImageDraw.Draw(image)
-    # Flat geometric set: enough motion context to test the player, not a
-    # substitute for the Blender scene. Keep the top clear for HTML headings.
-    floor = int(height * .73)
-    d.rectangle((0, floor, width, height), fill="#dfc9ae")
-    d.line((0, floor, width, floor), fill="#c6ab8b", width=3)
-    sofa = (width * .19, height * .48, width * .81, height * .76)
-    d.rounded_rectangle(sofa, radius=int(width * .035), fill="#919d75")
-    d.rounded_rectangle((width * .24, height * .46, width * .76, height * .64), radius=int(width * .032), fill="#a4af86")
-    for x in (.29, .52):
-        d.rounded_rectangle((width * x, height * .60, width * (x + .19), height * .71), radius=int(width * .018), fill="#b4bd97")
-    for x in (.19, .74):
-        d.rounded_rectangle((width * x, height * .58, width * (x + .07), height * .76), radius=int(width * .023), fill="#9aa57e")
-    for x in (.25, .72):
-        d.rounded_rectangle((width * x, height * .75, width * (x + .025), height * .81), radius=3, fill="#87684e")
-    # Side lamp and framed abstract view.
-    d.line((width * .11, height * .50, width * .11, height * .77), fill="#96754d", width=max(3, int(width * .008)))
-    d.ellipse((width * .065, height * .76, width * .155, height * .79), fill="#96754d")
-    d.polygon([(width * .075, height * .39), (width * .145, height * .39), (width * .17, height * .53), (width * .05, height * .53)], fill="#f4d7a4")
-    d.rounded_rectangle((width * .73, height * .23, width * .9, height * .41), radius=4, fill="#b99e76")
-    d.rectangle((width * .745, height * .245, width * .885, height * .395), fill="#c6cbb0")
-    d.polygon([(width * .745, height * .395), (width * .79, height * .31), (width * .83, height * .365), (width * .86, height * .32), (width * .885, height * .395)], fill="#99a47c")
+    d.rectangle((17, 17, 882, 642), fill="#e8d0a7")
+    d.rectangle((40, 40, 859, 619), fill="#cbd0ac")
+    d.ellipse((95, 100, 804, 725), fill="#e4bb88")
+
+    def bear(x, y, scale, fur, shirt):
+        def oval(box, color):
+            coords = tuple((x if i % 2 == 0 else y) + v * scale for i, v in enumerate(box))
+            d.ellipse(coords, fill=color)
+        oval((-105, 72, 105, 295), shirt)
+        oval((-105, -100, -35, -25), fur)
+        oval((35, -100, 105, -25), fur)
+        oval((-91, -88, -48, -41), "#dca08a")
+        oval((48, -88, 91, -41), "#dca08a")
+        oval((-105, -74, 105, 111), fur)
+        oval((-58, 30, 58, 99), "#f1d3a0")
+        oval((-50, 2, -29, 29), "#553a2e")
+        oval((29, 2, 50, 29), "#553a2e")
+        oval((-19, 39, 19, 61), "#704632")
+        d.line([(x, y + 61 * scale), (x, y + 78 * scale)], fill="#704632", width=max(2, round(4 * scale)))
+
+    bear(276, 280, 1.31, "#bb8456", "#91a17c")
+    bear(628, 270, 1.38, "#ce9864", "#af7360")
+    bear(455, 444, .98, "#dfab6d", "#cca06d")
+    d.rectangle((40, 40, 859, 619), outline="#bfa478", width=6)
     return image
 
 
-def frame(width, height, progress, artwork, room):
-    approach = smooth(0, .39, progress)
-    unfold = smooth(.43, .80, progress)
-    focus = smooth(.72, .96, progress)
-    # Zoom the set slightly during the first chapter, then fade it away.
-    scale = mix(1, 1.10, approach)
-    enlarged = room.resize((round(width * scale), round(height * scale)), RESAMPLE)
-    left, top = (enlarged.width - width) // 2, (enlarged.height - height) // 2
-    room_frame = enlarged.crop((left, top, left + width, top + height))
-    image = Image.blend(room_frame, Image.new("RGB", (width, height), PAPER), focus)
+def window_art():
+    image = Image.new("RGB", (600, 800), "#a7855a")
+    d = ImageDraw.Draw(image)
+    d.rectangle((28, 28, 571, 771), fill="#c5d6ca")
+    d.ellipse((374, 102, 474, 202), fill="#f1ddb0")
+    d.polygon([(28, 410), (170, 273), (274, 365), (408, 250), (571, 395), (571, 771), (28, 771)], fill="#a4b69a")
+    d.polygon([(28, 553), (152, 430), (318, 518), (475, 411), (571, 510), (571, 771), (28, 771)], fill="#8b9d7e")
+    d.polygon([(28, 673), (169, 569), (310, 632), (439, 543), (571, 629), (571, 771), (28, 771)], fill="#6e8669")
+    for x, y, size in [(120, 676, 64), (456, 682, 83), (514, 706, 55), (229, 736, 47)]:
+        d.line((x, y - size, x, y + size * .4), fill="#6a7150", width=8)
+        d.polygon([(x, y - size * 2), (x - size * .62, y), (x + size * .62, y)], fill="#536f57")
+    # Crossbars stay in the image during the final close-up.
+    d.rectangle((282, 28, 318, 771), fill="#ac8b61")
+    d.rectangle((28, 387, 571, 423), fill="#ac8b61")
+    d.line((291, 31, 291, 769), fill="#ddc196", width=5)
+    d.line((31, 395, 569, 395), fill="#ddc196", width=5)
+    d.rectangle((12, 12, 587, 787), outline="#d8bc91", width=10)
+    return image
 
-    # This is the same contain box as .map-view in the webpage.
-    max_width = width * .89
+
+def room_art(width, height):
+    """Draw one room at 2x resolution, padded for continuous camera movement."""
+    sw, sh = width * 2, height * 2
+    ox, oy = sw // 2, sh // 2
+    image = Image.new("RGB", (sw * 2, sh * 2), PAPER)
+    d = ImageDraw.Draw(image)
+
+    def box(coords):
+        return tuple((ox if i % 2 == 0 else oy) + v * (sw if i % 2 == 0 else sh)
+                     for i, v in enumerate(coords))
+
+    def points(coords):
+        return [(ox + x * sw, oy + y * sh) for x, y in coords]
+
+    # The right-wall corner is visible, giving the window a distinct location.
+    d.rectangle((ox + sw * .72, 0, image.width, image.height), fill="#e6d1b5")
+    d.polygon(points([(-.5, .74), (.72, .74), (1.5, .94), (1.5, 1.5), (-.5, 1.5)]), fill="#dfc9ae")
+    d.line(points([(-.5, .74), (.72, .74), (1.5, .94)]), fill="#c3a586", width=5)
+    d.line(points([(.72, -.5), (.72, .74)]), fill="#d7bc9c", width=4)
+
+    # Sofa and lamp retain their world positions during every camera move.
+    d.rounded_rectangle(box((.15, .49, .69, .76)), radius=round(sw * .035), fill="#919d75")
+    d.rounded_rectangle(box((.20, .47, .64, .63)), radius=round(sw * .032), fill="#a4af86")
+    for x in (.23, .44):
+        d.rounded_rectangle(box((x, .61, x + .18, .71)), radius=round(sw * .018), fill="#b4bd97")
+    for x in (.15, .63):
+        d.rounded_rectangle(box((x, .59, x + .06, .76)), radius=round(sw * .023), fill="#9aa57e")
+    for x in (.21, .60):
+        d.rounded_rectangle(box((x, .75, x + .025, .81)), radius=5, fill="#87684e")
+    d.line(points([(.075, .49), (.075, .77)]), fill="#96754d", width=max(4, round(sw * .006)))
+    d.ellipse(box((.035, .76, .115, .79)), fill="#96754d")
+    d.polygon(points([(.045, .40), (.105, .40), (.13, .53), (.02, .53)]), fill="#f4d7a4")
+
+    portrait_width = round(sw * .23)
+    portrait = family_art().resize((portrait_width, round(portrait_width * 660 / 900)), RESAMPLE)
+    portrait_center = (sw * .32, sh * .29)
+    image.paste(portrait, (round(ox + portrait_center[0] - portrait.width / 2),
+                          round(oy + portrait_center[1] - portrait.height / 2)))
+    window_width = round(sw * .18)
+    window = window_art().resize((window_width, round(window_width * 800 / 600)), RESAMPLE)
+    window_center = (sw * .85, sh * .36)
+    image.paste(window, (round(ox + window_center[0] - window.width / 2),
+                        round(oy + window_center[1] - window.height / 2)))
+    # Sill on the right wall.
+    d.rounded_rectangle((ox + window_center[0] - window.width * .56,
+                        oy + window_center[1] + window.height * .5,
+                        ox + window_center[0] + window.width * .56,
+                        oy + window_center[1] + window.height * .5 + sw * .015),
+                       radius=3, fill="#ab8659")
+    return image
+
+
+def camera(width, height, progress):
+    # One shared room camera guarantees identical compositions after both
+    # zoom-outs. Only the map's fold state changes after the first visit.
+    room = (width * .49, height * .53, 1.08)
     max_height = min(height * .89, max(height * .46, height - 90))
-    final_width = min(max_width, max_height * 1.5)
-    card_width = mix(mix(final_width * .48, final_width * .70, approach), final_width, focus)
-    card_height = round(card_width / 1.5)
-    fold = mix(.28, 1, unfold)
-    projected_width = round(card_width * fold)
-    center_y = mix(height * .64, height * .50, focus)
-    left = round((width - projected_width) / 2)
-    top = round(center_y - card_height / 2)
+    map_width = min(width * .89, max_height * 1.5)
+    map_close = (width * .43, height * .64, map_width / (width * .34))
+    portrait_width = min(width * .82, height * .75 * 900 / 660)
+    portrait = (width * .32, height * .29, portrait_width / (width * .23))
+    window_width = min(width * .80, height * .78 * 600 / 800)
+    window = (width * .85, height * .36, window_width / (width * .18))
+    poses = [
+        (0, (width * .5, height * .5, 1)), (.12, room),
+        (.28, map_close), (.34, map_close), (.46, room),
+        (.58, portrait), (.66, portrait), (.78, room),
+        (.94, window), (1, window),
+    ]
+    for (start, a), (end, b) in zip(poses, poses[1:]):
+        if progress <= end:
+            t = smooth(start, end, progress)
+            return tuple(mix(x, y, t) for x, y in zip(a, b))
+    return poses[-1][1]
 
-    if focus < 1:
-        shadow = ImageDraw.Draw(image)
-        shadow.rounded_rectangle((left + 5, top + 8, left + projected_width + 5, top + card_height + 8), radius=3, fill="#c5af91")
-    # Compress four strips, with alternating shading, to suggest folded paper.
-    # The fully unfolded final image is exactly the external map image.
+
+def frame(width, height, progress, artwork, room):
+    cx, cy, zoom = camera(width, height, progress)
+    # room_art uses 2x coordinates and half-canvas padding on each side.
+    crop = (width + 2 * (cx - width / (2 * zoom)),
+            height + 2 * (cy - height / (2 * zoom)),
+            width + 2 * (cx + width / (2 * zoom)),
+            height + 2 * (cy + height / (2 * zoom)))
+    image = room.transform((width, height), Image.Transform.EXTENT, crop,
+                           resample=Image.Resampling.BICUBIC, fillcolor=PAPER)
+    unfold = smooth(.12, .28, progress)
+    card_width = width * .34 * zoom
+    card_height = round(card_width / 1.5)
+    projected_width = round(card_width * mix(.28, 1, unfold))
+    center_x = width / 2 + (width * .43 - cx) * zoom
+    center_y = height / 2 + (height * .64 - cy) * zoom
+    left = round(center_x - projected_width / 2)
+    top = round(center_y - card_height / 2)
+    # Map stays unfolded after .28, including both return-to-room views.
+    if left > width or left + projected_width < 0 or top > height or top + card_height < 0:
+        return image
+    d = ImageDraw.Draw(image)
+    d.rectangle((left + 4, top + 6, left + projected_width + 4, top + card_height + 6), fill="#bca689")
     if unfold >= 1:
         image.paste(artwork.resize((projected_width, card_height), RESAMPLE), (left, top))
     else:
@@ -144,14 +238,17 @@ def frame(width, height, progress, artwork, room):
 
 def build_variant(name, width, height, artwork):
     room = room_art(width, height)
-    for label, p in [("start", 0), ("room", .39), ("unfold", .74), ("end", 1)]:
+    for label, p in [("start", 0), ("room", .12), ("unfold", .22), ("map", .30),
+                     ("return-map", .46), ("portrait", .62),
+                     ("return-portrait", .78), ("window", 1)]:
         frame(width, height, p, artwork, room).save(OUT / f"placeholder-{name}-{label}.jpg", quality=90, optimize=True)
+    (OUT / f"placeholder-{name}-end.jpg").unlink(missing_ok=True)
 
     command = [
         "ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
         "-f", "rawvideo", "-pixel_format", "rgb24", "-video_size", f"{width}x{height}",
         "-framerate", str(FPS), "-i", "pipe:0", "-an", "-c:v", "libx264",
-        "-profile:v", "main", "-pix_fmt", "yuv420p", "-preset", "medium", "-crf", "23",
+        "-profile:v", "main", "-pix_fmt", "yuv420p", "-preset", "medium", "-crf", "24",
         "-g", "6", "-keyint_min", "6", "-sc_threshold", "0", "-bf", "0",
         "-movflags", "+faststart", str(OUT / f"placeholder-{name}.mp4"),
     ]

@@ -2,7 +2,7 @@
 
 ## 动画播放入口
 
-`teddy-door/` 已改为预制视频播放页面，使用临时动画接通滚动、章节、手机布局与静态替代画面，等待最终 Blender 素材。启动静态服务后访问 `/teddy-door/`。素材替换只需修改 `teddy-door/playback-config.js` 和媒体文件，详见 [播放页面与素材替换说明](teddy-door/README.md)。下方四条技术路线 Demo 保持独立。
+`teddy-door/` 已改为预制视频播放页面，临时动画覆盖“客厅 → 地图展开 → 退回 → 全家福 → 退回 → 窗户停止”的完整滚动流程，等待最终 Blender 素材。启动静态服务后访问 `/teddy-door/`；Mac 可双击 `Preview-Safari.command`。素材替换只需修改 `teddy-door/playback-config.js` 和媒体文件，详见 [播放页面与素材替换说明](teddy-door/README.md)。下方四条技术路线 Demo 保持独立。
 
 本仓库是 STA313 小组项目的网页代码仓库，当前保留四种建站路线的 Demo，另将四套新配色一起呈现为八个展示项，供比较、选型与后续开发。尚未选定最终框架，也未发布最终项目网站。
 

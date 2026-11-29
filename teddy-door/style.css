@@ -25,7 +25,6 @@ button:focus-visible, a:focus-visible {
   isolation: isolate;
   --progress: 0;
   --intro: 1;
-  --map: 0;
 }
 .media-frame, .story-video, .story-still, .map-view, .vignette {
   position: absolute;
@@ -174,11 +173,8 @@ h1 {
   transform: scaleX(var(--progress));
   transform-origin: left;
 }
-.scroll-hint, .map-label { white-space: nowrap; }
+.scroll-hint, .ending-label { white-space: nowrap; }
 .scroll-hint span { margin-left: .45em; color: var(--gold); }
-.map-label { display: none; }
-.stage[data-chapter="map"] .scroll-hint { display: none; }
-.stage[data-chapter="map"] .map-label { display: inline; }
 
 .notice { position: absolute; bottom: 90px; inset-inline: var(--gutter); text-align: center; }
 
@@ -188,13 +184,13 @@ h1 {
   .restart { gap: 6px; letter-spacing: 0; }
   .navigation { gap: 8px; letter-spacing: .03em; }
 }
-.stage[data-chapter="map"] .topbar {
+.stage[data-complete="true"] .topbar {
   top: max(0px, env(safe-area-inset-top));
   min-height: 44px;
   padding-bottom: 0;
   border-bottom-color: transparent;
 }
-.stage[data-chapter="map"] .navigation {
+.stage[data-complete="true"] .navigation {
   bottom: max(3px, env(safe-area-inset-bottom));
   min-height: 34px;
 }

@@ -11,6 +11,7 @@
   const intro = document.querySelector(".intro");
   const chapter = document.querySelector("#chapter");
   const hint = document.querySelector("#scroll-hint");
+  const ending = document.querySelector("#ending-label");
   const status = document.querySelector("#media-status");
   const statusText = document.querySelector("#media-status-text");
   const retry = document.querySelector("#retry");
@@ -43,8 +44,8 @@
     const scale = Math.min(stage.clientWidth / dimensions.width, stage.clientHeight / dimensions.height);
     frame.style.width = `${dimensions.width * scale}px`;
     frame.style.height = `${dimensions.height * scale}px`;
-    if (config.endImage) {
-      const card = config.endImage;
+    if (config.mapImage) {
+      const card = config.mapImage;
       map.style.width = `${card.width * 100}%`;
       map.style.height = `${Math.min(card.maxHeight, Math.max(card.minHeight,
         1 - card.verticalMarginPixels / dimensions.height)) * 100}%`;
@@ -55,15 +56,20 @@
     shown = value;
     const timeline = config.timeline;
     const introOpacity = 1 - smooth(...timeline.introFade, value);
-    const section = value < timeline.unfold ? "room" : value < timeline.map ? "unfold" : "map";
+    const section = [...timeline.chapters].reverse().find(item => value >= item.at) || timeline.chapters[0];
     stage.style.setProperty("--progress", value);
     stage.style.setProperty("--intro", introOpacity);
-    stage.dataset.chapter = section;
-    chapter.textContent = { room: "客厅", unfold: "展开地图", map: "旅程" }[section];
-    hint.textContent = section === "unfold" ? "继续下滑，展开地图" : "下滑继续";
+    stage.dataset.chapter = section.id;
+    stage.dataset.complete = String(Boolean(section.complete));
+    chapter.textContent = section.label;
+    hint.textContent = section.hint || "下滑继续";
+    hint.hidden = Boolean(section.complete);
+    ending.textContent = section.completion || "";
+    ending.hidden = !section.complete;
     intro.inert = introOpacity < 0.075;
     intro.setAttribute("aria-hidden", String(intro.inert));
-    map.hidden = !mapReady || section !== "map";
+    const overlay = config.mapImage;
+    map.hidden = !overlay || !mapReady || value < overlay.from || value >= overlay.to;
   }
 
   function message(text = "", canRetry = false) {
@@ -157,11 +163,11 @@
       behavior: reduced.matches ? "instant" : "smooth" });
   }
 
-  if (config.endImage) {
+  if (config.mapImage) {
     map.onload = () => { mapReady = true; render(shown); };
     map.onerror = () => { mapReady = false; map.hidden = true; };
-    map.alt = config.endImage.alt;
-    map.src = config.endImage.src;
+    map.alt = config.mapImage.alt;
+    map.src = config.mapImage.src;
   }
   document.querySelector("#enter").addEventListener("click", () => goTo(config.timeline.enter));
   document.querySelector("#restart").addEventListener("click", () => goTo(0));
