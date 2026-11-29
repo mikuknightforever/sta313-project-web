@@ -13,7 +13,7 @@ import webbrowser
 ROOT = Path(__file__).resolve().parent
 URL = 'http://127.0.0.1:8765/local.html'
 SERVICES = [
-    ('web', 8765, ['-m', 'http.server', '8765', '--bind', '127.0.0.1'], ROOT, '/local.html'),
+    ('web', 8765, ['static_server.py', '8765', '--bind', '127.0.0.1'], ROOT, '/local.html'),
     ('shiny', 8767, ['-m', 'shiny', 'run', '--host', '127.0.0.1', '--port', '8767', 'app.py'], ROOT / 'shiny', '/'),
     ('streamlit', 8768, ['-m', 'streamlit', 'run', 'app.py', '--server.address', '127.0.0.1', '--server.port', '8768', '--server.headless', 'true', '--browser.gatherUsageStats', 'false'], ROOT / 'streamlit', '/_stcore/health'),
 ]

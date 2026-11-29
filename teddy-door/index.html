@@ -7,16 +7,18 @@
   <meta name="description" content="从斜上方走进泰迪熊的客厅，拉开一张手绘森林地图。">
   <title>泰迪熊的地图 · The Woodland Trail</title>
   <link rel="stylesheet" href="style.css">
-  <script defer src="assets/map-art.js"></script>
-  <script defer src="renderer.js"></script>
-  <script defer src="scene.js"></script>
+  <script defer src="playback-config.js"></script>
+  <script defer src="player.js"></script>
   <script defer src="story.js"></script>
 </head>
 <body>
   <main class="journey" id="journey">
     <div class="stage" id="stage" data-chapter="room">
-      <canvas id="scene" aria-hidden="true"></canvas>
-      <img class="map-view" id="map-view" alt="手绘森林地图，红色虚线从林间小屋沿河通往山谷中的标记。" hidden>
+      <div class="media-frame" id="media-frame">
+        <img class="story-still" id="story-still" alt="" aria-hidden="true">
+        <video class="story-video" id="story-video" muted playsinline preload="none" aria-hidden="true" disablepictureinpicture hidden></video>
+        <img class="map-view" id="map-view" alt="森林地图" hidden>
+      </div>
       <div class="vignette" aria-hidden="true"></div>
 
       <header class="topbar">
@@ -29,14 +31,20 @@
       </header>
 
       <section class="intro" aria-labelledby="title">
+        <p class="eyebrow" id="placeholder-label">占位动画预览</p>
         <h1 id="title">泰迪熊的地图</h1>
-        <button class="enter" id="enter" type="button">走进客厅 <span aria-hidden="true">↓</span></button>
+        <button class="enter" id="enter" type="button">走进客厅</button>
       </section>
+
+      <div class="media-status" id="media-status" hidden>
+        <p id="media-status-text" role="status" aria-live="polite"></p>
+        <button class="retry" id="retry" type="button" hidden>重试动画</button>
+      </div>
 
       <footer class="navigation">
         <span class="chapter" id="chapter">客厅</span>
         <div class="track" aria-hidden="true"><span></span></div>
-        <span class="scroll-hint" id="scroll-hint">下滑继续 <span aria-hidden="true">↓</span></span>
+        <span class="scroll-hint" id="scroll-hint">下滑继续</span>
         <span class="map-label">森林地图</span>
       </footer>
 

@@ -1,88 +1,189 @@
 "use strict";
 
-const stage = document.querySelector("#stage");
-const canvas = document.querySelector("#scene");
-const mapView = document.querySelector("#map-view");
-const intro = document.querySelector(".intro");
-const chapterLabel = document.querySelector("#chapter");
-const scrollHint = document.querySelector("#scroll-hint");
-const enter = document.querySelector("#enter");
-const restart = document.querySelector("#restart");
-const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-const art = window.storyArt || {};
-let scene;
-let animation = 0;
-let current = progress();
-let mapReady = false;
+(() => {
+  const config = window.storyPlayback;
+  const stage = document.querySelector("#stage");
+  const journey = document.querySelector("#journey");
+  const frame = document.querySelector("#media-frame");
+  const video = document.querySelector("#story-video");
+  const still = document.querySelector("#story-still");
+  const map = document.querySelector("#map-view");
+  const intro = document.querySelector(".intro");
+  const chapter = document.querySelector("#chapter");
+  const hint = document.querySelector("#scroll-hint");
+  const status = document.querySelector("#media-status");
+  const statusText = document.querySelector("#media-status-text");
+  const retry = document.querySelector("#retry");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const portrait = matchMedia(config.portraitQuery);
+  let media;
+  let dimensions;
+  let mode = "video";
+  let mapReady = false;
+  let stillVersion = 0;
+  let stillURL = "";
+  let queued = 0;
+  let shown = 0;
+  let desired = 0;
 
-if (art.map) {
-  mapView.onload = () => { mapReady = true; requestDraw(); };
-  mapView.src = art.map;
-}
+  const clamp = value => Math.max(0, Math.min(1, value));
+  const smooth = (a, b, value) => {
+    const t = clamp((value - a) / (b - a));
+    return t * t * (3 - 2 * t);
+  };
+  journey.style.height = `${100 + config.scrollScreens * 100}svh`;
+  desired = progress();
+  document.querySelector("#placeholder-label").hidden = !config.placeholder;
 
-function progress() {
-  return clamp(window.scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight));
-}
+  function range() { return Math.max(1, journey.offsetHeight - stage.offsetHeight); }
+  function progress() { return clamp((scrollY - journey.offsetTop) / range()); }
 
-function update() {
-  animation = 0;
-  const target = progress();
-  if (reducedMotion.matches || Math.abs(target - current) < .001) current = target;
-  else current = mix(current, target, .21);
-
-  const width = Math.max(1, stage.clientWidth), height = Math.max(1, stage.clientHeight);
-  const visual = scene ? scene.render(current, width, height, reducedMotion.matches) : current;
-  const introOpacity = 1 - smooth(.015, .17, visual);
-  const chapter = visual < .43 ? "room" : visual < .96 ? "unfold" : "map";
-
-  stage.style.setProperty("--progress", current);
-  stage.style.setProperty("--intro", introOpacity);
-  stage.style.setProperty("--map", scene ? 0 : smooth(.14, .82, visual));
-  stage.dataset.chapter = chapter;
-  chapterLabel.textContent = { room: "客厅", unfold: "展开地图", map: "旅程" }[chapter];
-  scrollHint.firstChild.data = visual >= .43 && visual < .96 ? "继续展开 " : "下滑继续 ";
-  intro.inert = introOpacity < .075;
-  mapView.hidden = !mapReady || visual < (scene ? .96 : .14);
-  if (Math.abs(target - current) >= .001) requestDraw();
-}
-
-function requestDraw() {
-  if (!animation) animation = requestAnimationFrame(update);
-}
-
-function connectScene() {
-  try {
-    const renderer = makeRenderer(canvas);
-    if (renderer) {
-      scene = makeScene(renderer);
-      scene.loadArt(art, requestDraw);
-      stage.classList.add("has-scene");
+  function layout() {
+    if (!dimensions?.width || !dimensions?.height) return;
+    const scale = Math.min(stage.clientWidth / dimensions.width, stage.clientHeight / dimensions.height);
+    frame.style.width = `${dimensions.width * scale}px`;
+    frame.style.height = `${dimensions.height * scale}px`;
+    if (config.endImage) {
+      const card = config.endImage;
+      map.style.width = `${card.width * 100}%`;
+      map.style.height = `${Math.min(card.maxHeight, Math.max(card.minHeight,
+        1 - card.verticalMarginPixels / dimensions.height)) * 100}%`;
     }
-  } catch (error) {
-    console.error("The 3D scene is unavailable.", error);
   }
-  requestDraw();
-}
 
-function goTo(fraction) {
-  const range = document.documentElement.scrollHeight - innerHeight;
-  window.scrollTo({ top: range * fraction, behavior: reducedMotion.matches ? "auto" : "smooth" });
-}
+  function render(value) {
+    shown = value;
+    const timeline = config.timeline;
+    const introOpacity = 1 - smooth(...timeline.introFade, value);
+    const section = value < timeline.unfold ? "room" : value < timeline.map ? "unfold" : "map";
+    stage.style.setProperty("--progress", value);
+    stage.style.setProperty("--intro", introOpacity);
+    stage.dataset.chapter = section;
+    chapter.textContent = { room: "客厅", unfold: "展开地图", map: "旅程" }[section];
+    hint.textContent = section === "unfold" ? "继续下滑，展开地图" : "下滑继续";
+    intro.inert = introOpacity < 0.075;
+    intro.setAttribute("aria-hidden", String(intro.inert));
+    map.hidden = !mapReady || section !== "map";
+  }
 
-enter.addEventListener("click", () => goTo(scene?.roomStop ?? .39));
-restart.addEventListener("click", () => goTo(0));
-document.querySelector(".wordmark").addEventListener("click", event => {
-  event.preventDefault();
-  goTo(0);
-});
-window.addEventListener("scroll", requestDraw, { passive: true });
-window.addEventListener("resize", requestDraw);
-reducedMotion.addEventListener("change", requestDraw);
-canvas.addEventListener("webglcontextlost", event => {
-  event.preventDefault();
-  scene = null;
-  stage.classList.remove("has-scene");
-  requestDraw();
-});
-canvas.addEventListener("webglcontextrestored", connectScene);
-connectScene();
+  function message(text = "", canRetry = false) {
+    status.hidden = !text;
+    if (statusText.textContent !== text) statusText.textContent = text;
+    retry.hidden = !canRetry;
+  }
+
+  function showStill(value) {
+    const step = [...config.staticSteps].reverse().find(item => value >= item.at) || config.staticSteps[0];
+    const src = media.stills?.[step.still] || media.poster;
+    video.hidden = true;
+    still.hidden = false;
+    if (src === stillURL) {
+      render(step.progress);
+      return;
+    }
+    stillURL = src;
+    const version = ++stillVersion;
+    const image = new Image();
+    image.onload = () => {
+      if (version !== stillVersion || mode === "video") return;
+      still.src = src;
+      render(step.progress);
+    };
+    image.onerror = () => {
+      if (version !== stillVersion || mode === "video") return;
+      // Missing fallback art must not trap navigation or the end card.
+      render(step.progress);
+    };
+    image.src = src;
+  }
+
+  const player = new StoryVideoPlayer(video, config.clip, {
+    onProgress(value) {
+      if (mode !== "video") return;
+      video.hidden = false;
+      still.hidden = true;
+      render(value);
+    },
+    onSize(width, height) { dimensions = { width, height }; layout(); },
+    onState(state) {
+      stage.dataset.mediaState = state;
+      stage.setAttribute("aria-busy", String(state === "loading"));
+      if (state === "loading") message("正在加载动画…");
+      if (state === "ready") message();
+      if (state === "error") {
+        mode = "fallback";
+        showStill(desired);
+        message("动画暂时无法加载，已切换为静态画面。", true);
+      }
+    },
+  });
+
+  function connect() {
+    media = portrait.matches && config.media.portrait ? config.media.portrait : config.media.landscape;
+    dimensions = { width: media.width, height: media.height };
+    layout();
+    stillVersion += 1;
+    stillURL = "";
+    still.src = media.poster;
+    still.hidden = false;
+    video.hidden = true;
+    map.hidden = true;
+    if (reduced.matches) {
+      mode = "static";
+      player.stop();
+      stage.dataset.mediaState = "static";
+      stage.setAttribute("aria-busy", "false");
+      message();
+      showStill(desired);
+    } else {
+      mode = "video";
+      player.load(media, desired);
+    }
+  }
+
+  function update() {
+    queued = 0;
+    desired = progress();
+    if (mode === "video") player.seek(desired);
+    else showStill(desired);
+  }
+
+  function requestUpdate() {
+    if (!queued) queued = requestAnimationFrame(update);
+  }
+
+  function goTo(value) {
+    window.scrollTo({ top: journey.offsetTop + range() * value,
+      behavior: reduced.matches ? "instant" : "smooth" });
+  }
+
+  if (config.endImage) {
+    map.onload = () => { mapReady = true; render(shown); };
+    map.onerror = () => { mapReady = false; map.hidden = true; };
+    map.alt = config.endImage.alt;
+    map.src = config.endImage.src;
+  }
+  document.querySelector("#enter").addEventListener("click", () => goTo(config.timeline.enter));
+  document.querySelector("#restart").addEventListener("click", () => goTo(0));
+  document.querySelector(".wordmark").addEventListener("click", event => {
+    event.preventDefault();
+    goTo(0);
+  });
+  retry.addEventListener("click", connect);
+  window.addEventListener("scroll", requestUpdate, { passive: true });
+  window.addEventListener("resize", () => {
+    // A change of viewport height changes the scroll range. Retain the story
+    // position instead of interpreting the old pixel offset as a new frame.
+    const retained = desired;
+    layout();
+    window.scrollTo({ top: journey.offsetTop + range() * retained, behavior: "instant" });
+    requestUpdate();
+  });
+  portrait.addEventListener("change", connect);
+  reduced.addEventListener("change", connect);
+  window.addEventListener("pageshow", requestUpdate);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) requestUpdate();
+  });
+  connect();
+})();
