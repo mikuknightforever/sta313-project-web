@@ -1,0 +1,1230 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101619">
+  <meta name="description" content="A visual journey through economic pressure, Ontario social assistance caseloads, and the income gap to a basic-needs benchmark.">
+  <title>When the safety net is tested · Ontario in focus</title>
+  <style>
+@charset "UTF-8";
+:root{color-scheme:dark;--bg:#101619;--ink:#eeeae1;--muted:#aeb8bb;--line:#ffffff24;--ow:#76bfff;--odsp:#f5ac76;--lime:#d6fa85;--gutter:clamp(22px,5.5vw,100px);font-family:Arial,Helvetica,sans-serif;font-size:16px;font-synthesis:none;scroll-behavior:smooth;scroll-padding-top:84px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}a{color:inherit;text-decoration:none}button,input{font:inherit}button,a,input,summary{-webkit-tap-highlight-color:transparent}button{cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--lime);outline-offset:5px}button:disabled{cursor:default}::selection{background:var(--lime);color:var(--bg)}[hidden]{display:none!important}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}.skip-link{position:fixed;z-index:100;top:10px;left:10px;padding:16px;background:var(--ink);color:var(--bg);transform:translateY(-160%)}.skip-link:focus{transform:none}p{line-height:1.65;margin:0}h1,h2,h3{margin:0;font-weight:400}h1,h2{font-family:Georgia,'Times New Roman',serif;letter-spacing:-.065em;line-height:.96}h1 em,h2 em{font-weight:400}button{border:0;color:inherit;background:transparent}small{font-size:.875rem}svg{display:block;max-width:100%;overflow:visible}.eyebrow{text-transform:uppercase;letter-spacing:.18em;font-size:.875rem;line-height:1.6;font-weight:600}.chart-note,.quiet{font-size:.875rem;line-height:1.6;color:var(--muted)}.text-link{display:inline-block;padding:12px 0;border-bottom:1px solid currentColor;font-size:.9375rem}.ow-text{color:var(--ow)}.odsp-text{color:var(--odsp)}.pressure-text{color:var(--lime)}
+.masthead{position:fixed;z-index:30;top:0;inset-inline:0;height:78px;padding:0 var(--gutter);display:flex;align-items:center;justify-content:space-between;background:#101619ed;border-bottom:1px solid var(--line);backdrop-filter:blur(16px)}.wordmark{display:flex;align-items:center;gap:12px;font-size:.875rem;font-weight:600;letter-spacing:.15em;line-height:1.15}.wordmark-sub{display:block;font-size:.6875rem;letter-spacing:.24em;margin-top:4px}.wordmark-symbol{font-family:Georgia,serif;font-size:44px;font-weight:400;line-height:1;position:relative;letter-spacing:-4px}.wordmark-symbol span{position:absolute;right:-3px;top:8px;width:6px;height:28px;background:var(--lime)}.masthead nav{display:flex;align-items:center;gap:36px}.masthead nav a{font-size:.875rem;color:#b2bcbf;position:relative;padding:29px 0}.masthead nav a:hover,.masthead nav a[aria-current]{color:var(--ink)}.masthead nav a[aria-current]:after{content:"";position:absolute;bottom:0;height:2px;background:var(--lime);left:0;right:0}.source-link{font-size:.875rem;border-bottom:1px solid #ffffff60;padding-bottom:4px}.reading-progress{height:1px;position:absolute;bottom:-1px;inset-inline:0;overflow:hidden}.reading-progress span{display:block;height:100%;width:100%;background:var(--lime);transform-origin:left;transform:scaleX(var(--read,0))}
+.opening{min-height:850px;height:100svh;max-height:1250px;padding:130px var(--gutter) 28px;display:flex;flex-direction:column;position:relative;overflow:hidden;background:radial-gradient(ellipse at 77% 90%,#24404b88,transparent 54%),#101619}.opening-topline,.opening-bottom{display:flex;justify-content:space-between;gap:24px;font-size:.875rem;letter-spacing:.02em;color:var(--muted);position:relative;z-index:2}.opening-topline span:last-child{color:var(--lime)}.opening-copy{flex:1;display:grid;grid-template-columns:1.55fr 1fr;align-items:center;position:relative;z-index:2;padding:36px 0 80px}.opening h1{font-size:clamp(78px,9.7vw,164px);max-width:900px}.opening h1 em{color:var(--lime)}.opening-aside{align-self:center;padding:32px 0 0 45px;max-width:380px}.small-rule{display:block;width:42px;height:2px;background:var(--lime);margin-bottom:26px}.opening-aside p{font-size:clamp(17px,1.35vw,22px);color:#d1d6d5;line-height:1.65}.begin-link{display:flex;align-items:center;gap:20px;margin-top:38px;font-size:.875rem}.scroll-mark{width:17px;height:27px;border:1px solid #b7c5c9;border-radius:9px;position:relative}.scroll-mark:after{content:"";position:absolute;top:5px;left:7px;height:6px;width:1px;background:var(--lime)}.opening-landscape{position:absolute;bottom:0;left:0;width:100%;height:34%;opacity:.65;pointer-events:none}.opening-bottom{font-size:.8125rem;padding-top:20px;border-top:1px solid #ffffff21}.opening-bottom span:last-child{white-space:nowrap}
+.scene{padding:110px var(--gutter) 70px;position:relative;scroll-margin-top:0}.scene-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:44px}.scene h2{font-size:clamp(50px,6vw,90px)}.scene-heading .eyebrow,.response-copy>.eyebrow{margin-bottom:24px}.scene h2 em{color:#a2b7bd}.headline-stat{text-align:right;padding-bottom:5px;flex-shrink:0}.stat-number{font-size:clamp(78px,9vw,136px);font-weight:400;letter-spacing:-.08em;line-height:1;color:var(--lime);font-variant-numeric:tabular-nums}.stat-number span{font-size:.38em;letter-spacing:-.03em;vertical-align:top;line-height:1.65;margin-left:8px}.headline-stat p{margin-top:15px;font-size:.875rem;color:var(--muted)}.headline-stat strong{font-weight:400;color:var(--ink)}.scene-intro{display:flex;justify-content:space-between;align-items:flex-end;gap:40px;margin-top:35px;margin-bottom:38px}.scene-intro>p{max-width:600px;font-size:1rem;color:#c4ccce}.legend{display:flex;gap:20px;flex-wrap:wrap;justify-content:flex-end;font-size:.875rem;color:#d5dcdc;padding-bottom:4px}.legend span{white-space:nowrap;display:flex;align-items:center;gap:8px}.legend span:before{content:"";display:inline-block;width:15px;height:3px;background:var(--ow)}.legend .odsp-key:before{background:var(--odsp)}.legend .pandemic-key:before{height:12px;background:#8fa2ab33;border:1px solid #8fa2ab55}.pressure-scene{background:linear-gradient(180deg,#101619,#131e23 55%,#101619)}.pressure-wrap{height:430px}.main-chart{width:100%;height:100%}.time-control{max-width:100%;margin-top:18px}.time-control label{display:flex;justify-content:space-between;align-items:baseline;font-size:.875rem;color:var(--muted);margin-bottom:12px}.time-control output{font-size:1.125rem;letter-spacing:.02em;color:var(--ink);font-variant-numeric:tabular-nums}input[type=range]{display:block;width:100%;margin:0;appearance:none;background:transparent;cursor:pointer;height:24px;accent-color:var(--lime)}input[type=range]::-webkit-slider-runnable-track{height:2px;background:#71848d88}input[type=range]::-webkit-slider-thumb{appearance:none;width:16px;height:16px;border-radius:50%;background:var(--lime);border:3px solid var(--bg);box-shadow:0 0 0 1px var(--lime);margin-top:-7px}input[type=range]::-moz-range-track{height:2px;background:#71848d88}input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:var(--lime);border:3px solid var(--bg);box-shadow:0 0 0 1px var(--lime)}.range-extents{display:flex;justify-content:space-between;margin-top:3px;font-size:.875rem;color:var(--muted)}.readout{display:grid;grid-template-columns:1fr 1fr 1fr 1.6fr;gap:30px;padding:28px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:26px;margin-bottom:22px}.readout>div{display:flex;flex-direction:column;gap:8px}.readout span,.readout small{font-size:.875rem;color:var(--muted)}.readout strong{font-size:clamp(25px,2.6vw,40px);letter-spacing:-.04em;font-weight:400;font-variant-numeric:tabular-nums;line-height:1.1}.readout p{font-size:.9375rem;color:var(--muted);align-self:center;padding-left:24px;border-left:1px solid var(--line)}
+.response-scene{display:grid;grid-template-columns:.92fr 1.65fr;gap:clamp(36px,5vw,85px);background:radial-gradient(ellipse at 90% 40%,#20303c55,transparent 65%),#0c1216;padding-block:120px 95px;border-block:1px solid var(--line)}.response-copy h2{font-size:clamp(48px,5.3vw,78px)}.section-description{font-size:1.125rem;color:#cad1d1;margin-top:28px;max-width:480px;line-height:1.7}.segmented{display:flex;gap:4px;padding:5px;border:1px solid #ffffff35;border-radius:40px;width:fit-content}.segmented button{padding:12px 18px;border-radius:30px;font-size:.875rem;transition:background .2s,color .2s;white-space:nowrap}.segmented button[aria-pressed=true]{background:var(--ow);color:#101619}.program-control{margin:30px 0 34px}.program-control button[data-program=ODSP][aria-pressed=true]{background:var(--odsp)}.response-moment{border-top:1px solid var(--line);padding-top:26px}.response-moment>.eyebrow{color:var(--lime);margin-bottom:14px}.response-moment h3{font-family:Georgia,serif;font-size:clamp(26px,2.6vw,37px);letter-spacing:-.03em;line-height:1.2;max-width:380px;min-height:2.4em}.response-numbers{display:flex;gap:30px;margin-top:26px;margin-bottom:16px}.response-numbers>div{display:flex;flex-direction:column;gap:10px}.response-numbers span{font-size:.875rem;color:var(--muted)}.response-numbers strong{font-size:clamp(25px,2.7vw,38px);font-weight:400;font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.04em}.response-numbers>div:first-child strong{color:var(--lime)}.response-numbers>div:last-child strong{color:var(--response-color,var(--ow))}.interpretation{margin-top:27px;color:var(--muted);font-size:.9375rem;border-left:2px solid #d6fa8560;padding-left:17px}.response-visual{align-self:center;min-width:0}.chart-topline{display:flex;justify-content:space-between;gap:18px;color:var(--muted);font-size:.875rem;margin-bottom:18px}.chart-topline span:last-child{color:var(--response-color,var(--ow))}.response-wrap{height:520px}.response-playback{display:flex;align-items:center;gap:20px;margin-top:22px;border-top:1px solid var(--line);padding-top:22px}.response-playback>button{display:flex;align-items:center;gap:10px;flex-shrink:0;font-size:.875rem;padding:8px 0;min-width:123px}.play-icon{width:0;height:0;border-top:5px solid transparent;border-bottom:5px solid transparent;border-left:8px solid var(--lime)}[aria-pressed=true]>.play-icon{height:12px;width:9px;border-block:0;border-inline:3px solid var(--lime)}.response-playback output{font-size:.875rem;min-width:70px;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}.moment-links{display:flex;gap:8px;flex-wrap:wrap;margin:24px 0}.moment-links button{border:1px solid #ffffff25;border-radius:4px;padding:8px 10px;font-size:.875rem;color:var(--muted);text-align:left}.moment-links button:hover,.moment-links button[aria-pressed=true]{border-color:#d6fa85aa;color:var(--lime)}
+.enough-scene{background:#f0eee7;color:#202b2d;padding-block:110px 65px;color-scheme:light}.enough-scene h2 em{color:#68777a}.enough-scene a:focus-visible,.enough-scene button:focus-visible{outline-color:#246d8d}.annual-controls{display:flex;flex-direction:column;align-items:flex-end;gap:17px;padding-bottom:6px}.annual-controls>span{font-size:.875rem;color:#526063}.year-control{border-color:#202b2d50}.year-control button{min-width:80px}.year-control button[aria-pressed=true]{background:#202b2d;color:#f0eee7}.adequacy-layout{display:grid;grid-template-columns:.82fr 1.5fr;gap:clamp(40px,7vw,110px);margin-top:62px;align-items:start}.adequacy-context .section-description{color:#202b2d;margin-top:0;font-size:1.25rem}.adequacy-context>p:nth-child(2){margin-top:24px;color:#526063}.benchmark-value{display:flex;flex-direction:column;gap:12px;padding-block:28px;margin-block:30px;border-block:1px solid #202b2d35}.benchmark-value>span{font-size:.875rem}.benchmark-value strong{font-size:clamp(38px,4.2vw,62px);line-height:1;font-weight:400;letter-spacing:-.06em;font-variant-numeric:tabular-nums}.benchmark-value small{color:#526063}.scope-note{font-size:.9375rem;color:#526063}.adequacy-wrap{height:460px}.income-readout{display:grid;grid-template-columns:1fr 1fr;gap:25px;border-top:1px solid #202b2d35;margin-top:18px;padding-top:23px}.income-item{display:grid;gap:9px}.income-item>span{font-size:.875rem;color:#526063}.income-item>strong{font-size:clamp(24px,2.6vw,37px);font-weight:400;letter-spacing:-.04em;font-variant-numeric:tabular-nums}.income-item>p{font-size:.875rem;color:#526063}.income-item .gap-value{color:#202b2d;font-weight:600}.enough-footnotes{display:grid;grid-template-columns:1fr 1fr;gap:60px;border-top:1px solid #202b2d35;margin-top:48px;padding-top:25px;font-size:.875rem;color:#526063}
+.closing{padding:115px var(--gutter) 100px;background:#d6fa85;color:#172322}.closing>.eyebrow{margin-bottom:35px}.closing h2{font-size:clamp(46px,6vw,88px);line-height:1.05}.closing h2 em{color:#435e43}.closing-columns{display:grid;grid-template-columns:1fr 1fr;gap:60px;margin:38px 0 25px;max-width:1080px}.closing-columns p{font-size:1.0625rem}.closing a:focus-visible{outline-color:#172322}.sources{padding:65px var(--gutter) 28px}.sources-heading{display:flex;justify-content:space-between;gap:30px;margin-bottom:40px}.sources-heading>p:last-child{font-size:.9375rem;color:var(--muted)}.source-grid{display:grid;grid-template-columns:1fr 1fr;gap:60px}.source-grid h3{font-size:1rem;margin-bottom:15px}.source-grid p{font-size:.9375rem;color:var(--muted);max-width:550px}.source-grid a{display:inline-block;margin-top:17px;font-size:.875rem;text-decoration:underline;text-underline-offset:5px}.data-details{border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:40px;padding:20px 0}.data-details summary{font-size:.9375rem;cursor:pointer;line-height:1.8}.table-scroll{overflow-x:auto;margin:22px 0 12px;padding-bottom:6px}.table-scroll table{border-collapse:collapse;width:100%;font-size:.875rem;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.table-scroll caption{text-align:left;white-space:normal;color:var(--muted);padding:10px 0 20px;line-height:1.6}.table-scroll th,.table-scroll td{padding:12px 15px;border-bottom:1px solid var(--line)}.table-scroll th:first-child,.table-scroll td:first-child{text-align:left;padding-left:0}.table-scroll th{font-weight:400;color:var(--muted)}.footer-bottom{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-top:30px;font-size:.8125rem;color:var(--muted);line-height:1.6}.footer-bottom>a{text-decoration:underline;text-underline-offset:5px}.load-error{position:fixed;bottom:20px;left:20px;right:20px;background:#f0eee7;color:#172322;padding:20px;z-index:90;border:2px solid #b55137}
+.js-motion .reveal-item{opacity:0;transform:translateY(24px);transition:opacity .75s ease,transform .75s cubic-bezier(.2,.7,.3,1)}.js-motion .reveal-item.is-visible{opacity:1;transform:none}
+@media(min-width:1800px){.scene,.closing,.sources{padding-inline:max(var(--gutter),calc((100vw - 1640px)/2))}.opening-copy{max-width:1640px;width:100%;margin:auto}.opening{min-height:940px}}
+@media(max-width:1000px){.masthead nav{gap:22px}.opening{min-height:740px}.opening-copy{grid-template-columns:1.4fr 1fr}.opening-aside{padding-left:20px}.scene-intro{display:block}.legend{justify-content:flex-start;margin-top:24px}.response-scene{grid-template-columns:1fr;gap:42px}.response-copy{display:grid;grid-template-columns:1fr 1fr;gap:0 45px}.response-copy>.eyebrow,.response-copy>h2,.response-copy>.section-description,.response-copy>.program-control{grid-column:1}.response-moment{grid-column:2;grid-row:2 / 5;padding-top:0;border-top:0;align-self:center}.response-copy>.interpretation{grid-column:1 / -1;margin-top:0}.response-copy .program-control{margin-bottom:24px}.response-wrap{height:470px}.adequacy-layout{grid-template-columns:.85fr 1.3fr;gap:35px}.readout{grid-template-columns:1fr 1fr 1fr}.readout p{grid-column:1/-1;padding:0;border-left:0;max-width:650px}.scene-heading{gap:25px}.scene h2{font-size:clamp(48px,6vw,70px)}.annual-controls>span{max-width:180px;text-align:right;line-height:1.6}}
+@media(max-width:640px){:root{--gutter:22px;scroll-padding-top:72px}.masthead{height:70px}.wordmark{font-size:.6875rem;gap:8px;letter-spacing:.09em}.wordmark-sub{font-size:.5625rem}.wordmark-symbol{font-size:35px}.wordmark-symbol span{height:22px;top:7px;width:5px}.masthead nav{gap:16px}.masthead nav a{font-size:.8125rem;padding-block:27px}.source-link{display:none}.opening{height:auto;min-height:calc(100svh - 0px);max-height:none;padding-top:110px;padding-bottom:22px}.opening-topline{font-size:.75rem;gap:20px;line-height:1.5}.opening-topline>span:first-child{max-width:155px}.opening-topline>span:last-child{text-align:right;max-width:95px}.opening-copy{display:block;padding:45px 0 72px}.opening h1{font-size:clamp(66px,16.5vw,105px);line-height:.96}.opening-aside{padding:30px 0 0 3px;max-width:none}.small-rule{display:none}.opening-aside p{font-size:1rem;line-height:1.55}.opening-aside p br{display:none}.begin-link{margin-top:24px}.opening-landscape{height:25%;opacity:.5}.opening-bottom{font-size:.75rem;gap:15px;line-height:1.5}.opening-bottom>span:first-child{max-width:205px}.opening-bottom>span:last-child{white-space:normal;max-width:74px;text-align:right}.scene{padding-block:70px 45px}.scene-heading{display:block}.scene h2{font-size:clamp(43px,10.5vw,62px)}.scene-heading .eyebrow,.response-copy>.eyebrow{font-size:.8125rem;margin-bottom:20px}.headline-stat{display:flex;align-items:center;gap:23px;text-align:left;margin-top:28px}.stat-number{font-size:80px}.headline-stat p{margin-top:0;font-size:.8125rem}.scene-intro{margin-top:24px;margin-bottom:22px}.scene-intro>p{font-size:1rem}.legend{gap:14px;font-size:.8125rem;line-height:1.4}.pressure-wrap{height:360px;margin-inline:-8px;width:calc(100% + 16px)}.readout{gap:20px 12px;padding-block:22px}.readout span,.readout small{font-size:.8125rem}.readout strong{font-size:26px}.readout p{font-size:.875rem}.response-scene{gap:28px}.response-copy{display:block}.response-copy h2{font-size:clamp(43px,10.5vw,62px)}.section-description{font-size:1rem;margin-top:24px}.program-control{margin-block:24px}.segmented button{min-height:44px;padding-block:10px}.response-moment{padding-top:22px;border-top:1px solid var(--line)}.response-moment h3{font-size:30px;min-height:0;max-width:330px}.response-numbers{gap:35px;margin-top:21px}.response-numbers strong{font-size:32px}.response-copy>.interpretation{margin-top:25px}.chart-topline{font-size:.8125rem;gap:10px}.response-wrap{height:390px;width:calc(100% + 20px);margin-left:-10px}.response-playback{gap:12px;flex-wrap:wrap;padding-top:18px;margin-top:16px}.response-playback>button{min-width:128px}.response-playback input{width:calc(100% - 144px);flex:1}.response-playback output{width:100%;font-size:.9375rem;text-align:right}.moment-links{gap:8px;margin-block:20px}.moment-links button{font-size:.8125rem;min-height:40px;padding:8px 11px}.annual-controls{flex-direction:row;justify-content:space-between;align-items:center;margin-top:28px;gap:15px}.annual-controls>span{text-align:left;max-width:145px;font-size:.8125rem}.year-control button{min-width:64px;padding-inline:12px}.adequacy-layout{display:flex;flex-direction:column;gap:30px;margin-top:30px}.adequacy-context .section-description{font-size:1.125rem}.adequacy-context>p:nth-child(2){margin-top:18px;font-size:.9375rem}.benchmark-value{margin-block:24px;padding-block:20px}.benchmark-value strong{font-size:50px}.scope-note{font-size:.875rem}.adequacy-visual{width:100%}.adequacy-wrap{height:390px;width:calc(100% + 8px);margin-left:-4px}.income-readout{gap:18px}.income-item>strong{font-size:30px}.income-item>span,.income-item>p{font-size:.8125rem}.enough-footnotes{grid-template-columns:1fr;gap:18px;margin-top:30px;padding-top:20px;font-size:.875rem}.closing{padding-block:70px 60px}.closing>.eyebrow{font-size:.8125rem;margin-bottom:25px}.closing h2{font-size:clamp(40px,10vw,60px)}.closing-columns{grid-template-columns:1fr;gap:22px;margin-top:28px}.closing-columns p{font-size:1rem}.sources{padding-top:45px}.sources-heading{display:block;margin-bottom:30px}.sources-heading>p:last-child{margin-top:15px;font-size:.875rem}.source-grid{grid-template-columns:1fr;gap:30px}.source-grid p{font-size:.875rem}.footer-bottom{display:grid;gap:12px;font-size:.75rem}.table-scroll th,.table-scroll td{padding-inline:12px}.chart-note{font-size:.8125rem}}
+@media(max-width:640px){.response-scene{display:flex;flex-direction:column;gap:0}.response-copy{display:contents}.response-copy>.eyebrow{order:0}.response-copy>h2{order:1}.response-copy>.program-control{order:2;margin-bottom:30px}.response-visual{order:3;width:100%}.response-copy>.section-description{order:4;margin-top:26px}.response-moment{order:5;margin-top:28px}.response-copy>.interpretation{order:6}.adequacy-visual{order:-1}}
+@media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}.js-motion .reveal-item{opacity:1;transform:none;transition:none}*{animation:none!important;transition:none!important}}
+
+</style>
+</head>
+<body>
+  <a class="skip-link" href="#pressure">Skip to the data</a>
+  <header class="masthead">
+    <a class="wordmark" href="#opening" aria-label="Ontario in focus, back to opening"><span class="wordmark-symbol" aria-hidden="true">O<span></span></span><span>ONTARIO<span class="wordmark-sub">IN FOCUS</span></span></a>
+    <nav aria-label="Story chapters">
+      <a href="#pressure" data-nav="pressure">Pressure</a>
+      <a href="#response" data-nav="response">Response</a>
+      <a href="#enough" data-nav="enough">Enough?</a>
+    </nav>
+    <a class="source-link" href="#sources">Behind the data</a>
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+  </header>
+  <main>
+    <section class="opening" id="opening" aria-labelledby="opening-title">
+      <div class="opening-topline"><span>A story about Ontario’s safety net</span><span>Q1 / A visual study</span></div>
+      <div class="opening-copy">
+        <h1 id="opening-title">When the<br>safety net<br>is <em>tested.</em></h1>
+        <div class="opening-aside"><span class="small-rule"></span><p>A crisis changes the economy. <br>What changes for the people <br>who need support?</p><a class="begin-link" href="#pressure">Follow the evidence <span class="scroll-mark" aria-hidden="true"></span></a></div>
+      </div>
+      <svg class="opening-landscape" id="opening-landscape" aria-hidden="true" viewBox="0 0 1440 300" preserveAspectRatio="none"></svg>
+      <div class="opening-bottom"><span>Economic pressure. Recorded cases. Income adequacy.</span><span>Ontario · 2017–2025</span></div>
+    </section>
+
+    <section class="scene pressure-scene" id="pressure" aria-labelledby="pressure-title" data-scene="pressure">
+      <div class="scene-heading reveal-item">
+        <div><p class="eyebrow">The shock</p><h2 id="pressure-title">Pressure rises.<br><em>The lines diverge.</em></h2></div>
+        <div class="headline-stat"><div class="stat-number" id="peak-value">13.0<span>%</span></div><p>Ontario’s quarterly unemployment peak<br><strong id="peak-quarter">2020 Q2</strong></p></div>
+      </div>
+      <div class="scene-intro reveal-item"><p>COVID-19 disrupted the economy. But Ontario Works and ODSP caseloads followed different paths. Look at each program against its own pre-pandemic level.</p><div class="legend"><span class="ow-key">Ontario Works</span><span class="odsp-key">ODSP</span><span class="pandemic-key">Pandemic period</span></div></div>
+      <div class="chart-wrap pressure-wrap"><svg id="pressure-chart" class="main-chart" role="img" aria-label="Ontario Works and ODSP indexed caseloads, with unemployment on an aligned time axis"></svg></div>
+      <div class="time-control">
+        <label for="pressure-quarter">Explore a quarter <output id="pressure-quarter-label" for="pressure-quarter">2020 Q2</output></label>
+        <input id="pressure-quarter" type="range" min="0" max="35" value="13" step="1" aria-describedby="pressure-help">
+        <div class="range-extents" aria-hidden="true"><span>2017</span><span>2025</span></div>
+      </div>
+      <div class="readout pressure-readout" aria-live="polite" aria-atomic="true">
+        <div><span>Ontario Works</span><strong class="ow-text" id="pressure-ow">—</strong><small>recorded cases</small></div>
+        <div><span>ODSP</span><strong class="odsp-text" id="pressure-odsp">—</strong><small>recorded cases</small></div>
+        <div><span>Unemployment</span><strong class="pressure-text" id="pressure-unemployment">—</strong><small>quarterly mean</small></div>
+        <p id="pressure-help">A case can represent one person or a family. It is not a count of everyone who needs help.</p>
+      </div>
+      <p class="chart-note">Caseload index: 2019 Q4 = 100. The lower panel uses a separate unemployment scale. Shading marks 2020 Q1–2023 Q1, the project’s pandemic classification.</p>
+    </section>
+
+    <section class="scene response-scene" id="response" aria-labelledby="response-title" data-scene="response">
+      <div class="response-copy reveal-item">
+        <p class="eyebrow">The response</p><h2 id="response-title">Same crisis.<br><em>Different paths.</em></h2>
+        <p class="section-description">If economic pressure rises, do recorded cases rise too? Follow the quarters. Watch where the two measures move together—and where they pull apart.</p>
+        <div class="segmented program-control" role="group" aria-label="Program for the response chart"><button type="button" data-program="OW" aria-pressed="true">Ontario Works</button><button type="button" data-program="ODSP" aria-pressed="false">ODSP</button></div>
+        <div class="response-moment"><p class="eyebrow" id="response-quarter-label">2020 Q2</p><h3 id="response-reading">Read the direction.</h3><div class="response-numbers"><div><span>Unemployment</span><strong id="response-unemployment">—</strong></div><div><span id="response-program-label">OW cases</span><strong id="response-cases">—</strong></div></div><p class="quiet">Both changes are relative to the same quarter one year earlier.</p></div>
+        <p class="interpretation" id="response-interpretation">Direction alone cannot tell us why cases changed, or whether support reached everyone who needed it.</p>
+      </div>
+      <div class="response-visual">
+        <div class="chart-topline"><span>A path through time</span><span id="response-program-badge">OW · 2018–2025</span></div>
+        <div class="chart-wrap response-wrap"><svg id="response-chart" class="main-chart" role="img" aria-label="Year-over-year unemployment changes versus caseload changes"></svg></div>
+        <div class="response-playback"><button type="button" id="play-path" aria-pressed="false"><span class="play-icon" aria-hidden="true"></span><span id="play-label">Play the path</span></button><label class="sr-only" for="response-quarter">Quarter on the response path</label><input id="response-quarter" type="range" min="4" max="35" value="13" step="1"><output id="response-playhead" for="response-quarter">2020 Q2</output></div>
+        <div class="moment-links" role="group" aria-label="Jump to a key quarter"><button type="button" data-quarter="2019 Q4">Before the shock</button><button type="button" data-quarter="2020 Q2">Unemployment peak</button><button type="button" data-quarter="2021 Q3">OW low point</button><button type="button" data-quarter="2023 Q2">After the window</button></div>
+        <p class="chart-note">The path connects observations in time. Its shape does not establish a causal effect or a response delay. Neither program is a control group for the other.</p>
+      </div>
+    </section>
+
+    <section class="scene enough-scene" id="enough" aria-labelledby="enough-title" data-scene="enough">
+      <div class="scene-heading reveal-item"><div><p class="eyebrow">The distance to enough</p><h2 id="enough-title">Receiving support.<br><em>Still below the line.</em></h2></div><div class="annual-controls"><span>Toronto · single-adult examples</span><div class="segmented year-control" role="group" aria-label="Annual household scenario"><button type="button" data-year="2020" aria-pressed="false">2020</button><button type="button" data-year="2024" aria-pressed="true">2024</button></div></div></div>
+      <div class="adequacy-layout">
+        <div class="adequacy-context reveal-item"><p class="section-description">How far does a year of welfare income go toward a basic-needs benchmark?</p><p>The full height is the Toronto Market Basket Measure poverty threshold. The coloured part is annual total welfare income. The open space is the gap.</p><div class="benchmark-value"><span id="benchmark-year">2024 annual benchmark</span><strong id="benchmark-amount">$29,329</strong><small>CAD · Toronto · 2018-base MBM</small></div><p class="scope-note">Two model households: a single adult considered employable (OW), and a single adult with a disability (ODSP). Both receive assistance all year, have no employment income, and rent privately.</p></div>
+        <div class="adequacy-visual"><div class="chart-wrap adequacy-wrap"><svg id="adequacy-chart" class="main-chart" role="img" aria-label="Annual welfare income compared with the Toronto poverty threshold"></svg></div><div class="income-readout" id="income-readout" aria-live="polite" aria-atomic="true"></div></div>
+      </div>
+      <div class="enough-footnotes"><p>Total welfare income includes other government transfers and tax credits, not just OW or ODSP payments. The common benchmark does not account for additional disability costs.</p><p id="annual-vintage">2020 and 2024 are separate report snapshots, not a continuous trend. The ratios do not measure how many people receive help or rank program performance.</p></div>
+    </section>
+
+    <section class="closing" aria-labelledby="closing-title">
+      <p class="eyebrow">What the evidence leaves us with</p><h2 id="closing-title">The number of cases<br>is only <em>part of the story.</em></h2>
+      <div class="closing-columns"><p>Economic pressure and recorded caseloads did not move in lockstep. In the household examples shown, annual welfare income falls below the chosen basic-needs benchmark.</p><p>These observations invite a closer look at access, other income support and living costs. They do not explain why cases changed or determine the overall success of the safety net.</p></div>
+      <a class="text-link" href="#pressure">Revisit the evidence</a>
+    </section>
+    <footer class="sources" id="sources">
+      <div class="sources-heading"><p class="eyebrow">Behind the data</p><p>Built on the project’s existing evidence.<br>A new visual study for Q1.</p></div>
+      <div class="source-grid"><div><h3>Province-wide observations</h3><p>2017 Q1–2025 Q4. Course OW and ODSP caseload files; Statistics Canada’s monthly, seasonally adjusted Ontario unemployment rates, averaged within each quarter.</p><a href="https://github.com/mikuknightforever/sta313-project-docs/tree/main/datasets/ONT-SA/selected">Course source files</a></div><div><h3>Annual household examples</h3><p>Maytree’s Welfare in Canada, 2020 and 2024 editions. Toronto single-adult scenarios and each report’s 2018-base MBM benchmark.</p><a href="https://github.com/mikuknightforever/sta313-project-docs/blob/main/design/q1/crisis-prototype/METHODS.md">Definitions and limitations</a></div></div>
+      <details class="data-details"><summary>Read the values behind the graphics</summary><div class="table-scroll" tabindex="0" role="region" aria-label="Quarterly data table"><table><caption>Ontario quarterly observations. Cases rounded for display; calculations use original values.</caption><thead><tr><th scope="col">Quarter</th><th scope="col">OW cases</th><th scope="col">ODSP cases</th><th scope="col">Unemployment</th><th scope="col">OW YoY</th><th scope="col">ODSP YoY</th></tr></thead><tbody id="quarter-table"></tbody></table></div><div class="table-scroll" tabindex="0" role="region" aria-label="Annual income data table"><table><caption>Annual Toronto model scenarios. CAD. Separate publication snapshots.</caption><thead><tr><th scope="col">Year</th><th scope="col">Program</th><th scope="col">Total income</th><th scope="col">MBM</th><th scope="col">Ratio</th><th scope="col">Gap</th></tr></thead><tbody id="annual-table"></tbody></table></div></details>
+      <div class="footer-bottom"><span>ONTARIO IN FOCUS / STA313</span><span>Q1 · Visual exploration · Not a final selection</span><a href="#opening">Back to the opening</a></div>
+    </footer>
+  </main>
+  <p id="load-error" class="load-error" role="alert" hidden>The data could not be loaded. Please keep all preview files together and reload the page.</p>
+  <noscript><p class="load-error">Enable JavaScript to explore the charts. The source and method links below remain available.</p></noscript>
+<script>
+// Generated by tools/build-data.py from pinned project sources. Do not round source values.
+window.Q1_DATA = {
+  "quarters": [
+    {
+      "quarter": "2017 Q1",
+      "year": 2017,
+      "quarterNumber": 1,
+      "date": "2017-03-01",
+      "period": "pre",
+      "ow": 253831.916666667,
+      "odsp": 353183.0,
+      "unemployment": 6.3999999999999995,
+      "owIndex": 107.78402452082565,
+      "odspIndex": 93.18443861060908,
+      "owYoY": -0.6964005341427604,
+      "odspYoY": 4.18285383905157,
+      "unemploymentYoY": null
+    },
+    {
+      "quarter": "2017 Q2",
+      "year": 2017,
+      "quarterNumber": 2,
+      "date": "2017-06-01",
+      "period": "pre",
+      "ow": 254220.666666667,
+      "odsp": 356097.0,
+      "unemployment": 6.2,
+      "owIndex": 107.94909848032893,
+      "odspIndex": 93.95327361713916,
+      "owYoY": -0.8135463167372237,
+      "odspYoY": 4.0668535073542955,
+      "unemploymentYoY": null
+    },
+    {
+      "quarter": "2017 Q3",
+      "year": 2017,
+      "quarterNumber": 3,
+      "date": "2017-09-01",
+      "period": "pre",
+      "ow": 250926.083333333,
+      "odsp": 358988.0,
+      "unemployment": 5.766666666666667,
+      "owIndex": 106.55012763596382,
+      "odspIndex": 94.71604026225874,
+      "owYoY": -1.3654794840398554,
+      "odspYoY": 3.7495592663880695,
+      "unemploymentYoY": null
+    },
+    {
+      "quarter": "2017 Q4",
+      "year": 2017,
+      "quarterNumber": 4,
+      "date": "2017-12-01",
+      "period": "pre",
+      "ow": 247298.083333333,
+      "odsp": 362276.0,
+      "unemployment": 5.866666666666667,
+      "owIndex": 105.00957888978282,
+      "odspIndex": 95.58355210215954,
+      "owYoY": -0.1756545265552023,
+      "odspYoY": 3.658473776073712,
+      "unemploymentYoY": null
+    },
+    {
+      "quarter": "2018 Q1",
+      "year": 2018,
+      "quarterNumber": 1,
+      "date": "2018-03-01",
+      "period": "pre",
+      "ow": 248001.166666667,
+      "odsp": 364873.0,
+      "unemployment": 5.633333333333333,
+      "owIndex": 105.30812744205087,
+      "odspIndex": 96.26874925794493,
+      "owYoY": -2.297090955530612,
+      "odspYoY": 3.3098988343153612,
+      "unemploymentYoY": -0.7666666666666666
+    },
+    {
+      "quarter": "2018 Q2",
+      "year": 2018,
+      "quarterNumber": 2,
+      "date": "2018-06-01",
+      "period": "pre",
+      "ow": 248946.5,
+      "odsp": 367894.0,
+      "unemployment": 5.666666666666667,
+      "owIndex": 105.7095420179575,
+      "odspIndex": 97.06581533712387,
+      "owYoY": -2.074641190986437,
+      "odspYoY": 3.312861383274779,
+      "unemploymentYoY": -0.5333333333333332
+    },
+    {
+      "quarter": "2018 Q3",
+      "year": 2018,
+      "quarterNumber": 3,
+      "date": "2018-09-01",
+      "period": "pre",
+      "ow": 244002.833333333,
+      "odsp": 369546.0,
+      "unemployment": 5.666666666666667,
+      "owIndex": 103.61032496038564,
+      "odspIndex": 97.50168199147791,
+      "owYoY": -2.75907945002396,
+      "odspYoY": 2.941045383132579,
+      "unemploymentYoY": -0.09999999999999964
+    },
+    {
+      "quarter": "2018 Q4",
+      "year": 2018,
+      "quarterNumber": 4,
+      "date": "2018-12-01",
+      "period": "pre",
+      "ow": 239356.916666667,
+      "odsp": 371753.0,
+      "unemployment": 5.566666666666666,
+      "owIndex": 101.6375407553984,
+      "odspIndex": 98.08398084508529,
+      "owYoY": -3.2111719426317187,
+      "odspYoY": 2.6159613112654467,
+      "unemploymentYoY": -0.3000000000000007
+    },
+    {
+      "quarter": "2019 Q1",
+      "year": 2019,
+      "quarterNumber": 1,
+      "date": "2019-03-01",
+      "period": "pre",
+      "ow": 240912.583333333,
+      "odsp": 375509.0,
+      "unemployment": 5.7,
+      "owIndex": 102.29811967844357,
+      "odspIndex": 99.0749706475997,
+      "owYoY": -2.858286284943823,
+      "odspYoY": 2.91498685844116,
+      "unemploymentYoY": 0.06666666666666732
+    },
+    {
+      "quarter": "2019 Q2",
+      "year": 2019,
+      "quarterNumber": 2,
+      "date": "2019-06-01",
+      "period": "pre",
+      "ow": 243118.75,
+      "odsp": 375475.0,
+      "unemployment": 5.466666666666666,
+      "owIndex": 103.2349188218284,
+      "odspIndex": 99.06600002638417,
+      "owYoY": -2.3409648257758153,
+      "odspYoY": 2.060647904015833,
+      "unemploymentYoY": -0.20000000000000107
+    },
+    {
+      "quarter": "2019 Q3",
+      "year": 2019,
+      "quarterNumber": 3,
+      "date": "2019-09-01",
+      "period": "pre",
+      "ow": 238840.916666667,
+      "odsp": 377603.0,
+      "unemployment": 5.6000000000000005,
+      "owIndex": 101.41843294034068,
+      "odspIndex": 99.6274553777555,
+      "owYoY": -2.1155150520790422,
+      "odspYoY": 2.1802427843894856,
+      "unemploymentYoY": -0.06666666666666643
+    },
+    {
+      "quarter": "2019 Q4",
+      "year": 2019,
+      "quarterNumber": 4,
+      "date": "2019-12-01",
+      "period": "pre",
+      "ow": 235500.5,
+      "odsp": 379015.0,
+      "unemployment": 5.3999999999999995,
+      "owIndex": 100.0,
+      "odspIndex": 100.0,
+      "owYoY": -1.6111573963987547,
+      "odspYoY": 1.9534475848210997,
+      "unemploymentYoY": -0.16666666666666696
+    },
+    {
+      "quarter": "2020 Q1",
+      "year": 2020,
+      "quarterNumber": 1,
+      "date": "2020-03-01",
+      "period": "during",
+      "ow": 244870.583333333,
+      "odsp": 381192.0,
+      "unemployment": 6.433333333333334,
+      "owIndex": 103.97879551564985,
+      "odspIndex": 100.57438359959369,
+      "owYoY": 1.6429195790589324,
+      "odspYoY": 1.5134124614856193,
+      "unemploymentYoY": 0.7333333333333334
+    },
+    {
+      "quarter": "2020 Q2",
+      "year": 2020,
+      "quarterNumber": 2,
+      "date": "2020-06-01",
+      "period": "during",
+      "ow": 235207.833333333,
+      "odsp": 380006.0,
+      "unemployment": 12.966666666666667,
+      "owIndex": 99.87572567078753,
+      "odspIndex": 100.26146722425234,
+      "owYoY": -3.253931120765885,
+      "odspYoY": 1.2067381316998471,
+      "unemploymentYoY": 7.500000000000001
+    },
+    {
+      "quarter": "2020 Q3",
+      "year": 2020,
+      "quarterNumber": 3,
+      "date": "2020-09-01",
+      "period": "during",
+      "ow": 212835.583333333,
+      "odsp": 379954.0,
+      "unemployment": 10.466666666666667,
+      "owIndex": 90.37585199748322,
+      "odspIndex": 100.24774745062861,
+      "owYoY": -10.888139978807644,
+      "odspYoY": 0.6226115788275033,
+      "unemploymentYoY": 4.866666666666666
+    },
+    {
+      "quarter": "2020 Q4",
+      "year": 2020,
+      "quarterNumber": 4,
+      "date": "2020-12-01",
+      "period": "during",
+      "ow": 200833.583333333,
+      "odsp": 377393.0,
+      "unemployment": 9.433333333333334,
+      "owIndex": 85.27947215964849,
+      "odspIndex": 99.57204859965964,
+      "owYoY": -14.720527840351505,
+      "odspYoY": -0.42795140034035395,
+      "unemploymentYoY": 4.033333333333334
+    },
+    {
+      "quarter": "2021 Q1",
+      "year": 2021,
+      "quarterNumber": 1,
+      "date": "2021-03-01",
+      "period": "during",
+      "ow": 196013.416666667,
+      "odsp": 375609.0,
+      "unemployment": 9.166666666666666,
+      "owIndex": 83.23269660432442,
+      "odspIndex": 99.10135482764534,
+      "owYoY": -19.95224007783678,
+      "odspYoY": -1.46461625637474,
+      "unemploymentYoY": 2.7333333333333325
+    },
+    {
+      "quarter": "2021 Q2",
+      "year": 2021,
+      "quarterNumber": 2,
+      "date": "2021-06-01",
+      "period": "during",
+      "ow": 186423.066810257,
+      "odsp": 373955.0,
+      "unemployment": 9.200000000000001,
+      "owIndex": 79.16036985495019,
+      "odspIndex": 98.66496048969039,
+      "owYoY": -20.74113171815114,
+      "odspYoY": -1.5923432787903313,
+      "unemploymentYoY": -3.7666666666666657
+    },
+    {
+      "quarter": "2021 Q3",
+      "year": 2021,
+      "quarterNumber": 3,
+      "date": "2021-09-01",
+      "period": "during",
+      "ow": 178872.333333333,
+      "odsp": 372545.0,
+      "unemployment": 7.666666666666667,
+      "owIndex": 75.95412040880295,
+      "odspIndex": 98.29294355104679,
+      "owYoY": -15.957505539291505,
+      "odspYoY": -1.949972891455276,
+      "unemploymentYoY": -2.8
+    },
+    {
+      "quarter": "2021 Q4",
+      "year": 2021,
+      "quarterNumber": 4,
+      "date": "2021-12-01",
+      "period": "during",
+      "ow": 193886.583333333,
+      "odsp": 371306.0,
+      "unemployment": 6.5,
+      "owIndex": 82.32958457979197,
+      "odspIndex": 97.96604356028125,
+      "owYoY": -3.459082831017224,
+      "odspYoY": -1.612907499609162,
+      "unemploymentYoY": -2.9333333333333336
+    },
+    {
+      "quarter": "2022 Q1",
+      "year": 2022,
+      "quarterNumber": 1,
+      "date": "2022-03-01",
+      "period": "during",
+      "ow": 206267.0,
+      "odsp": 370188.0,
+      "unemployment": 6.166666666666667,
+      "owIndex": 87.58665055912833,
+      "odspIndex": 97.67106842737095,
+      "owYoY": 5.231061989378949,
+      "odspYoY": -1.4432561520091425,
+      "unemploymentYoY": -2.999999999999999
+    },
+    {
+      "quarter": "2022 Q2",
+      "year": 2022,
+      "quarterNumber": 2,
+      "date": "2022-06-01",
+      "period": "during",
+      "ow": 212360.833333333,
+      "odsp": 369458.0,
+      "unemployment": 5.366666666666667,
+      "owIndex": 90.17426006880368,
+      "odspIndex": 97.47846391303774,
+      "owYoY": 13.913389027912348,
+      "odspYoY": -1.202551109090666,
+      "unemploymentYoY": -3.833333333333334
+    },
+    {
+      "quarter": "2022 Q3",
+      "year": 2022,
+      "quarterNumber": 3,
+      "date": "2022-09-01",
+      "period": "during",
+      "ow": 216828.833333333,
+      "odsp": 368781.0,
+      "unemployment": 5.333333333333333,
+      "owIndex": 92.07149595577631,
+      "odspIndex": 97.29984301412873,
+      "owYoY": 21.219883082347412,
+      "odspYoY": -1.010347743225648,
+      "unemploymentYoY": -2.333333333333334
+    },
+    {
+      "quarter": "2022 Q4",
+      "year": 2022,
+      "quarterNumber": 4,
+      "date": "2022-12-01",
+      "period": "during",
+      "ow": 219754.5,
+      "odsp": 368718.0,
+      "unemployment": 5.466666666666666,
+      "owIndex": 93.31381462035112,
+      "odspIndex": 97.28322098069997,
+      "owYoY": 13.341777559819313,
+      "odspYoY": -0.6969992405186032,
+      "unemploymentYoY": -1.033333333333334
+    },
+    {
+      "quarter": "2023 Q1",
+      "year": 2023,
+      "quarterNumber": 1,
+      "date": "2023-03-01",
+      "period": "during",
+      "ow": 232088.833333333,
+      "odsp": 368176.0,
+      "unemployment": 5.266666666666667,
+      "owIndex": 98.5513123468243,
+      "odspIndex": 97.14021872485257,
+      "owYoY": 12.51864492785224,
+      "odspYoY": -0.5435076231536384,
+      "unemploymentYoY": -0.9000000000000004
+    },
+    {
+      "quarter": "2023 Q2",
+      "year": 2023,
+      "quarterNumber": 2,
+      "date": "2023-06-01",
+      "period": "post",
+      "ow": 236257.5,
+      "odsp": 368334.0,
+      "unemployment": 5.366666666666667,
+      "owIndex": 100.32144305426102,
+      "odspIndex": 97.1819057293247,
+      "owYoY": 11.25285971597103,
+      "odspYoY": -0.30422943879954145,
+      "unemploymentYoY": 0.0
+    },
+    {
+      "quarter": "2023 Q3",
+      "year": 2023,
+      "quarterNumber": 3,
+      "date": "2023-09-01",
+      "period": "post",
+      "ow": 240576.166666667,
+      "odsp": 368676.0,
+      "unemployment": 5.733333333333333,
+      "owIndex": 102.15526789398197,
+      "odspIndex": 97.2721396250808,
+      "owYoY": 10.952110458864572,
+      "odspYoY": -0.028472182677519164,
+      "unemploymentYoY": 0.40000000000000036
+    },
+    {
+      "quarter": "2023 Q4",
+      "year": 2023,
+      "quarterNumber": 4,
+      "date": "2023-12-01",
+      "period": "post",
+      "ow": 251425.5,
+      "odsp": 368247.0,
+      "unemployment": 6.166666666666667,
+      "owIndex": 106.76219371084137,
+      "odspIndex": 97.15895149268499,
+      "owYoY": 14.411991563312698,
+      "odspYoY": -0.12773989878444025,
+      "unemploymentYoY": 0.7000000000000011
+    },
+    {
+      "quarter": "2024 Q1",
+      "year": 2024,
+      "quarterNumber": 1,
+      "date": "2024-03-01",
+      "period": "post",
+      "ow": 264941.0,
+      "odsp": 368855.0,
+      "unemployment": 6.5,
+      "owIndex": 112.5012473434239,
+      "odspIndex": 97.31936730736251,
+      "owYoY": 14.154996685895572,
+      "odspYoY": 0.18442266741993674,
+      "unemploymentYoY": 1.2333333333333334
+    },
+    {
+      "quarter": "2024 Q2",
+      "year": 2024,
+      "quarterNumber": 2,
+      "date": "2024-06-01",
+      "period": "post",
+      "ow": 275017.666666667,
+      "odsp": 369354.0,
+      "unemployment": 6.833333333333333,
+      "owIndex": 116.78007760776175,
+      "odspIndex": 97.45102436579027,
+      "owYoY": 16.405898930898278,
+      "odspYoY": 0.2769225757057514,
+      "unemploymentYoY": 1.466666666666666
+    },
+    {
+      "quarter": "2024 Q3",
+      "year": 2024,
+      "quarterNumber": 3,
+      "date": "2024-09-01",
+      "period": "post",
+      "ow": 282723.833333333,
+      "odsp": 371732.0,
+      "unemployment": 7.0,
+      "owIndex": 120.05232826823426,
+      "odspIndex": 98.0784401672757,
+      "owYoY": 17.51946888615288,
+      "odspYoY": 0.8289121071076044,
+      "unemploymentYoY": 1.2666666666666666
+    },
+    {
+      "quarter": "2024 Q4",
+      "year": 2024,
+      "quarterNumber": 4,
+      "date": "2024-12-01",
+      "period": "post",
+      "ow": 285990.166666667,
+      "odsp": 373758.0,
+      "unemployment": 7.466666666666666,
+      "owIndex": 121.43930338435247,
+      "odspIndex": 98.61298365500046,
+      "owYoY": 13.747478544008862,
+      "odspYoY": 1.4965498700600488,
+      "unemploymentYoY": 1.299999999999999
+    },
+    {
+      "quarter": "2025 Q1",
+      "year": 2025,
+      "quarterNumber": 1,
+      "date": "2025-03-01",
+      "period": "post",
+      "ow": 289078.0,
+      "odsp": 375415.0,
+      "unemployment": 7.5,
+      "owIndex": 122.75048248305205,
+      "odspIndex": 99.0501695183568,
+      "owYoY": 9.11033022446508,
+      "odspYoY": 1.7784766371609528,
+      "unemploymentYoY": 1.0
+    },
+    {
+      "quarter": "2025 Q2",
+      "year": 2025,
+      "quarterNumber": 2,
+      "date": "2025-06-01",
+      "period": "post",
+      "ow": 292388.666666667,
+      "odsp": 373989.0,
+      "unemployment": 7.833333333333333,
+      "owIndex": 124.15628275382302,
+      "odspIndex": 98.6739311109059,
+      "owYoY": 6.316321496922006,
+      "odspYoY": 1.2548936792345478,
+      "unemploymentYoY": 1.0
+    },
+    {
+      "quarter": "2025 Q3",
+      "year": 2025,
+      "quarterNumber": 3,
+      "date": "2025-09-01",
+      "period": "post",
+      "ow": 290607.166666667,
+      "odsp": 376869.0,
+      "unemployment": 7.8,
+      "owIndex": 123.39980877606077,
+      "odspIndex": 99.43379549622047,
+      "owYoY": 2.7883511766195745,
+      "odspYoY": 1.3819095477386911,
+      "unemploymentYoY": 0.7999999999999998
+    },
+    {
+      "quarter": "2025 Q4",
+      "year": 2025,
+      "quarterNumber": 4,
+      "date": "2025-12-01",
+      "period": "post",
+      "ow": 289102.833333333,
+      "odsp": 378389.0,
+      "unemployment": 7.633333333333333,
+      "owIndex": 122.76102740050787,
+      "odspIndex": 99.83483503291427,
+      "owYoY": 1.088382409418287,
+      "odspYoY": 1.2390370239566684,
+      "unemploymentYoY": 0.16666666666666696
+    }
+  ],
+  "adequacy": [
+    {
+      "year": 2020,
+      "program": "OW",
+      "household": "Unattached single considered employable",
+      "income": 10309.0,
+      "threshold": 24722.0,
+      "mbm_base": "2018",
+      "geography": "Toronto, Ontario",
+      "source_url": "https://maytree.com/wp-content/uploads/Welfare_in_Canada_2020.pdf",
+      "note": "Model household: full-year assistance, no employment income, private-market rent. Total includes other government transfers; not OW/ODSP benefit alone. Includes a $290 GST/HST pandemic top-up; excludes CERB/CRB/EI under the model. 2020 threshold is an estimate. ",
+      "threshold_status": "Maytree publication-vintage estimate: 2019 Toronto MBM updated with city CPI",
+      "threshold_source_url": "https://maytree.com/wp-content/uploads/Welfare_in_Canada_2020.pdf#page=103",
+      "published_adequacy_percent": "42",
+      "ratio": 41.69970067146671,
+      "gap": 14413.0
+    },
+    {
+      "year": 2020,
+      "program": "ODSP",
+      "household": "Unattached single with a disability",
+      "income": 15655.0,
+      "threshold": 24722.0,
+      "mbm_base": "2018",
+      "geography": "Toronto, Ontario",
+      "source_url": "https://maytree.com/wp-content/uploads/Welfare_in_Canada_2020.pdf",
+      "note": "Model household: full-year assistance, no employment income, private-market rent. Total includes other government transfers; not OW/ODSP benefit alone. Includes a $290 GST/HST pandemic top-up; excludes CERB/CRB/EI under the model. 2020 threshold is an estimate. ODSP table typo resolved using report text and component sum.",
+      "threshold_status": "Maytree publication-vintage estimate: 2019 Toronto MBM updated with city CPI",
+      "threshold_source_url": "https://maytree.com/wp-content/uploads/Welfare_in_Canada_2020.pdf#page=103",
+      "published_adequacy_percent": "63",
+      "ratio": 63.324164711592914,
+      "gap": 9067.0
+    },
+    {
+      "year": 2024,
+      "program": "OW",
+      "household": "Unattached single considered employable",
+      "income": 10455.0,
+      "threshold": 29329.0,
+      "mbm_base": "2018",
+      "geography": "Toronto, Ontario",
+      "source_url": "https://maytree.com/wp-content/uploads/Welfare_in_Canada_2024.pdf",
+      "note": "Model household: full-year assistance, no employment income, private-market rent. Total includes other government transfers; not OW/ODSP benefit alone. Uses the 2018-base threshold published in the 2024 edition, not the later 2023-base revision. The report explicitly estimates LIM with CPI, but does not label its MBM as CPI-estimated; do not label this benchmark independently verified official data.",
+      "threshold_status": "2024 report-published 2018-base benchmark; official Statistics Canada release vintage not independently verified",
+      "threshold_source_url": "https://www.lcfvitalsigns.ca/health-wellbeing",
+      "published_adequacy_percent": "36",
+      "ratio": 35.64731153465853,
+      "gap": 18874.0
+    },
+    {
+      "year": 2024,
+      "program": "ODSP",
+      "household": "Unattached single with a disability",
+      "income": 17826.0,
+      "threshold": 29329.0,
+      "mbm_base": "2018",
+      "geography": "Toronto, Ontario",
+      "source_url": "https://maytree.com/wp-content/uploads/Welfare_in_Canada_2024.pdf",
+      "note": "Model household: full-year assistance, no employment income, private-market rent. Total includes other government transfers; not OW/ODSP benefit alone. Uses the 2018-base threshold published in the 2024 edition, not the later 2023-base revision. The report explicitly estimates LIM with CPI, but does not label its MBM as CPI-estimated; do not label this benchmark independently verified official data.",
+      "threshold_status": "2024 report-published 2018-base benchmark; official Statistics Canada release vintage not independently verified",
+      "threshold_source_url": "https://www.lcfvitalsigns.ca/health-wellbeing",
+      "published_adequacy_percent": "61",
+      "ratio": 60.77943332537761,
+      "gap": 11503.0
+    }
+  ],
+  "events": [
+    {
+      "date": "2020-03-15",
+      "label": "CERB begins",
+      "description": "CERB eligibility periods ran from March 15 to September 26 2020. Eligibility dates are distinct from application deadlines.",
+      "source_url": "https://www.canada.ca/en/revenue-agency/services/benefits/apply-for-cerb-with-cra.html",
+      "date_precision": "day"
+    },
+    {
+      "date": "2020-09-27",
+      "label": "CRB begins",
+      "description": "CRB eligibility periods ran from September 27 2020 to October 23 2021. This was a separate program with its own eligibility rules.",
+      "source_url": "https://www.canada.ca/en/revenue-agency/services/benefits/recovery-benefit.html",
+      "date_precision": "day"
+    },
+    {
+      "date": "2021-10-23",
+      "label": "CRB eligibility ends",
+      "description": "End of the last CRB eligibility period; not the date when all emergency support ended. These charts do not identify a policy effect.",
+      "source_url": "https://www.canada.ca/en/revenue-agency/services/benefits/recovery-benefit.html",
+      "date_precision": "day"
+    },
+    {
+      "date": "2022-09",
+      "label": "ODSP rates increase",
+      "description": "ODSP allowance rates increased by 5% in September 2022. Dates here mark policy context rather than estimated causes of changes in cases.",
+      "source_url": "https://fao-on.org/en/report/fa2305-mccss/",
+      "date_precision": "month"
+    },
+    {
+      "date": "2023-07",
+      "label": "ODSP inflation adjustment",
+      "description": "ODSP allowance rates increased by 6.5% in July 2023 following inflation indexing. The project pandemic phase is not a benefit eligibility window.",
+      "source_url": "https://fao-on.org/en/report/fa2305-mccss/",
+      "date_precision": "month"
+    }
+  ],
+  "metadata": {
+    "sourceRepository": "mikuknightforever/sta313-project-docs",
+    "sourceCommit": "89e0d69557336f9c86b898c37470ea705662faef",
+    "sourceURLs": {
+      "ow.csv": "https://github.com/mikuknightforever/sta313-project-docs/blob/89e0d69557336f9c86b898c37470ea705662faef/datasets/ONT-SA/selected/ont-sa-characteristic-ow-ont.csv",
+      "odsp.csv": "https://github.com/mikuknightforever/sta313-project-docs/blob/89e0d69557336f9c86b898c37470ea705662faef/datasets/ONT-SA/selected/ont-sa-characteristic-odsp-ont.csv",
+      "unemployment.csv": "https://github.com/mikuknightforever/sta313-project-docs/blob/89e0d69557336f9c86b898c37470ea705662faef/datasets/ONT-SA/selected/1410028701_databaseLoadingData.csv",
+      "adequacy.csv": "https://github.com/mikuknightforever/sta313-project-docs/blob/89e0d69557336f9c86b898c37470ea705662faef/design/q1/crisis-prototype/data/adequacy.csv",
+      "policy-events.csv": "https://github.com/mikuknightforever/sta313-project-docs/blob/89e0d69557336f9c86b898c37470ea705662faef/design/q1/crisis-prototype/data/policy-events.csv",
+      "adequacy.sources.json": "https://github.com/mikuknightforever/sta313-project-docs/blob/89e0d69557336f9c86b898c37470ea705662faef/design/q1/crisis-prototype/data/adequacy.sources.json",
+      "reference-analysis.mjs": "https://github.com/mikuknightforever/sta313-project-docs/blob/89e0d69557336f9c86b898c37470ea705662faef/design/q1/crisis-prototype/analysis.js",
+      "reference-verification.json": "https://github.com/mikuknightforever/sta313-project-docs/blob/89e0d69557336f9c86b898c37470ea705662faef/design/q1/crisis-prototype/verification.json"
+    },
+    "window": "2017 Q1–2025 Q4",
+    "jointYoYWindow": "2018 Q1–2025 Q4",
+    "baseline": "2019 Q4 = 100",
+    "currency": "CAD, nominal annual amounts",
+    "programs": {
+      "OW": "Ontario Works",
+      "ODSP": "Ontario Disability Support Program"
+    },
+    "methods": {
+      "cases": "Published Ontario-wide quarterly case units, not beneficiary counts. Retain unrounded source values for calculations.",
+      "index": "100 × cases / cases in 2019 Q4. An index of 100 is a historical reference, not a support-adequacy threshold.",
+      "unemployment": "Mean of each quarter's three published Ontario seasonally adjusted monthly unemployment rates, total gender, age 15+. Statistics Canada table 14-10-0287-01.",
+      "casesYoY": "100 × (cases / cases four quarters earlier − 1), percent.",
+      "unemploymentYoY": "Quarterly mean unemployment rate minus its value four quarters earlier, percentage points.",
+      "periods": "Before through 2019 Q4; pandemic classification 2020 Q1–2023 Q1; after from 2023 Q2. These are exploration labels, not policy eligibility dates.",
+      "adequacy": "100 × annual total modeled welfare income / matching Toronto single-person MBM benchmark. Includes other transfers and credits, not only OW/ODSP payments.",
+      "households": "Toronto single adults without children, full-year assistance, no employment income, private-market rent, under Maytree's report assumptions. OW: considered employable. ODSP: with a disability.",
+      "annualSnapshots": "2020 and 2024 are separate publication-vintage snapshots using the reports' 2018-base MBM. Do not interpolate, connect as a trend, or interpret their difference as a measured deterioration.",
+      "limits": "Descriptive evidence only: no policy causation, eligibility coverage, take-up, or unmet-need counts. Shared MBM excludes additional disability costs; ODSP's higher ratio is not a program-performance ranking."
+    }
+  }
+};
+
+</script>
+<script>
+/* Cinematic views, ordinary scales. All geometry is derived from Q1_DATA.
+   Reveal only clips a drawing; it never interpolates the reported values. */
+(() => {
+  'use strict';
+  const NS = 'http://www.w3.org/2000/svg';
+  const COLORS = { ink: '#e9efe9', quiet: '#a5b3ae', grid: '#ffffff16', ow: '#76bfff', odsp: '#f5ac76', pressure: '#d6fa85' };
+  let sequence = 0;
+  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+  const finite = v => typeof v === 'number' && Number.isFinite(v);
+  const f = (v, digits = 1) => Number(v).toLocaleString('en-CA', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  const signed = (v, digits = 1) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${f(Math.abs(v), digits)}`;
+  function el(parent, tag, attrs = {}, value) {
+    const node = document.createElementNS(NS, tag);
+    for (const [key, val] of Object.entries(attrs)) node.setAttribute(key, val);
+    if (value != null) node.textContent = value;
+    parent.append(node);
+    return node;
+  }
+  const line = (p, x1, y1, x2, y2, attrs = {}) => el(p, 'line', { x1, y1, x2, y2, ...attrs });
+  function text(parent, x, y, value, attrs = {}) {
+    return el(parent, 'text', { x, y, fill: COLORS.quiet, 'font-size': 14, 'font-family': 'inherit', ...attrs }, value);
+  }
+  const path = points => points.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(2)},${y.toFixed(2)}`).join(' ');
+  function start(svg, title, description, defaultHeight) {
+    const box = svg.getBoundingClientRect();
+    const width = Math.max(280, box.width || svg.clientWidth || 800);
+    const height = Math.max(260, box.height || svg.clientHeight || defaultHeight);
+    const id = `q1-chart-${++sequence}`;
+    svg.replaceChildren();
+    svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-labelledby', `${id}-title ${id}-desc`);
+    el(svg, 'title', { id: `${id}-title` }, title);
+    el(svg, 'desc', { id: `${id}-desc` }, description);
+    svg.onpointermove = null;
+    svg.onclick = null;
+    return { width, height, id, defs: el(svg, 'defs') };
+  }
+  function gradient(defs, id, color, top = .26, bottom = 0) {
+    const g = el(defs, 'linearGradient', { id, x1: 0, y1: 0, x2: 0, y2: 1 });
+    el(g, 'stop', { offset: '0%', 'stop-color': color, 'stop-opacity': top });
+    el(g, 'stop', { offset: '100%', 'stop-color': color, 'stop-opacity': bottom });
+  }
+  function pick(svg, coords, callback, selectedIndex) {
+    if (typeof callback !== 'function') return;
+    let last = selectedIndex;
+    const handle = event => {
+      // Touch scrolling remains native. Touch selects on click instead.
+      if (event.type === 'pointermove' && event.pointerType === 'touch') return;
+      const bounds = svg.getBoundingClientRect();
+      const i = coords(event.clientX - bounds.left, event.clientY - bounds.top);
+      if (i != null && i !== last) { last = i; callback(i); }
+    };
+    svg.onpointermove = handle;
+    svg.onclick = handle;
+  }
+  function empty(svg, width, height, message) {
+    text(svg, width / 2, height / 2, message, { 'text-anchor': 'middle', fill: COLORS.ink });
+  }
+
+  function pressure(svg, quarters, options = {}) {
+    const { width: w, height: h, id, defs } = start(svg,
+      'Different paths through the same crisis',
+      'OW and ODSP caseloads indexed to 2019 Q4 equals 100. A separate aligned panel shows quarterly mean Ontario unemployment in percent. The grey band marks 2020 Q1 through 2023 Q1. Use the quarter controls for exact values.', 520);
+    if (!quarters?.length) return empty(svg, w, h, 'Quarterly data are unavailable.');
+    const mobile = w < 520;
+    const m = { l: mobile ? 42 : 54, r: mobile ? 58 : 62, t: 52, b: 32 };
+    const right = w - m.r, plotW = right - m.l;
+    const stripH = Math.max(54, Math.min(85, h * .18));
+    const stripBottom = h - m.b, stripTop = stripBottom - stripH;
+    const mainBottom = stripTop - 54, mainTop = m.t;
+    const allValues = quarters.flatMap(d => [d.owIndex, d.odspIndex]);
+    const yMin = Math.floor(Math.min(...allValues) / 10) * 10;
+    const yMax = Math.ceil(Math.max(...allValues) / 10) * 10;
+    const x = i => m.l + i / Math.max(1, quarters.length - 1) * plotW;
+    const y = value => mainBottom - (value - yMin) / (yMax - yMin || 1) * (mainBottom - mainTop);
+    const uMax = Math.ceil(Math.max(...quarters.map(d => d.unemployment)) / 5) * 5;
+    const uy = value => stripBottom - value / uMax * stripH;
+    const selectedIndex = clamp(Math.round(options.selectedIndex ?? 13), 0, quarters.length - 1);
+    const selected = quarters[selectedIndex];
+    const reveal = clamp(options.reveal ?? 1, 0, 1);
+    const clip = el(defs, 'clipPath', { id: `${id}-reveal` });
+    el(clip, 'rect', { x: m.l - 5, y: mainTop - 8, width: (plotW + 10) * reveal, height: stripBottom - mainTop + 12 });
+    gradient(defs, `${id}-ow`, COLORS.ow, .12, 0);
+    gradient(defs, `${id}-unemployment`, COLORS.pressure, .32, .025);
+    const during = quarters.map((d, i) => ({ d, i })).filter(({ d }) => d.year >= 2020 && (d.year < 2023 || (d.year === 2023 && d.quarterNumber === 1)));
+    if (during.length) {
+      const halfStep = plotW / Math.max(1, quarters.length - 1) / 2;
+      const left = Math.max(m.l, x(during[0].i) - halfStep);
+      const end = Math.min(right, x(during.at(-1).i) + halfStep);
+      el(svg, 'rect', { x: left, y: mainTop, width: end - left, height: stripBottom - mainTop, fill: '#ffffff', opacity: .038 });
+      text(svg, (left + end) / 2, mainTop - 10, 'PANDEMIC WINDOW', { 'text-anchor': 'middle', 'font-size': 14, fill: '#a7ada7' });
+    }
+    text(svg, m.l, 21, w < 410 ? 'INDEX' : 'CASELOAD INDEX', { 'letter-spacing': '.05em', fill: COLORS.ink });
+    text(svg, right, 21, '2019 Q4 = 100', { 'text-anchor': 'end' });
+    const tickStep = mainBottom - mainTop < 160 ? 20 : 10;
+    const yTicks = [];
+    for (let tick = yMin; tick <= yMax; tick += tickStep) yTicks.push(tick);
+    if (!yTicks.includes(100)) yTicks.push(100);
+    yTicks.sort((a, b) => a - b).forEach(tick => {
+      line(svg, m.l, y(tick), right, y(tick), { stroke: tick === 100 ? '#bfcac45c' : COLORS.grid, 'stroke-dasharray': tick === 100 ? '5 6' : 'none' });
+      text(svg, m.l - 12, y(tick) + 5, tick, { 'text-anchor': 'end', fill: tick === 100 ? COLORS.ink : COLORS.quiet });
+    });
+    const revealed = el(svg, 'g', { 'clip-path': `url(#${id}-reveal)` });
+    for (const [key, label, color] of [['owIndex', 'OW', COLORS.ow], ['odspIndex', 'ODSP', COLORS.odsp]]) {
+      const points = quarters.map((d, i) => [x(i), y(d[key])]);
+      const d = path(points);
+      el(svg, 'path', { d, fill: 'none', stroke: color, 'stroke-width': 1.5, opacity: .16 });
+      if (key === 'owIndex') el(revealed, 'path', { d: `${d} L${right},${mainBottom} L${m.l},${mainBottom} Z`, fill: `url(#${id}-ow)` });
+      el(revealed, 'path', { d, fill: 'none', stroke: color, 'stroke-width': mobile ? 3 : 3.5, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' });
+      text(svg, right + 10, y(quarters.at(-1)[key]) + 5, label, { fill: color, 'font-weight': 600 });
+    }
+    text(svg, m.l, stripTop - 18, mobile ? 'UNEMPLOYMENT (%)' : 'QUARTERLY UNEMPLOYMENT (%)', { fill: COLORS.pressure, 'letter-spacing': '.035em' });
+    for (const tick of [0, uMax]) {
+      line(svg, m.l, uy(tick), right, uy(tick), { stroke: COLORS.grid });
+      text(svg, m.l - 12, uy(tick) + 5, tick, { 'text-anchor': 'end' });
+    }
+    const unemp = path(quarters.map((d, i) => [x(i), uy(d.unemployment)]));
+    el(svg, 'path', { d: unemp, fill: 'none', stroke: COLORS.pressure, 'stroke-width': 1.5, opacity: .16 });
+    el(revealed, 'path', { d: `${unemp} L${right},${stripBottom} L${m.l},${stripBottom} Z`, fill: `url(#${id}-unemployment)` });
+    el(revealed, 'path', { d: unemp, fill: 'none', stroke: COLORS.pressure, 'stroke-width': 2.5, 'stroke-linejoin': 'round' });
+    const labels = mobile ? [0, 12, 24, 35] : [0, 8, 16, 24, 35];
+    labels.forEach(i => {
+      if (!quarters[i]) return;
+      text(svg, x(i), h - 7, String(quarters[i].year), { 'text-anchor': i === 0 ? 'start' : i === 35 ? 'end' : 'middle' });
+    });
+    line(svg, x(selectedIndex), mainTop, x(selectedIndex), stripBottom, { stroke: '#dce8dd', opacity: .48, 'stroke-width': 1, 'stroke-dasharray': '3 5', 'class': 'chart-crosshair' });
+    for (const [key, py, color] of [['owIndex', y(selected.owIndex), COLORS.ow], ['odspIndex', y(selected.odspIndex), COLORS.odsp], ['unemployment', uy(selected.unemployment), COLORS.pressure]]) {
+      el(svg, 'circle', { cx: x(selectedIndex), cy: py, r: 10, fill: color, opacity: .12 });
+      const dot = el(svg, 'circle', { cx: x(selectedIndex), cy: py, r: 4.5, fill: color, stroke: '#101619', 'stroke-width': 2 });
+      el(dot, 'title', {}, `${selected.quarter}: ${key === 'unemployment' ? 'unemployment ' : key === 'owIndex' ? 'OW index ' : 'ODSP index '}${f(selected[key])}${key === 'unemployment' ? '%' : ''}`);
+    }
+    pick(svg, (px, py) => px < m.l || px > right || py < mainTop || py > stripBottom ? null : clamp(Math.round((px - m.l) / plotW * (quarters.length - 1)), 0, quarters.length - 1), options.onSelect, selectedIndex);
+  }
+
+  function response(svg, quarters, options = {}) {
+    const { width: w, height: h } = start(svg,
+      'Economic pressure and recorded caseloads',
+      'Each point is a quarter. Horizontal position is the year-over-year change in unemployment, in percentage points. Vertical position is year-over-year caseload change, in percent. Both programs use identical axes. Quadrants describe directions, not policy success or failure.', 540);
+    const rows = (quarters || []).map((d, i) => ({ ...d, index: i })).filter(d => finite(d.unemploymentYoY) && finite(d.owYoY) && finite(d.odspYoY));
+    if (!rows.length) return empty(svg, w, h, 'Comparable annual changes are unavailable.');
+    const program = options.program === 'ODSP' ? 'ODSP' : 'OW';
+    const key = program === 'OW' ? 'owYoY' : 'odspYoY', color = program === 'OW' ? COLORS.ow : COLORS.odsp;
+    const mobile = w < 520;
+    const m = { l: mobile ? 46 : 58, r: 20, t: 46, b: mobile ? 58 : 48 };
+    const right = w - m.r, bottom = h - m.b;
+    const xMin = Math.floor(Math.min(0, ...rows.map(d => d.unemploymentYoY)) / 2) * 2;
+    const xMax = Math.ceil(Math.max(0, ...rows.map(d => d.unemploymentYoY)) / 2) * 2;
+    const bothY = rows.flatMap(d => [d.owYoY, d.odspYoY]);
+    const yMin = Math.floor(Math.min(0, ...bothY) / 10) * 10;
+    const yMax = Math.ceil(Math.max(0, ...bothY) / 10) * 10;
+    const x = v => m.l + (v - xMin) / (xMax - xMin || 1) * (right - m.l);
+    const y = v => bottom - (v - yMin) / (yMax - yMin || 1) * (bottom - m.t);
+    const zeroX = x(0), zeroY = y(0);
+    text(svg, m.l, 21, 'CASELOAD CHANGE (%)', { fill: COLORS.ink, 'letter-spacing': '.035em' });
+    el(svg, 'rect', { x: zeroX, y: zeroY, width: right - zeroX, height: bottom - zeroY, fill: color, opacity: .04 });
+    const topLabelY = m.t + 24, lowerLabelY = bottom - 32;
+    const labelSize = mobile ? 14 : 16;
+    if (w >= 430) {
+      text(svg, m.l + 12, topLabelY, 'Pressure down', { fill: '#a6b3a4', opacity: .55, 'font-size': labelSize });
+      text(svg, m.l + 12, topLabelY + 22, 'Cases up', { fill: '#a6b3a4', opacity: .55, 'font-size': labelSize });
+      text(svg, m.l + 12, lowerLabelY, 'Pressure down', { fill: '#a6b3a4', opacity: .55, 'font-size': labelSize });
+      text(svg, m.l + 12, lowerLabelY + 22, 'Cases down', { fill: '#a6b3a4', opacity: .55, 'font-size': labelSize });
+    }
+    text(svg, right - 12, topLabelY, 'Pressure up', { fill: '#a6b3a4', opacity: .55, 'text-anchor': 'end', 'font-size': labelSize });
+    text(svg, right - 12, topLabelY + 22, 'Cases up', { fill: '#a6b3a4', opacity: .55, 'text-anchor': 'end', 'font-size': labelSize });
+    text(svg, right - 12, lowerLabelY, 'Pressure up', { fill: color, opacity: .75, 'text-anchor': 'end', 'font-size': labelSize });
+    text(svg, right - 12, lowerLabelY + 22, 'Cases down', { fill: color, opacity: .75, 'text-anchor': 'end', 'font-size': labelSize });
+    for (let v = xMin; v <= xMax; v += mobile ? 4 : 2) {
+      if (v !== 0) line(svg, x(v), m.t, x(v), bottom, { stroke: COLORS.grid });
+      text(svg, x(v), bottom + 22, signed(v, 0), { 'text-anchor': 'middle' });
+    }
+    for (let v = yMin; v <= yMax; v += 10) {
+      if (v !== 0) line(svg, m.l, y(v), right, y(v), { stroke: COLORS.grid });
+      text(svg, m.l - 12, y(v) + 5, signed(v, 0), { 'text-anchor': 'end' });
+    }
+    line(svg, zeroX, m.t, zeroX, bottom, { stroke: '#d1ddcf', opacity: .4 });
+    line(svg, m.l, zeroY, right, zeroY, { stroke: '#d1ddcf', opacity: .4 });
+    text(svg, (m.l + right) / 2, h - 5, mobile ? 'UNEMPLOYMENT CHANGE (pp)' : 'YEAR-OVER-YEAR UNEMPLOYMENT CHANGE (pp)', { 'text-anchor': 'middle', fill: COLORS.ink });
+    const selectedIndex = clamp(Math.round(options.selectedIndex ?? 13), 0, quarters.length - 1);
+    const selected = rows.find(d => d.index === selectedIndex);
+    const points = rows.map(d => [x(d.unemploymentYoY), y(d[key])]);
+    el(svg, 'path', { d: path(points), fill: 'none', stroke: color, 'stroke-width': 1.5, opacity: .16, 'stroke-linejoin': 'round' });
+    const revealCount = Math.max(1, Math.ceil(clamp(options.reveal ?? 1, 0, 1) * rows.length));
+    const until = rows.filter(d => d.index <= selectedIndex).slice(0, revealCount);
+    if (until.length > 1) el(svg, 'path', { d: path(until.map(d => [x(d.unemploymentYoY), y(d[key])])), fill: 'none', stroke: color, 'stroke-width': 2.5, opacity: .85, 'stroke-linejoin': 'round' });
+    rows.forEach(d => {
+      const dot = el(svg, 'circle', { cx: x(d.unemploymentYoY), cy: y(d[key]), r: d.index === selectedIndex ? 0 : 3.2, fill: color, opacity: d.index <= selectedIndex ? .65 : .23 });
+      el(dot, 'title', {}, `${d.quarter}: unemployment ${signed(d.unemploymentYoY)} pp; ${program} cases ${signed(d[key])}%`);
+    });
+    if (selected) {
+      const px = x(selected.unemploymentYoY), py = y(selected[key]);
+      line(svg, px, py, px, zeroY, { stroke: color, 'stroke-dasharray': '3 5', opacity: .4 });
+      line(svg, px, py, zeroX, py, { stroke: color, 'stroke-dasharray': '3 5', opacity: .4 });
+      el(svg, 'circle', { cx: px, cy: py, r: 20, fill: color, opacity: .08 });
+      el(svg, 'circle', { cx: px, cy: py, r: 11, fill: color, opacity: .16 });
+      const dot = el(svg, 'circle', { cx: px, cy: py, r: 5.5, fill: color, stroke: '#101619', 'stroke-width': 2 });
+      el(dot, 'title', {}, `${selected.quarter}: unemployment ${signed(selected.unemploymentYoY)} pp; ${program} cases ${signed(selected[key])}%`);
+      const nearRight = px > right - 105, below = py < m.t + 42;
+      const lx = clamp(px + (nearRight ? -12 : 12), m.l + 8, right - 8), ly = clamp(py + (below ? 29 : -16), m.t + 18, bottom - 10);
+      text(svg, lx, ly, selected.quarter, { 'text-anchor': nearRight ? 'end' : 'start', fill: color, 'font-weight': 600, stroke: '#101619', 'stroke-width': 5, 'paint-order': 'stroke fill' });
+    } else {
+      text(svg, (m.l + right) / 2, m.t + 60, 'Year-over-year comparison starts in 2018.', { 'text-anchor': 'middle', fill: COLORS.ink });
+    }
+    pick(svg, (px, py) => {
+      if (px < m.l || px > right || py < m.t || py > bottom) return null;
+      let closest = null, distance = Infinity;
+      for (const d of rows) {
+        const next = (x(d.unemploymentYoY) - px) ** 2 + (y(d[key]) - py) ** 2;
+        if (next < distance) { distance = next; closest = d.index; }
+      }
+      return distance <= 48 ** 2 ? closest : null;
+    }, options.onSelect, selectedIndex);
+  }
+
+  function adequacy(svg, rows, options = {}) {
+    const { width: w, height: h, id, defs } = start(svg,
+      'Income against the basic-needs benchmark',
+      'Two annual Toronto single-adult household examples. Column height shows total welfare income as a percentage of the matching Toronto Market Basket Measure. The unfilled portion is the income shortfall. These model examples are not a population coverage rate.', 560);
+    if (!rows?.length) return empty(svg, w, h, 'Annual household examples are unavailable.');
+    const light = options.theme === 'light';
+    const ink = light ? '#202b2d' : COLORS.ink;
+    const quiet = light ? '#52605b' : COLORS.quiet;
+    const paper = light ? '#f0eee7' : '#101619';
+    const ow = light ? '#256fa9' : COLORS.ow, odsp = light ? '#a95025' : COLORS.odsp;
+    const mobile = w < 520, left = mobile ? 28 : 48, right = w - (mobile ? 16 : 28);
+    const top = 51, bottom = h - 69, span = bottom - top;
+    const ordered = [...rows].sort((a, b) => (a.program === 'OW' ? 0 : 1) - (b.program === 'OW' ? 0 : 1));
+    const gap = mobile ? 32 : 66;
+    const columnW = Math.min(mobile ? 136 : 215, (right - left - gap) / ordered.length);
+    const totalW = ordered.length * columnW + gap * (ordered.length - 1);
+    const firstX = (left + right - totalW) / 2;
+    const hatch = el(defs, 'pattern', { id: `${id}-gap`, width: 9, height: 9, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(35)' });
+    line(hatch, 0, 0, 0, 9, { stroke: ink, 'stroke-width': .8, opacity: light ? .15 : .17 });
+    text(svg, right, 22, '100% · TORONTO MBM', { fill: ink, 'text-anchor': 'end', 'letter-spacing': '.04em' });
+    line(svg, left, top, right, top, { stroke: ink, 'stroke-width': 1.4, opacity: .7 });
+    line(svg, left, bottom, right, bottom, { stroke: ink, opacity: .22 });
+    text(svg, left - 8, bottom + 5, '0', { fill: quiet, 'text-anchor': 'end' });
+    ordered.forEach((row, i) => {
+      const x = firstX + i * (columnW + gap), color = row.program === 'OW' ? ow : odsp;
+      const yValue = bottom - clamp(row.ratio, 0, 100) / 100 * span;
+      const fillHeight = bottom - yValue;
+      const clip = el(defs, 'clipPath', { id: `${id}-column-${i}` });
+      el(clip, 'rect', { x, y: top, width: columnW, height: span });
+      el(svg, 'rect', { x, y: top, width: columnW, height: span, fill: ink, opacity: .025 });
+      const hatched = el(svg, 'rect', { x, y: top, width: columnW, height: Math.max(0, yValue - top), fill: `url(#${id}-gap)` });
+      el(hatched, 'title', {}, `Income shortfall: CA$${f(row.gap, 0)} per year.`);
+      el(svg, 'rect', { x, y: top, width: columnW, height: span, fill: 'none', stroke: ink, 'stroke-width': 1, opacity: .13 });
+      // The final bar always has the true height. Scroll reveal fades the bar,
+      // rather than temporarily representing a smaller income ratio.
+      const bar = el(svg, 'rect', { x, y: yValue, width: columnW, height: fillHeight, fill: color, opacity: .35 + .65 * clamp(options.reveal ?? 1, 0, 1), 'data-ratio': row.ratio, 'class': `chart-income-bar chart-${row.program.toLowerCase()}` });
+      el(bar, 'title', {}, `${row.year} ${row.program}: CA$${f(row.income, 0)} total welfare income / CA$${f(row.threshold, 0)} MBM = ${f(row.ratio)}%.`);
+      line(svg, x - 7, yValue, x + columnW + 7, yValue, { stroke: color, 'stroke-width': 2 });
+      const mid = x + columnW / 2, gapHeight = yValue - top;
+      const captionY = top + Math.min(45, gapHeight * .27);
+      text(svg, mid, captionY, 'INCOME GAP', { fill: quiet, 'text-anchor': 'middle', 'font-size': 14, 'letter-spacing': '.035em' });
+      text(svg, mid, captionY + 30, `$${f(row.gap, 0)}`, { fill: ink, 'text-anchor': 'middle', 'font-size': mobile ? 23 : 29, 'font-weight': 500 });
+      const pctSize = mobile ? 34 : 48;
+      const pctY = yValue + Math.min(68, fillHeight * .58);
+      text(svg, mid, pctY, `${f(row.ratio)}%`, { fill: light ? '#fffdf6' : '#152022', 'text-anchor': 'middle', 'font-size': pctSize, 'font-weight': 600, 'letter-spacing': '-.04em' });
+      text(svg, mid, bottom + 29, row.program, { fill: color, 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 650, 'letter-spacing': '.06em' });
+      if (mobile) {
+        text(svg, mid, bottom + 48, row.program === 'OW' ? 'Employable' : 'Adult with', { fill: quiet, 'text-anchor': 'middle', 'font-size': 14 });
+        text(svg, mid, bottom + 65, row.program === 'OW' ? 'adult' : 'a disability', { fill: quiet, 'text-anchor': 'middle', 'font-size': 14 });
+      } else {
+        text(svg, mid, bottom + 53, row.program === 'OW' ? 'Employable adult' : 'Adult with a disability', { fill: quiet, 'text-anchor': 'middle', 'font-size': 14 });
+      }
+    });
+    // Scoped chart styles can use this marker without affecting other SVGs.
+    svg.dataset.theme = light ? 'light' : 'dark';
+    svg.style.setProperty('--chart-paper', paper);
+  }
+
+  window.Q1Charts = Object.freeze({ pressure, response, adequacy });
+})();
+
+</script>
+<script>
+/* Three scenes; shared quarterly selection, separate annual household snapshots. */
+(() => {
+  'use strict';
+  const $ = selector => document.querySelector(selector);
+  const $$ = selector => [...document.querySelectorAll(selector)];
+  const data = window.Q1_DATA, charts = window.Q1Charts;
+  if (!data?.quarters?.length || !charts) { $('#load-error').hidden = false; return; }
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const state = { quarter: 13, program: 'OW', year: 2024, playing: false };
+  const reveal = { pressure: reduced.matches ? 1 : 0, response: reduced.matches ? 1 : 0, enough: reduced.matches ? 1 : 0 };
+  let timer = null, scrollFrame = 0, resizeFrame = 0;
+  const n = (value, digits = 0) => Number(value).toLocaleString('en-CA', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  const signed = (value, digits = 1) => `${value > 0 ? '+' : value < 0 ? '−' : ''}${n(Math.abs(value), digits)}`;
+  const money = value => `$${n(value)}`;
+  const clamp = x => Math.max(0, Math.min(1, x));
+  const current = () => data.quarters[state.quarter];
+  const responseIndex = () => Math.max(4, state.quarter);
+  const selectedAnnual = () => data.adequacy.filter(row => row.year === state.year).sort((a,b) => a.program === b.program ? 0 : a.program === 'OW' ? -1 : 1);
+  const chartOptions = (scene) => ({ selectedIndex: scene === 'response' ? responseIndex() : state.quarter, program: state.program, reveal: reveal[scene], onSelect: index => selectQuarter(index) });
+
+  function renderPressure() { charts.pressure($('#pressure-chart'), data.quarters, chartOptions('pressure')); }
+  function renderResponse() { charts.response($('#response-chart'), data.quarters, chartOptions('response')); }
+  function renderAdequacy() { charts.adequacy($('#adequacy-chart'), selectedAnnual(), { reveal: reveal.enough, theme: 'light' }); }
+  function renderQuarterCopy() {
+    const row = current(), response = data.quarters[responseIndex()];
+    $('#pressure-quarter').value = state.quarter;
+    $('#pressure-quarter-label').textContent = row.quarter;
+    $('#pressure-quarter').setAttribute('aria-valuetext', row.quarter);
+    $('#pressure-ow').textContent = n(row.ow);
+    $('#pressure-odsp').textContent = n(row.odsp);
+    $('#pressure-unemployment').textContent = `${n(row.unemployment, 1)}%`;
+    $('#response-quarter').value = responseIndex();
+    $('#response-quarter').setAttribute('aria-valuetext', response.quarter);
+    $('#response-quarter-label').textContent = response.quarter;
+    $('#response-playhead').textContent = response.quarter;
+    $('#response-program-label').textContent = `${state.program} cases`;
+    $('#response-program-badge').textContent = `${state.program} · 2018–2025`;
+    const cases = state.program === 'OW' ? response.owYoY : response.odspYoY;
+    const pressure = response.unemploymentYoY;
+    $('#response-unemployment').textContent = `${signed(pressure)} pp`;
+    $('#response-cases').textContent = `${signed(cases)}%`;
+    const pressureDirection = pressure > .00001 ? 'rises' : pressure < -.00001 ? 'falls' : 'holds';
+    const caseDirection = cases > .00001 ? 'rise' : cases < -.00001 ? 'fall' : 'hold';
+    $('#response-reading').textContent = `Pressure ${pressureDirection}. Cases ${caseDirection}.`;
+    $('#response-interpretation').textContent = pressure > 0 && cases < 0
+      ? 'Pressure up, recorded cases down. Other support, eligibility and access may all matter. This chart cannot distinguish their effects.'
+      : pressure < 0 && cases > 0
+      ? 'Pressure down, recorded cases up. This divergence raises questions about timing and access; it does not explain either one.'
+      : 'Moving in the same direction does not tell us whether support reached everyone who needed it, or whether it was enough.';
+    $('#response').style.setProperty('--response-color', state.program === 'OW' ? 'var(--ow)' : 'var(--odsp)');
+    $$('[data-quarter]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.quarter === response.quarter)));
+  }
+  function stopPlayback() {
+    clearInterval(timer); timer = null; state.playing = false;
+    $('#play-path').setAttribute('aria-pressed', 'false'); $('#play-label').textContent = 'Play the path';
+  }
+  function selectQuarter(index, fromPlayback = false) {
+    if (!Number.isInteger(index) || index < 0 || index >= data.quarters.length) return;
+    if (!fromPlayback) stopPlayback();
+    if (state.quarter === index) return;
+    state.quarter = index; renderQuarterCopy(); renderPressure(); renderResponse();
+  }
+  function renderAnnualCopy() {
+    const rows = selectedAnnual();
+    $('#benchmark-year').textContent = `${state.year} annual benchmark`;
+    $('#benchmark-amount').textContent = money(rows[0].threshold);
+    $('#income-readout').replaceChildren(...rows.map(row => {
+      const item = document.createElement('div'); item.className = 'income-item';
+      item.innerHTML = `<span>${row.program} · total annual welfare income</span><strong>${money(row.income)}</strong><p><span class="gap-value">${money(row.gap)} below</span> the benchmark</p>`;
+      return item;
+    }));
+    $('#annual-vintage').textContent = state.year === 2020
+      ? '2020 uses the report’s estimated threshold and includes a one-time GST/HST top-up. This is a separate snapshot, not a directly comparable point on a trend.'
+      : '2024 uses the report’s published 2018-base MBM threshold. The 2020 and 2024 snapshots are kept separate; these ratios do not measure coverage or rank program performance.';
+  }
+  function renderTables() {
+    $('#quarter-table').innerHTML = data.quarters.map(row => `<tr><th scope="row">${row.quarter}</th><td>${n(row.ow)}</td><td>${n(row.odsp)}</td><td>${n(row.unemployment, 1)}%</td><td>${row.owYoY == null ? '—' : signed(row.owYoY) + '%'}</td><td>${row.odspYoY == null ? '—' : signed(row.odspYoY) + '%'}</td></tr>`).join('');
+    $('#annual-table').innerHTML = data.adequacy.map(row => `<tr><th scope="row">${row.year}</th><td>${row.program}</td><td>${money(row.income)}</td><td>${money(row.threshold)}</td><td>${n(row.ratio, 1)}%</td><td>${money(row.gap)}</td></tr>`).join('');
+  }
+  function renderOpening() {
+    const svg = $('#opening-landscape');
+    const points = data.quarters.map((row,i) => [i / (data.quarters.length - 1) * 1440, 285 - row.unemployment / 15 * 250]);
+    const path = points.map((p,i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+    svg.innerHTML = `<defs><linearGradient id="opening-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#96c9cc" stop-opacity=".16"/><stop offset="100%" stop-color="#96c9cc" stop-opacity="0"/></linearGradient></defs><path d="${path} L1440,300 L0,300 Z" fill="url(#opening-fill)"/><path d="${path}" fill="none" stroke="#9bc8cd" stroke-width="1.2" vector-effect="non-scaling-stroke"/>`;
+  }
+  function updateScroll() {
+    scrollFrame = 0;
+    const height = innerHeight, distance = document.documentElement.scrollHeight - height;
+    document.documentElement.style.setProperty('--read', distance > 0 ? clamp(scrollY / distance) : 0);
+    let currentScene = '';
+    for (const element of $$('[data-scene]')) {
+      const id = element.dataset.scene, top = element.getBoundingClientRect().top;
+      if (top <= height * .5) currentScene = id;
+      const chart = element.querySelector('.chart-wrap');
+      const chartTop = chart.getBoundingClientRect().top;
+      // A monotonic reveal: once a chart is exposed, scrolling back never hides data.
+      const progress = reduced.matches ? 1 : Math.round(clamp((height * .95 - chartTop) / (height * .65)) * 40) / 40;
+      if (progress > reveal[id]) {
+        reveal[id] = progress;
+        ({ pressure: renderPressure, response: renderResponse, enough: renderAdequacy })[id]();
+      }
+    }
+    $$('[data-nav]').forEach(link => { if (link.dataset.nav === currentScene) link.setAttribute('aria-current', 'location'); else link.removeAttribute('aria-current'); });
+  }
+  const requestScroll = () => { if (!scrollFrame) scrollFrame = requestAnimationFrame(updateScroll); };
+  $('#pressure-quarter').addEventListener('input', event => { reveal.pressure = 1; selectQuarter(Number(event.target.value)); renderPressure(); });
+  $('#response-quarter').addEventListener('input', event => { reveal.response = 1; selectQuarter(Number(event.target.value)); renderResponse(); });
+  $$('[data-quarter]').forEach(button => button.addEventListener('click', () => { reveal.response = 1; selectQuarter(data.quarters.findIndex(row => row.quarter === button.dataset.quarter)); renderResponse(); }));
+  $$('[data-program]').forEach(button => button.addEventListener('click', () => {
+    stopPlayback(); state.program = button.dataset.program; reveal.response = 1;
+    $$('[data-program]').forEach(other => other.setAttribute('aria-pressed', String(other === button)));
+    renderQuarterCopy(); renderResponse();
+  }));
+  $$('[data-year]').forEach(button => button.addEventListener('click', () => {
+    state.year = Number(button.dataset.year); reveal.enough = 1;
+    $$('[data-year]').forEach(other => other.setAttribute('aria-pressed', String(other === button)));
+    renderAnnualCopy(); renderAdequacy();
+  }));
+  $('#play-path').addEventListener('click', () => {
+    if (state.playing) { stopPlayback(); return; }
+    reveal.response = 1;
+    if (state.quarter >= data.quarters.length - 1 || state.quarter < 4) selectQuarter(4);
+    state.playing = true; $('#play-path').setAttribute('aria-pressed', 'true'); $('#play-label').textContent = 'Pause the path';
+    renderResponse();
+    timer = setInterval(() => {
+      if (state.quarter >= data.quarters.length - 1) { stopPlayback(); return; }
+      selectQuarter(state.quarter + 1, true);
+      if (state.quarter === data.quarters.length - 1) stopPlayback();
+    }, reduced.matches ? 1500 : 600);
+  });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stopPlayback(); });
+  document.addEventListener('keydown', event => { if (event.key === 'Escape') stopPlayback(); });
+  const observer = new IntersectionObserver(entries => entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add('is-visible'); observer.unobserve(entry.target); } }), { threshold: .08 });
+  if (!reduced.matches) document.documentElement.classList.add('js-motion');
+  $$('.reveal-item').forEach(element => observer.observe(element));
+  reduced.addEventListener('change', () => {
+    document.documentElement.classList.toggle('js-motion', !reduced.matches);
+    if (reduced.matches) { stopPlayback(); Object.keys(reveal).forEach(key => { reveal[key] = 1; }); }
+    renderPressure(); renderResponse(); renderAdequacy(); requestScroll();
+  });
+  addEventListener('scroll', requestScroll, { passive: true });
+  addEventListener('resize', () => {
+    cancelAnimationFrame(resizeFrame); resizeFrame = requestAnimationFrame(() => { renderPressure(); renderResponse(); renderAdequacy(); requestScroll(); });
+  }, { passive: true });
+  const peak = data.quarters.reduce((best,row) => row.unemployment > best.unemployment ? row : best);
+  $('#peak-value').innerHTML = `${n(peak.unemployment, 1)}<span>%</span>`;
+  $('#peak-quarter').textContent = peak.quarter;
+  renderOpening(); renderQuarterCopy(); renderAnnualCopy(); renderTables();
+  renderPressure(); renderResponse(); renderAdequacy(); requestScroll();
+  document.documentElement.dataset.ready = 'true';
+})();
+
+</script>
+</body>
+</html>

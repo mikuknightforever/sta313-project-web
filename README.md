@@ -1,5 +1,9 @@
 # STA313 网页代码 / Website Source
 
+## Q1 视觉叙事探索 / Q1 visual study
+
+新增 [`q1-cinematic/`](q1-cinematic/README.md)：将 Q1 的经济压力、案件响应和收入充分性做成三个连续的数据场景，支持季度探索、轨迹播放和年度家庭情景切换。这是一个视觉候选，尚未确定为最终方案。下载 [`standalone.html`](q1-cinematic/standalone.html) 后可直接用 Safari 打开；全部数据与代码均内嵌。
+
 ## 动画播放入口
 
 `teddy-door/` 已改为预制视频播放页面，临时动画覆盖“客厅 → 地图展开 → 退回 → 全家福 → 退回 → 窗户停止”的完整滚动流程，等待最终 Blender 素材。启动静态服务后访问 `/teddy-door/`；Mac 可双击 `Preview-Safari.command`。素材替换只需修改 `teddy-door/playback-config.js` 和媒体文件，详见 [播放页面与素材替换说明](teddy-door/README.md)。下方四条技术路线 Demo 保持独立。
