@@ -1,0 +1,28 @@
+/* Scoped to the standalone story frame; the original prototype is unchanged. */
+html[data-theme="dark"] {--bg:#101417;--panel:#101417}
+body{background:#101417!important}
+.page{max-width:1500px;padding:12px 20px 24px}
+.q3-head,.steps,#s1,#s3,.page>nav,.page>details{display:none!important}
+#s2{display:block!important}
+#s2> :not(.block-head):not(.period-panel):not(#fig2){display:none!important}
+#fig2 .block-tools,#fig2 .map-column>.note,#mapTakeaway{display:none!important}
+#fig2{border:0;background:transparent;padding:12px 0;margin-bottom:0}
+#fig2 .map-grid,#fig2 .map-grid.filled-layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,0fr);gap:0;transition:grid-template-columns .75s ease,gap .75s ease}
+#card{min-width:0;overflow:hidden;opacity:0;visibility:hidden;transform:translateX(50px);transition:opacity .55s,transform .7s;padding:0;border:0}
+.has-selection #fig2 .map-grid{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:24px}
+.has-selection #card{opacity:1;visibility:visible;transform:translateX(0)}
+#close-region{display:block;visibility:hidden;margin:10px 0 0 auto}
+.has-selection #close-region{visibility:visible}
+.map-column{min-width:0}
+.map-column .note{font-size:14px}
+#mapLegend{font-size:12px}
+#mapLegend span:last-child{font-size:0}
+#mapLegend span:last-child:after{content:'Illustrative regions, not census boundaries. Values describe the named CMAs only; Thunder Bay is an inset.';font-size:12px}
+#f2map .blk{opacity:1}
+@media(max-width:700px){.page{padding:8px}.has-selection #fig2 .map-grid{grid-template-columns:minmax(0,1fr)}#card{display:none}.has-selection #card{display:block}.block-head h2{font-size:22px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.page>:not(#s2){display:none!important}
+#s2{border:0;padding-top:4px;margin-top:0}
+#f2map svg{width:100%;height:min(640px,65vw);min-height:380px}
+@media(max-width:700px){#f2map svg{height:460px;min-height:0}}

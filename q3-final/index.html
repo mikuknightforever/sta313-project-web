@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ontario Works · Time on assistance</title>
+<link rel="stylesheet" href="story.css">
+<script defer src="assets/d3.v7.min.js"></script><script defer src="story.js"></script><script defer src="regions.js"></script>
+</head>
+<body>
+<div class="intro" id="intro" data-stage="window">
+  <div class="sky"></div>
+  <div class="scene" id="scene">
+    <img class="room" src="assets/window-toronto.jpeg" alt="A wooden window with cream curtains and plants overlooking a paper-art Toronto skyline.">
+    <img class="city" src="assets/toronto-cutout.png" alt="">
+  </div>
+  <div class="orb sun" aria-hidden="true"></div><div class="orb moon" aria-hidden="true"></div>
+  <svg class="sky-track" aria-hidden="true"><path id="orbit"></path></svg>
+  <button id="enter" class="window-target" aria-label="Explore Ontario Works duration data"><span>Click to explore</span></button>
+  <h1 class="question">How long have Ontario Works cases been open, and where is the long-term share highest?</h1>
+  <button id="continue" class="continue-target" aria-label="Continue to Figure 1" hidden><span>Click to continue</span></button>
+  <button id="skip" class="skip">Skip intro</button>
+</div>
+<main id="analysis" inert>
+  <section class="chapter" aria-labelledby="chapter-title">
+    <header class="chapter-heading">
+      <span class="chapter-number" aria-hidden="true">1</span>
+      <div><h2 id="chapter-title" tabindex="-1">Ontario: what changed in the duration mix?</h2><p>Follow the highlighted period, then hover anywhere for exact values.</p></div>
+      <button id="replay" aria-label="Replay opening">Replay opening</button>
+    </header>
+    <div id="load-error" role="alert" hidden><p>The data could not be loaded. Please try again.</p><button id="retry">Retry data</button></div>
+    <div class="chart-tools">
+      <div class="mode" role="group" aria-label="Measure"><button data-mode="count" aria-pressed="true">Number of cases</button><button data-mode="share" aria-pressed="false">Share of cases</button></div>
+      <div id="legend" class="legend" role="group" aria-label="Duration bands"></div><button id="show-all">Show all</button>
+    </div>
+    <div class="charts-panel">
+      <figure class="chart-figure"><figcaption><b>Figure 1a.</b> <span id="area-title">Number of OW cases by time on assistance, Ontario</span></figcaption><div id="area" class="chart"></div></figure>
+      <figure class="chart-figure"><figcaption><b>Figure 1b.</b> Long-term share (19+ months), Ontario <span class="axis-note">— same time axis</span></figcaption><div id="line" class="chart"></div></figure>
+      <p class="reading-note">Grey band: pandemic period (Mar 2020–May 2023; the last quarterly observation inside it is 2023 Q1). Click a duration band to compare it on the baseline. Focus a chart and use arrow keys for quarterly values.</p>
+    </div>
+    <button id="explore-regions" class="next-chapter" disabled>Loading regional map…</button>
+  </section>
+  <section id="regional-chapter" hidden aria-label="Regional analysis">
+    <div class="regional-nav"><button id="back-to-time">← Ontario over time</button><span>02 / Regional differences</span></div>
+    <p class="encoding-note">Colour now shows each CMA’s long-term share minus Ontario’s, in percentage points; height shows the same difference. The paper fragments are a narrative transition, not a numerical mapping from time-series values to regions.</p>
+    <iframe id="regional-frame" title="Figure 2: Regional differences and CMA details" src="regions.html?theme=dark&amp;shape=filled&amp;step=2"></iframe>
+  </section>
+</main>
+<svg id="paper-transition" aria-hidden="true" hidden></svg>
+<div id="readout" class="tooltip" role="status" hidden></div>
+</body>
+</html>

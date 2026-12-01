@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:,">
+<title>Q3 · How long have OW cases been open?</title>
+<link rel="stylesheet" href="q3.css">
+<link rel="stylesheet" href="regions.css">
+</head>
+<body data-layout="tiles" data-story="regions">
+<div class="page">
+
+
+  <header class="q3-head">
+    <p class="eyebrow">Part 3 of 3 · Ontario Works (OW) only · Quarterly, 2003 Q1 – 2026 Q1 · with local unemployment rates from 2011</p>
+    <h1>How long have Ontario Works cases been open, and where is the long-term share highest?</h1>
+    <p class="lead" id="lead">Loading data…</p>
+    <div class="head-tools">
+      <button type="button" class="ghost" id="themeBtn" aria-label="Switch light or dark theme">Dark theme</button>
+    </div>
+  </header>
+
+  <div class="pitch" aria-label="Why this version">
+    <p><b>Motivation.</b> Q3 asks where the long-term share is higher than Ontario's. Here that difference is the height: the plate is Ontario's level, and each CMA's block rises above it or sinks into it, on equal tiles in rough map positions.</p>
+    <p><b>Appeal.</b> Above and below Ontario read at a glance as raised and sunken; switching periods shows which CMAs stay up.</p>
+    <p><b>Cost.</b> Caseload size is no longer shown (it is in the card and Figure 3); 3D can hide a block behind a raised one (Turn 90° and the top view help); tile positions are approximate (Shape → Map shows the real boundaries).</p>
+  </div>
+
+  <section class="defs" aria-label="Definitions">
+    <details open>
+      <summary>Read this first: what the numbers measure</summary>
+      <div class="def-grid">
+        <div><h3>Duration so far</h3><p>Each quarterly snapshot groups open OW cases by their continuous time on assistance so far. Future case duration and a person's likelihood of staying on assistance cannot be inferred from this snapshot.</p></div>
+        <div><h3>Long-term share</h3><p>Cases open for 19+ months ÷ all OW cases in the same area and quarter. The 0–4 month group measures duration among open cases. New applications are a separate measure.</p></div>
+        <div><h3>What a case counts</h3><p>OW counts use cases (benefit units). Each case can include a spouse and children, so several people may belong to one case. The unemployment rate uses people as its unit.</p></div>
+        <div><h3>Regional coverage</h3><p>The 15 census metropolitan areas (CMAs) cover part of Ontario. The provincial total also includes areas outside CMAs. Ontario values are shown as published.</p></div>
+        <div class="def-context"><h3>Unemployment rate as context</h3><p>The Labour Force Survey estimates unemployed people ÷ labour force by CMA, seasonally adjusted. This series starts in January 2011. Each monthly value averages that month and the two preceding months. Survey estimates can fluctuate more in smaller CMAs. Ottawa uses the Ontario part of Ottawa–Gatineau, matching the OW data.</p></div>
+      </div>
+    </details>
+  </section>
+
+  <!-- ============ STEP 1 · Ontario ============ -->
+  <section class="block" id="s1">
+    <div class="block-head">
+      <span class="step-no">1</span>
+      <div><h2>Ontario: what changed in the duration mix?</h2>
+      <p class="sub">Follow the three highlighted periods, then hover anywhere for exact values.</p></div>
+    </div>
+
+    <div class="story" role="group" aria-label="Story steps">
+      <div class="seg" id="stepSeg"></div>
+      <p class="story-text" id="stepText" aria-live="polite"></p>
+    </div>
+
+    <div class="toolbar">
+      <div class="seg" id="modeSeg" role="group" aria-label="Measure for Figure 1a">
+        <button type="button" data-mode="count">Number of cases</button>
+        <button type="button" data-mode="share">Share of cases</button>
+      </div>
+      <div class="legend" id="bandLegend" role="group" aria-label="Duration bands. Click to isolate a band on the baseline."></div>
+    </div>
+
+    <figure class="fig">
+      <figcaption><b>Figure 1a.</b> <span id="f1aTitle">OW cases by time on assistance, Ontario</span></figcaption>
+      <div class="chart" id="f1a"></div>
+      <figcaption><b>Figure 1b.</b> Long-term share (19+ months), Ontario — same time axis</figcaption>
+      <div class="chart" id="f1b"></div>
+      <p class="note">Grey band: pandemic period (Mar 2020 – May 2023; the last quarterly observation inside it is 2023 Q1). Click a duration band in the legend to move it onto the baseline so it can be compared on its own.</p>
+    </figure>
+  </section>
+
+  <!-- ============ STEP 2 · Regions ============ -->
+  <section class="block" id="s2">
+    <div class="block-head">
+      <span class="step-no">2</span>
+      <div><h2>Regions: where is the long-term share higher than Ontario's, and does that last?</h2>
+      <p class="sub">Choose a period, then click a CMA to explore its details.</p></div>
+    </div>
+
+    <div class="period-panel" role="group" aria-label="Period for Step 2">
+      <div class="toolbar tight">
+        <div class="seg" id="periodSeg" role="group" aria-label="Period"></div>
+        <span class="hint" id="periodNow"></span>
+      </div>
+      <p class="strip-label">Ontario long-term share, 2003–2026. Drag across the strip to choose any range of quarters; The map and CMA details follow it.</p>
+      <div class="chart" id="periodStrip"></div>
+    </div>
+
+    <figure class="fig" id="fig2">
+      <figcaption><b>Figure 2a.</b> Long-term share compared with Ontario, <span id="f2Period">selected period</span></figcaption>
+      <div class="toolbar tight block-tools"><span class="lab-t">View</span><div class="seg" id="viewSeg" role="group" aria-label="View"></div><button type="button" class="ghost" id="turnBtn" aria-label="Turn the blocks 90 degrees">Turn 90°</button><span class="lab-t">Shape</span><div class="seg" id="shapeSeg" role="group" aria-label="Shape"></div></div>
+      <div class="map-legend" id="mapLegend"></div>
+      <button id="close-region" type="button">Close CMA details ×</button>
+      <div class="map-grid">
+        <div class="map-column">
+          <div class="chart" id="f2map"></div>
+          <p class="note">One block per CMA on an equal tile in a rough map position (Thunder Bay is far north-west of where it is shown), so area carries no data. The plate stands for Ontario's long-term share in the same period: a block rises above it by as many points as the CMA is higher, or sinks into it by as many points as it is lower, on one scale for every block (see the +10 / −10 pp references); the view is isometric, so the same height is the same number of pixels anywhere. The top colour repeats the difference in the five map classes. Side faces are the top colour, darker: they only show the shape. A raised block can hide one behind it: use Turn 90°, the top view, Figure 3 or the card. Names are shown where they fit. Shape → Map: each CMA is drawn as its 2021 Census boundary instead of a tile, on a north-up tilted map (as Part 2's versions K and N); a block lower than Ontario becomes a pit cut into the land. Large CMAs then cover more of the land, which carries no data, and Thunder Bay sits in the north-west corner, not in its true position.</p>
+        </div>
+        <aside class="card-panel" id="card" aria-live="polite" aria-label="Figure 2b, analysis of one CMA"></aside>
+      </div>
+      <p class="takeaway" id="mapTakeaway"></p>
+    </figure>
+
+    <figure class="fig">
+        <figcaption><b>Figure 3.</b> Long-term share <span id="f3Period">in the selected period</span></figcaption>
+        <div class="toolbar tight">
+          <label class="sel">Sort by
+            <select id="sortSel">
+              <option value="share">Long-term share</option>
+              <option value="cases">Average caseload</option>
+              <option value="name">Name</option>
+            </select>
+          </label>
+          <button type="button" class="ghost" id="tableBtn" aria-expanded="false">Show as table</button>
+        </div>
+        <div class="chart" id="f3"></div>
+        <p class="note">The axis rescales with the period. Dot = share for the whole period (all long-term cases ÷ all cases across its quarters); its colour is the Figure 2a top colour (long-term share minus Ontario's, same five classes). Line = lowest to highest single quarter. Smaller CMAs swing more from quarter to quarter.</p>
+        <div id="tableWrap" hidden></div>
+    </figure>
+
+    <!-- V3: Figure 5 laid out after the group's mock-up (scatter left; rank correlation by period and takeaway right) -->
+    <div class="ctx-head">
+      <h3>Background check: does unemployment align with long-term OW patterns?</h3>
+      <p class="sub">Local unemployment may be related to difficulty leaving assistance. This section checks whether unemployment is a consistent indicator of regional differences in long-term Ontario Works (OW) case shares. The analysis is descriptive and does not establish causation. Hover, tap or Tab to a dot to preview that CMA in Figure 2b; click it to select it everywhere.</p>
+    </div>
+    <div class="two-col f5-grid">
+      <figure class="fig">
+        <figcaption><b>Figure 5.</b> Unemployment rate and long-term OW case share by CMA, <span id="f5aPeriod">selected period</span></figcaption>
+        <div class="chart" id="f5a"></div>
+        <p class="note" id="f5aNote"></p>
+      </figure>
+      <div class="fig stab-panel">
+        <h3 class="stab-h">How stable is the relationship?</h3>
+        <p class="stab-sub">Spearman rank correlation across the 15 CMAs</p>
+        <div id="f5stab"></div>
+        <div class="take-box" role="note"><h4><span class="take-i" aria-hidden="true">i</span>Takeaway</h4><p id="f5take"></p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ STEP 3 · Takeaways ============ -->
+  <section class="block" id="s3">
+    <div class="block-head">
+      <span class="step-no">3</span>
+      <div><h2>What this supports, and what it does not</h2></div>
+    </div>
+    <div class="cards" id="cards"></div>
+    <p class="source">Sources: Government of Ontario, Ontario Works case characteristics (STA313 course data snapshot); Statistics Canada, <a href="https://doi.org/10.25318/1410045901-eng">Table 14-10-0459-01</a>. Descriptive comparisons only.</p>
+  </section>
+
+</div>
+<div class="tip" id="tip" role="tooltip" hidden></div>
+
+<script src="assets/d3.v7.min.js"></script>
+<script src="assets/iso-blocks.js"></script>
+<script src="q3.js"></script>
+</body>
+</html>
