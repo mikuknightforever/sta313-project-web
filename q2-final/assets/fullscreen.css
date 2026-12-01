@@ -1,0 +1,55 @@
+.fullscreen-passage {
+  margin-block: 1rem;
+  text-align: end;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #f1 .blk path { transition: fill 240ms ease-out; }
+  body[data-play="playing"] #f1 .blk path { transition-duration: 95ms; }
+}
+
+@media (min-width: 821px) and (prefers-reduced-motion: no-preference) {
+  html { overflow-x: clip; }
+  .map-runway::after { content: ""; display: block; height: 100svh; }
+  .map-slide {
+    position: sticky;
+    top: min(0px, calc(100svh - var(--map-slide-height, 100svh)));
+    display: flow-root;
+  }
+  .map-slide #fig1 {
+    translate: 0 var(--map-drift, 0px);
+    scale: var(--map-width, 1) var(--map-stretch, 1);
+    transform-origin: center top;
+    opacity: var(--map-visibility, 1);
+  }
+  .page > .story-slide {
+    position: relative;
+    z-index: 2;
+    margin-top: -100svh;
+    border-top: 0;
+    isolation: isolate;
+  }
+  .story-slide > * {
+    opacity: var(--story-visibility, 1);
+    translate: 0 var(--story-drift, 0px);
+    scale: var(--story-width, 1) var(--story-stretch, 1);
+    /* Anchor the long story at its entry, not at the end of all seven scenes. */
+    transform-origin: center top;
+  }
+  .story-slide[data-covered="true"] { visibility: hidden; pointer-events: none; }
+  .story-slide::before {
+    content: "";
+    position: absolute;
+    inset: 0 calc(50% - 50vw);
+    background: var(--page);
+    translate: 0 var(--story-drift, 0px);
+    z-index: -1;
+    pointer-events: none;
+  }
+}
+
+.map-assembly-button { margin-block: .35rem .7rem; }
+[data-map-assembly="running"] #f1 .blabels,
+[data-map-assembly="running"] #f1 .outl { visibility: hidden; }
+[data-map-assembly="running"] #f1 { pointer-events: none; }
+#f1 .blk { transform-box: fill-box; transform-origin: center; }

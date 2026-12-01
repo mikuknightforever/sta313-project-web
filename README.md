@@ -1,5 +1,9 @@
 # STA313 网页代码 / Website Source
 
+## 动画播放入口
+
+`teddy-door/` 已接入用户提供的 15 秒 Blender 成片（1080p、25 fps），滚动沿“客厅 → 桌面地图 → 退回 → 全家福 → 退回 → 窗户停止”推进。网页使用短关键帧间隔的播放版，手机完整显示横版画面。启动静态服务后访问 `/teddy-door/`；Mac 可双击 `Preview-Safari.command`。素材替换只需修改 `teddy-door/playback-config.js` 和媒体文件，详见 [播放页面与素材替换说明](teddy-door/README.md)。下方四条技术路线 Demo 保持独立。
+
 本仓库是 STA313 小组项目的网页代码仓库，当前保留四种建站路线的 Demo，另将四套新配色一起呈现为八个展示项，供比较、选型与后续开发。尚未选定最终框架，也未发布最终项目网站。
 
 This repository holds the STA313 project's website source. The current version contains four working routes plus four palette alternatives, presented as eight gallery entries; the final framework and project website have not yet been finalized.

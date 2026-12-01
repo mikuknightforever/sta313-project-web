@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>The single-person caseload gap in Ontario</title>
+  <link rel="stylesheet" href="assets/q2.css">
+  <link rel="stylesheet" href="assets/q2-maplab.css">
+  <link rel="stylesheet" href="assets/q2-blocks.css">
+  <link rel="stylesheet" href="assets/e.css">
+  <link rel="stylesheet" href="assets/final.css">
+  <link rel="stylesheet" href="assets/fullscreen.css?v=visible">
+  <script defer src="assets/fullscreen.js?v=smooth-q2"></script>
+  <script defer src="assets/map-assembly.js?v=smooth-q2"></script>
+</head>
+<body>
+  <main class="page">
+    <header class="q-head">
+      <h1>How did the share of cases involving a single person without children change across Ontario Works (OW) and the Ontario Disability Support Program (ODSP)?</h1>
+    </header>
+
+    <section id="map" aria-label="Regional map">
+      <div class="time-panel" role="group" aria-label="Quarter">
+        <div class="toolbar tight">
+          <button type="button" class="ghost" id="playBtn">Play</button>
+          <div class="seg" id="momentSeg" role="group" aria-label="Key quarters"></div>
+        </div>
+        <div class="slider-row">
+          <input type="range" id="tSlider" min="0" value="0" step="1" aria-label="Quarter">
+          <div class="chart" id="tBar"></div>
+        </div>
+        <p class="now" id="tNow"></p>
+      </div>
+      <div class="toolbar" role="group" aria-label="Treemap view">
+        <div class="seg" id="viewSeg"></div>
+        <button type="button" class="ghost" id="turnBtn">Turn 90°</button>
+      </div>
+      <div class="map-runway">
+        <div class="map-slide">
+          <figure class="fig" id="fig1">
+            <figcaption id="f1Title"></figcaption>
+            <div class="key" id="f1Key"></div>
+            <button type="button" class="ghost map-assembly-button" aria-controls="f1" hidden>Play map assembly</button>
+            <div class="map-grid">
+              <div class="chart" id="f1"></div>
+              <aside class="card-panel" id="card" aria-live="polite" aria-label="Selected area"></aside>
+            </div>
+            <p class="note" id="f1Note"></p>
+          </figure>
+          <div class="fullscreen-passage">
+            <a href="#story-title">Continue to the scroll story ↓</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block story-slide" id="story-title" aria-label="Caseload gap over time" tabindex="-1">
+      <div class="scrolly" id="story">
+        <div class="sc-graphic" id="scG">
+          <div class="sc-chart chart" id="scChart"></div>
+          <p class="sc-cap" id="scCap"></p>
+        </div>
+        <div class="sc-steps" id="scSteps"></div>
+      </div>
+    </section>
+
+  </main>
+  <div class="tip" id="tip" role="tooltip" hidden></div>
+  <script src="assets/vendor/d3.v7.min.js"></script>
+  <script src="assets/q2-common.js?v=title-only"></script>
+  <script src="assets/q2-maplab.js?v=smooth-q2"></script>
+  <script src="assets/iso-blocks.js"></script>
+  <script src="assets/q2-blocks.js?v=quarter-motion"></script>
+  <script src="assets/e.js"></script>
+  <script>
+    const data = Q2.load("./");
+    MapLab.start(Q2Blocks("treemap", { animateQuarters: true }), { data, chartOnly: true });
+    Q2Scroll.start({ data, explorerHref: "explorer/#explore" });
+  </script>
+</body>
+</html>
