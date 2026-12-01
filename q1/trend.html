@@ -1,0 +1,21 @@
+<div id="q1-comparison">
+  <section id="trends" class="chapter" aria-labelledby="trend-title">
+    <div class="chapter-heading"><p class="eyebrow">Caseloads · 2017–2025</p><h2 id="trend-title" class="display-title">One shock.<br> <span>Different paths.</span></h2><p class="intro">Give both programs the same starting point and see how their caseloads diverge.<br class="desktop-break"> The distance between the lines compares their relative changes.</p></div>
+    <div class="trend-layout">
+      <div class="trend-sticky">
+        <div class="figure-top"><div><h3>Caseloads relative to the pre-pandemic baseline</h3><p>Each program: 2019 Q4 = 100 · All 36 quarters</p></div><div class="legend"><span><i class="ow"></i>OW</span><span><i class="odsp"></i>ODSP</span></div></div>
+        <div class="trend-readout" aria-live="polite" aria-atomic="true"><span class="readout-date" id="trend-date">2021 Q3</span><div><span class="readout-label">OW vs baseline</span><strong id="ow-index-change">−24.0%</strong></div><div><span class="readout-label">ODSP vs baseline</span><strong id="odsp-index-change">−1.7%</strong></div><div class="gap-readout"><span class="readout-label">Index gap</span><strong id="index-gap">22.3 <small>pts</small></strong></div></div>
+        <svg id="trend-chart" class="trend-chart" role="img" aria-label="OW and ODSP caseload indices across all 36 quarters, with the difference shaded"></svg>
+        <div class="pressure-title"><h3>Unemployment over the same period (%)</h3><span id="pressure-value">7.9%</span></div>
+        <svg id="pressure-chart" class="pressure-chart" role="img" aria-label="Ontario quarterly unemployment on the same time axis"></svg>
+        <div class="time-control"><label for="trend-quarter">Quarter</label><select id="trend-quarter"></select><input id="trend-range" type="range" min="0" max="35" value="18" aria-label="Select a quarter in the trend chart"></div>
+        <p class="plot-note">Shading shows the difference between the two indices. It does not measure a gap in case counts or the number of people without support.</p>
+      </div>
+      <aside class="story" aria-label="Reading the trends">
+        <div class="story-step" data-stage="all" data-quarter="2019 Q4"><p class="step-kicker">A common baseline / 2019 Q4</p><h3>Start from<br> the same baseline.</h3><p>Both programs equal 100 at the baseline. Height shows change relative to each program’s own caseload then. The data table provides the original case counts.</p><button type="button" data-story="0">Baseline</button></div>
+        <div class="story-step is-active" data-stage="shock" data-quarter="2021 Q3"><p class="step-kicker">After the shock / 2020–2021</p><h3>The gap<br> opens up.</h3><p>By 2021 Q3, OW was about a quarter below its baseline, while ODSP remained close to its starting level. Unemployment had peaked earlier, in 2020 Q2.</p><button type="button" data-story="1">OW low point</button></div>
+        <div class="story-step" data-stage="recovery" data-quarter="2025 Q4"><p class="step-kicker">Later quarters / 2022–2025</p><h3>OW rebounds.<br> The indices cross.</h3><p>By 2025 Q4, OW was 22.8% above its baseline and ODSP was close to its baseline. Their caseloads followed different paths.</p><button type="button" data-story="2">Latest quarter</button></div>
+      </aside>
+    </div>
+  </section>
+</div>

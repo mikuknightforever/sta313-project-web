@@ -1,5 +1,7 @@
 # Q1：电影感数据专题探索稿 / Cinematic data-story study
 
+**Archived design study.** The selected English chapter is now in [`../q1/`](../q1/README.md), integrated with the film at the focused family portrait. This folder preserves the earlier candidate for reference.
+
 这是 **Q1 的新视觉候选**，不是最终选型。沿用“经济压力 → 在册案件响应 → 特定家庭收入充分性”的研究内容，尝试大画面、强对比和随滚动展开的图形。原有 Q1 候选、圆环尝试与 Blender 视频播放入口保持独立。
 
 This is a new visual candidate, not a final design selection. It presents the existing Q1 evidence as three scenes: economic pressure, recorded caseload response, and household income adequacy.

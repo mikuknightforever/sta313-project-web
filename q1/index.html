@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="How did Ontario's social assistance system respond to the pandemic? Explore caseload trends, changes alongside unemployment, and household income against a basic-needs benchmark.">
+  <title>When crisis hit, did support keep up? · Q1</title>
+  <link rel="stylesheet" href="trend.css">
+  <link rel="stylesheet" href="tree.css">
+  <link rel="stylesheet" href="adequacy.css">
+  <link rel="stylesheet" href="page.css">
+  <script defer src="data.js"></script>
+  <script defer src="trend-charts.js"></script>
+  <script defer src="trend.js"></script>
+  <script defer src="tree-scene.js"></script>
+  <script defer src="tree.js"></script>
+  <script defer src="adequacy-charts.js"></script>
+  <script defer src="adequacy.js"></script>
+  <script defer src="page.js"></script>
+</head>
+<body>
+<main id="q1-report">
+  <header class="report-header">
+    <a href="../teddy-door/" class="back-to-room" data-close-q1>Back to the room</a>
+    <span>Q1 · Crisis and support</span>
+    <nav aria-label="The three parts of Q1"><a href="#trends">Caseload trends</a><a href="#q1-tree-story">Pressure and divergence</a><a href="#enough">Income adequacy</a></nav>
+  </header>
+  <section class="report-intro" aria-labelledby="q1-title">
+    <p class="report-eyebrow">ONTARIO / SOCIAL ASSISTANCE</p>
+    <h1 id="q1-title">When crisis hit,<br>did support keep up?</h1>
+    <p>COVID-19 disrupted the economy. First, follow OW and ODSP caseloads. Then compare their changes with unemployment. Finally, ask what a year of support could cover for a household.</p>
+    <a href="#trends" class="begin-evidence">Start with the caseloads</a>
+  </section>
+
+<div id="q1-comparison">
+  <section id="trends" class="chapter" aria-labelledby="trend-title">
+    <div class="chapter-heading"><p class="eyebrow">Caseloads · 2017–2025</p><h2 id="trend-title" class="display-title">One shock.<br> <span>Different paths.</span></h2><p class="intro">Give both programs the same starting point and see how their caseloads diverge.<br class="desktop-break"> The distance between the lines compares their relative changes.</p></div>
+    <div class="trend-layout">
+      <div class="trend-sticky">
+        <div class="figure-top"><div><h3>Caseloads relative to the pre-pandemic baseline</h3><p>Each program: 2019 Q4 = 100 · All 36 quarters</p></div><div class="legend"><span><i class="ow"></i>OW</span><span><i class="odsp"></i>ODSP</span></div></div>
+        <div class="trend-readout" aria-live="polite" aria-atomic="true"><span class="readout-date" id="trend-date">2021 Q3</span><div><span class="readout-label">OW vs baseline</span><strong id="ow-index-change">−24.0%</strong></div><div><span class="readout-label">ODSP vs baseline</span><strong id="odsp-index-change">−1.7%</strong></div><div class="gap-readout"><span class="readout-label">Index gap</span><strong id="index-gap">22.3 <small>pts</small></strong></div></div>
+        <svg id="trend-chart" class="trend-chart" role="img" aria-label="OW and ODSP caseload indices across all 36 quarters, with the difference shaded"></svg>
+        <div class="pressure-title"><h3>Unemployment over the same period (%)</h3><span id="pressure-value">7.9%</span></div>
+        <svg id="pressure-chart" class="pressure-chart" role="img" aria-label="Ontario quarterly unemployment on the same time axis"></svg>
+        <div class="time-control"><label for="trend-quarter">Quarter</label><select id="trend-quarter"></select><input id="trend-range" type="range" min="0" max="35" value="18" aria-label="Select a quarter in the trend chart"></div>
+        <p class="plot-note">Shading shows the difference between the two indices. It does not measure a gap in case counts or the number of people without support.</p>
+      </div>
+      <aside class="story" aria-label="Reading the trends">
+        <div class="story-step" data-stage="all" data-quarter="2019 Q4"><p class="step-kicker">A common baseline / 2019 Q4</p><h3>Start from<br> the same baseline.</h3><p>Both programs equal 100 at the baseline. Height shows change relative to each program’s own caseload then. The data table provides the original case counts.</p><button type="button" data-story="0">Baseline</button></div>
+        <div class="story-step is-active" data-stage="shock" data-quarter="2021 Q3"><p class="step-kicker">After the shock / 2020–2021</p><h3>The gap<br> opens up.</h3><p>By 2021 Q3, OW was about a quarter below its baseline, while ODSP remained close to its starting level. Unemployment had peaked earlier, in 2020 Q2.</p><button type="button" data-story="1">OW low point</button></div>
+        <div class="story-step" data-stage="recovery" data-quarter="2025 Q4"><p class="step-kicker">Later quarters / 2022–2025</p><h3>OW rebounds.<br> The indices cross.</h3><p>By 2025 Q4, OW was 22.8% above its baseline and ODSP was close to its baseline. Their caseloads followed different paths.</p><button type="button" data-story="2">Latest quarter</button></div>
+      </aside>
+    </div>
+  </section>
+</div>
+
+<section id="q1-tree-story" aria-labelledby="response-title">
+  <section class="introduction">
+    <p class="eyebrow">MOVING TOGETHER?</p>
+    <h2 class="response-title" id="response-title">One shock.<br>How did caseloads change?</h2>
+    <p class="intro-copy">When unemployment rises, do assistance caseloads rise too?<br>Start in 2020 Q2, then follow the same quarters.</p>
+    <p class="reading-cue" id="reading-cue">Scroll to unfold the relationship.</p>
+  </section>
+
+  <section id="narrative" class="narrative" aria-label="A continuous visual story of unemployment and assistance caseload changes">
+    <div class="graphic-shell">
+      <div class="graphic-heading"><div><p class="eyebrow" id="scene-kicker">ONE QUARTER</p><h2 id="scene-title">Start with the shock.</h2></div><span id="story-position">2020 Q2</span></div>
+      <nav class="phase-nav" aria-label="Story stages">
+        <button type="button" data-phase="0" aria-pressed="true">Shock</button>
+        <button type="button" data-phase="1" aria-pressed="false">Programs</button>
+        <button type="button" data-phase="2" aria-pressed="false">Four quarters</button>
+        <button type="button" data-phase="3" aria-pressed="false">All quarters</button>
+        <button type="button" data-phase="4" aria-pressed="false">Read radii</button>
+        <button type="button" data-phase="5" aria-pressed="false">Divergence</button>
+        <button type="button" data-phase="6" aria-pressed="false">Compare</button>
+      </nav>
+      <p id="compact-copy" class="compact-copy">In 2020 Q2, Ontario’s unemployment rate was 7.5 percentage points above a year earlier.</p>
+      <div id="focus-sequence" class="focus-sequence" aria-label="Year-over-year unemployment and OW changes for four quarters; pp means percentage points" hidden></div>
+      <div class="viz-space"><svg id="story-viz" role="img" aria-label="One quarter expands into trees grouped by year, then into unemployment and caseload plots with shared scales"></svg></div>
+      <div class="program-legend"><span><i class="ow"></i>Ontario Works</span><span><i class="odsp"></i>ODSP</span><span class="legend-note">Color identifies the program</span></div>
+      <p id="scene-caption" class="scene-caption">Unemployment change from a year earlier in 2020 Q2, in percentage points.</p>
+      <div class="scrub-control"><label for="story-progress"><span id="control-label">Move through the story</span><output id="progress-label" for="story-progress">0%</output></label><input type="range" id="story-progress" min="0" max="6" step="0.001" value="0" aria-label="Move continuously forward or backward through the visual story"></div>
+      <p id="scene-announcement" class="sr-only" role="status" aria-live="polite"></p>
+    </div>
+
+    <div class="story-steps">
+      <article class="story-step" data-step="0"><div><p class="eyebrow">ONE QUARTER</p><h3>Start with the shock.</h3><p>In 2020 Q2, Ontario’s unemployment rate was <strong>7.5 percentage points</strong> above a year earlier.</p><p>How did recorded OW and ODSP caseloads change in this economic context?</p></div></article>
+      <article class="story-step" data-step="1"><div><p class="eyebrow">ONE QUARTER, TWO PROGRAMS</p><h3>Two branches.<br>Two directions.</h3><p>OW caseloads fell <strong>3.3%</strong> from a year earlier; ODSP caseloads rose <strong>1.2%</strong>.</p><p>Keep the same quarter and reveal each program’s observed change.</p></div></article>
+      <article class="story-step" data-step="2"><div><p class="eyebrow">FOUR CONSECUTIVE QUARTERS</p><h3>How long did<br>the divergence last?</h3><p>From <strong>2020 Q2 to 2021 Q1</strong>, unemployment was above its year-earlier level in every quarter, while OW caseloads were below theirs.</p><p>OW’s year-over-year decline widened from 3.3% to 20.0%. ODSP changed less over these quarters.</p></div></article>
+      <article class="story-step" data-step="3"><div><p class="eyebrow">THE FULL PERIOD</p><h3>Bring the other<br>quarters into view.</h3><p>The two trees expand by year to include <strong>all 32 comparable quarters from 2018 to 2025</strong>.</p><p>Put those four quarters in context: of the 31 quarters with nonzero unemployment changes, OW moved in the same direction in 21; ODSP did so in 20.</p></div></article>
+      <article class="story-step" data-step="4"><div><p class="eyebrow">GIVE THE BRANCHES VALUES</p><h3>From the zero ring,<br>read growth and decline.</h3><p>Add a <strong>0% reference ring</strong>. Quarter leaves move with caseload changes from a year earlier: growth outside, decline inside.</p><p>A longer colored segment means a larger change. Both trees share a scale: OW varies more; ODSP stays closer to zero.</p></div></article>
+      <article class="story-step" data-step="5"><div><p class="eyebrow">FOLLOW FOUR QUARTERS</p><h3>Unemployment above a year ago.<br>OW branches inside zero.</h3><p>In all four quarters, unemployment was above a year earlier and OW caseloads were below. OW’s decline widened from <strong>3.3% to 20.0%</strong>.</p><table class="focus-table"><caption>Two year-over-year changes in each quarter</caption><thead><tr><th>Quarter</th><th>Unemp. (pp)</th><th>OW (%)</th></tr></thead><tbody id="focus-table"></tbody></table><p>pp means percentage points. The two measures move in opposite directions; colored segment lengths show the size of caseload changes.</p></div></article>
+      <article class="story-step" data-step="6"><div><p class="eyebrow">COMPARE THE VALUES</p><h3>Beyond direction,<br>how large was the change?</h3><p>The same quarters unfold onto shared scales: unemployment changes horizontally, caseload changes vertically.</p><p>OW’s year-over-year changes range from about <strong>−21% to +21%</strong>; ODSP’s range from about <strong>−2% to +3%</strong>. Their changes differ substantially in size.</p></div></article>
+    </div>
+  </section>
+
+  <section id="explorer" class="explorer" aria-labelledby="explore-title">
+    <div class="explorer-top"><div><p class="eyebrow">FOLLOW A QUARTER</p><h2 id="explore-title">Return to a specific quarter.</h2></div><div class="explore-controls"><label for="selected-quarter">Quarter<select id="selected-quarter" disabled></select></label><button id="pin-quarter" type="button" aria-pressed="false" disabled>Pin this quarter</button></div></div>
+    <p class="explore-hint" id="explore-hint">Move to “Compare” to explore any quarter.</p>
+    <div class="quarter-readout"><strong id="selected-label">2020 Q2</strong><span>Unemployment YoY <b id="read-u">+7.5</b> pp</span><span>OW caseload YoY <b id="read-ow">−3.3%</b></span><span>ODSP caseload YoY <b id="read-odsp">+1.2%</b></span></div>
+    <p id="selection-announcement" class="sr-only" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="closing"><p class="eyebrow">WHAT THIS TELLS US</p><h2>Direction, size,<br>and timing all matter.</h2><p>Economic pressure and recorded caseloads sometimes moved together and sometimes diverged. The size of those changes also differed by program. Caseload changes alone do not establish changes in need or whether support is adequate. Next, compare household income with a basic-needs benchmark. <a href="#enough">Continue to income and basic needs</a></p></section>
+
+  <footer class="sources"><details><summary>Data, definitions, and every quarter</summary><p>The common year-over-year (YoY) window is 2018 Q1–2025 Q4: 32 quarters. Unemployment-rate changes are in percentage points (pp); caseload changes are in percent. Cases are administrative units, not individual people. OW and ODSP serve different populations.</p><p>The radial trees group observations by program, year, and quarter; angle follows quarter order. In “Read radii” and “Divergence,” a leaf’s signed radial distance from the 0% ring represents caseload YoY: positive outside, negative inside. Both programs use a linear radial scale from −24% to +24%. Colored radial segments encode magnitude; the total path length of gray grouping branches does not. Earlier equal-radius trees only organize observations. The final plots use horizontal and vertical position for unemployment and caseload YoY. Transitions between layouts do not add observations.</p><p>Year-over-year windows overlap, so quarterly observations are not independent. This chart does not estimate causality, response lags, coverage, or policy success. <a href="https://github.com/mikuknightforever/sta313-project-docs/blob/main/design/q1/crisis-prototype/METHODS.md" target="_blank" rel="noreferrer">Read the methods and sources</a></p><div class="table-wrap"><table><caption>Year-over-year changes across 32 quarters</caption><thead><tr><th>Quarter</th><th>Unemployment (pp)</th><th>OW caseload (%)</th><th>ODSP caseload (%)</th></tr></thead><tbody id="data-rows"></tbody></table></div></details><div class="footer-line"><span>Q1 · MOVING TOGETHER?</span><a href="https://r2d3.us/visual-intro-to-machine-learning-part-2/" target="_blank" rel="noreferrer">Visual storytelling reference · R2D3</a></div></footer>
+</section>
+
+<div id="q1-adequacy">
+  <section class="scene enough-scene" id="enough" aria-labelledby="enough-title">
+    <div class="scene-heading">
+      <div><p class="eyebrow">The distance to enough</p><h2 id="enough-title">Receiving support.<br> <em>Still below the line.</em></h2></div>
+      <div class="annual-controls"><span>Toronto · single-adult examples</span><div class="segmented year-control" role="group" aria-label="Select an annual household scenario"><button type="button" data-year="2020" aria-pressed="false">2020</button><button type="button" data-year="2024" aria-pressed="true">2024</button></div></div>
+    </div>
+    <div class="adequacy-layout">
+      <div class="adequacy-context">
+        <p class="section-description">How far does a year of welfare income go toward a basic-needs benchmark?</p>
+        <p>The full height is the Toronto Market Basket Measure (MBM) poverty threshold. The coloured part is annual total welfare income. The hatched space above is the income gap.</p>
+        <div class="benchmark-value"><span id="benchmark-year">2024 annual benchmark</span><strong id="benchmark-amount">$29,329</strong><small>CAD · Toronto · 2018-base MBM</small></div>
+        <p class="scope-note">Two model households: a single adult considered employable (OW), and a single adult with a disability (ODSP). Both receive assistance all year, have no employment income, and rent privately.</p>
+      </div>
+      <div class="adequacy-visual"><div class="chart-wrap adequacy-wrap"><svg id="adequacy-chart" class="main-chart" role="img" aria-label="Annual total welfare income compared with the Toronto poverty threshold"></svg></div><div class="income-readout" id="income-readout" aria-live="polite" aria-atomic="true"></div></div>
+    </div>
+    <div class="enough-footnotes"><p>Total welfare income includes other government transfers and tax credits, not just OW or ODSP payments. The common benchmark does not account for additional disability costs.</p><p id="annual-vintage">2020 and 2024 are separate report snapshots, not a continuous trend. These ratios do not measure how many people receive help or rank program performance.</p></div>
+    <details class="annual-details"><summary>View annual data and definitions</summary><p>Amounts are in Canadian dollars per year. The 2020 snapshot uses the report’s estimated threshold and includes a one-time GST/HST top-up. The 2024 snapshot uses that report’s published 2018-base MBM. Each retains its own report vintage; they are not a harmonized time series.</p><div class="table-scroll" role="region" aria-label="Annual household scenario data table" tabindex="0"><table><caption>Toronto single-adult model households · Two separate annual snapshots</caption><thead><tr><th scope="col">Year</th><th scope="col">Program</th><th scope="col">Total welfare income</th><th scope="col">MBM benchmark</th><th scope="col">Share of benchmark</th><th scope="col">Income gap</th></tr></thead><tbody id="annual-table"></tbody></table></div><p class="annual-sources">Sources: <a href="https://maytree.com/wp-content/uploads/Welfare_in_Canada_2020.pdf" target="_blank" rel="noopener">Maytree · Welfare in Canada 2020</a>; <a href="https://maytree.com/wp-content/uploads/Welfare_in_Canada_2024.pdf" target="_blank" rel="noopener">2024 report</a>.</p></details>
+  </section>
+</div>
+
+  <section class="report-conclusion" aria-labelledby="q1-conclusion">
+    <p class="report-eyebrow">Back to the question</p>
+    <h2 id="q1-conclusion">The number of cases<br>is only part of the story.</h2>
+    <p>Economic pressure and recorded caseloads sometimes moved together and sometimes diverged. The two programs followed different paths. For the Toronto single-adult households shown, annual welfare income fell below the chosen basic-needs benchmark. Caseload change, access to support and income adequacy are different questions.</p>
+    <a href="../teddy-door/" data-close-q1>Return to the room and continue</a>
+  </section>
+  <footer class="report-sources">
+    <p>Established Q1 evidence: quarterly observations from 2017–2025, with household-income examples from two separate report snapshots, 2020 and 2024.</p>
+    <details><summary>Quarterly values and data sources</summary><p>Cases are administrative case units, not people or total need. Unemployment is the quarterly average of Ontario's monthly seasonally adjusted rates. Each program's index uses 2019 Q4 = 100; year-over-year changes compare the same quarter one year earlier.</p><div class="quarter-table-wrap"><table><caption>Ontario caseloads and unemployment · 36 quarters</caption><thead><tr><th scope="col">Quarter</th><th scope="col">OW cases</th><th scope="col">ODSP cases</th><th scope="col">Unemployment</th></tr></thead><tbody id="report-quarter-table"></tbody></table></div><p><a href="https://github.com/mikuknightforever/sta313-project-docs/blob/89e0d69557336f9c86b898c37470ea705662faef/design/q1/crisis-prototype/METHODS.md" target="_blank" rel="noreferrer">Definitions, sources and interpretation limits</a></p></details>
+    <p>The graphics describe observed relationships. They do not estimate causality, coverage or overall policy success. OW and ODSP serve different populations.</p>
+  </footer>
+</main>
+</body>
+</html>
