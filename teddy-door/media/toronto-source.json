@@ -1,0 +1,227 @@
+{
+  "source": {
+    "filename": "Toronto-Home-Map-Portrait-15s-1080p25.mp4",
+    "sha256": "676658b04155ba395fdc441e88682fa313a600d64c4301d903a65666017573d0",
+    "size_bytes": 9728904,
+    "duration_seconds": 15.0,
+    "width": 1920,
+    "height": 1080,
+    "frame_rate": "25/1",
+    "frame_count": 375,
+    "codec": "h264",
+    "profile": "High",
+    "pixel_format": "yuv420p",
+    "color_range": "tv",
+    "color_space": "bt709",
+    "color_transfer": "bt709",
+    "color_primaries": "bt709",
+    "audio_stream_count": 0,
+    "b_frame_count": 217,
+    "keyframe_times_seconds": [
+      0.0,
+      9.4
+    ],
+    "maximum_keyframe_gap_seconds": 9.4,
+    "faststart": true
+  },
+  "browser_video": {
+    "filename": "toronto-home-story.mp4",
+    "sha256": "766515354e4647afa88fb0a8d02f04b8e4d4db7ae4bf2fe98cc00447778d1689",
+    "size_bytes": 13017041,
+    "duration_seconds": 15.0,
+    "width": 1920,
+    "height": 1080,
+    "frame_rate": "25/1",
+    "frame_count": 375,
+    "codec": "h264",
+    "profile": "High",
+    "pixel_format": "yuv420p",
+    "color_range": "tv",
+    "color_space": "bt709",
+    "color_transfer": "bt709",
+    "color_primaries": "bt709",
+    "audio_stream_count": 0,
+    "b_frame_count": 0,
+    "keyframe_times_seconds": [
+      0.0,
+      0.4,
+      0.8,
+      1.2,
+      1.6,
+      2.0,
+      2.4,
+      2.8,
+      3.2,
+      3.6,
+      4.0,
+      4.4,
+      4.8,
+      5.2,
+      5.6,
+      6.0,
+      6.4,
+      6.8,
+      7.2,
+      7.6,
+      8.0,
+      8.4,
+      8.8,
+      9.2,
+      9.6,
+      10.0,
+      10.4,
+      10.8,
+      11.2,
+      11.6,
+      12.0,
+      12.4,
+      12.8,
+      13.2,
+      13.6,
+      14.0,
+      14.4,
+      14.8
+    ],
+    "maximum_keyframe_gap_seconds": 0.4,
+    "faststart": true
+  },
+  "processing": {
+    "encoder": "libx264",
+    "preset": "medium",
+    "crf": 18,
+    "keyframe_interval_frames": 10,
+    "b_frames": 0,
+    "cropped": false,
+    "resized": false,
+    "color_grading": false,
+    "input_preserved": true,
+    "note": "High-quality lossy re-encode for seeking; original frame order, dimensions and color metadata retained."
+  },
+  "playable_end_seconds": 14.96,
+  "markers_basis": "Visually assigned, frame-aligned boundaries. Small camera drift within close-ups is preserved.",
+  "chapters": [
+    {
+      "at_seconds": 0.0,
+      "id": "room",
+      "label": "客厅"
+    },
+    {
+      "at_seconds": 1.0,
+      "id": "map-approach",
+      "label": "靠近地图"
+    },
+    {
+      "at_seconds": 2.16,
+      "id": "map",
+      "label": "桌面地图"
+    },
+    {
+      "at_seconds": 3.84,
+      "id": "return-map",
+      "label": "回到客厅"
+    },
+    {
+      "at_seconds": 5.84,
+      "id": "portrait-approach",
+      "label": "靠近全家福"
+    },
+    {
+      "at_seconds": 7.04,
+      "id": "portrait",
+      "label": "全家福"
+    },
+    {
+      "at_seconds": 8.8,
+      "id": "return-portrait",
+      "label": "回到客厅"
+    },
+    {
+      "at_seconds": 10.96,
+      "id": "window-approach",
+      "label": "靠近窗户"
+    },
+    {
+      "at_seconds": 12.72,
+      "id": "window",
+      "label": "窗户"
+    }
+  ],
+  "stills": {
+    "start": {
+      "filename": "toronto-start.jpg",
+      "time_seconds": 0.0,
+      "frame_index": 0,
+      "size_bytes": 238383,
+      "sha256": "03287ee9244a68e20cb25663db3fe4080174cb0d90fc1215309e74c4a41c0b76"
+    },
+    "room": {
+      "filename": "toronto-room.jpg",
+      "time_seconds": 1.0,
+      "frame_index": 25,
+      "size_bytes": 225282,
+      "sha256": "e59334733ebd3e1c24905cd79d0ce0ac805f622110e3e72c7efbdf20f770c883"
+    },
+    "map-approach": {
+      "filename": "toronto-map-approach.jpg",
+      "time_seconds": 1.68,
+      "frame_index": 42,
+      "size_bytes": 121951,
+      "sha256": "2dd1a419fe99de32f27f12bf56302a287cb1e5b9527da02a64e867f907ccebc6"
+    },
+    "map": {
+      "filename": "toronto-map.jpg",
+      "time_seconds": 3.0,
+      "frame_index": 75,
+      "size_bytes": 134132,
+      "sha256": "fbe7aea66e845b3d793d54b30d719c6e1b141cab1944205017ec95040bb0f401"
+    },
+    "return-map": {
+      "filename": "toronto-return-map.jpg",
+      "time_seconds": 5.4,
+      "frame_index": 135,
+      "size_bytes": 231467,
+      "sha256": "beb0be8b680f53c300420eaafb0d83c3bf1a607ff965d4b0bab37a590e1d3e46"
+    },
+    "portrait-approach": {
+      "filename": "toronto-portrait-approach.jpg",
+      "time_seconds": 6.4,
+      "frame_index": 160,
+      "size_bytes": 127947,
+      "sha256": "0f94774ae0c3c6f3eefd57b27518e3bbfcb804ace1f3f40eefcae7c6c1c000ae"
+    },
+    "portrait": {
+      "filename": "toronto-portrait.jpg",
+      "time_seconds": 7.8,
+      "frame_index": 195,
+      "size_bytes": 118028,
+      "sha256": "b846a9f4dca936407d9ae8aa9eefd934272ebffb6fc6295acd549dcc4078a661"
+    },
+    "return-portrait": {
+      "filename": "toronto-return-portrait.jpg",
+      "time_seconds": 10.4,
+      "frame_index": 260,
+      "size_bytes": 231805,
+      "sha256": "4407debd2c136149d1bc6f03b51895d4d01e4312f7029d8d76da0dc1f13654ec"
+    },
+    "window-approach": {
+      "filename": "toronto-window-approach.jpg",
+      "time_seconds": 11.68,
+      "frame_index": 292,
+      "size_bytes": 199674,
+      "sha256": "c3416814d2975624cfcbc893f5c5c0432ebe45001dec18b7e35250afe28fb4d3"
+    },
+    "window": {
+      "filename": "toronto-window.jpg",
+      "time_seconds": 14.96,
+      "frame_index": 374,
+      "size_bytes": 141558,
+      "sha256": "843ef33ccf6900a2495ec439f791578f5d463f98711b353b37b515e33a8fbde8"
+    }
+  },
+  "display": {
+    "fit": "contain",
+    "portrait_version": null,
+    "map_overlay": null,
+    "note": "The file is landscape 16:9. Portrait in its filename refers to the family photograph. The tabletop map is already open and shown in perspective."
+  }
+}
