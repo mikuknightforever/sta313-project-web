@@ -6,17 +6,27 @@
   let busy = false, ready = false;
   // Preload at its real width so the shared map renderer can measure its geometry.
   regional.hidden = false;
-  regional.style.cssText = 'position:absolute;left:-200vw;top:0;width:calc(100% - 24px);visibility:hidden';
+  regional.style.cssText = 'position:absolute;left:-200vw;top:0;width:100%;visibility:hidden';
   regional.inert = true;
   function sizeFrame() {
-    if (busy || !ready) return;
-    frame.style.height = frame.contentDocument.querySelector('.page').scrollHeight + 32 + 'px';
+    // The child owns its three-scene scroll range. Never size this viewport
+    // from that range: doing so would expand vh content in a feedback loop.
+    const style = getComputedStyle(regional), note = $('.encoding-note');
+    const noteStyle = getComputedStyle(note);
+    const chrome = $('.regional-nav').offsetHeight + note.offsetHeight +
+      parseFloat(noteStyle.marginTop) + parseFloat(noteStyle.marginBottom) +
+      parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+    frame.style.height = Math.max(240, Math.floor(innerHeight - chrome)) + 'px';
   }
+  sizeFrame();
+  addEventListener('resize', sizeFrame);
+  new ResizeObserver(sizeFrame).observe($('.regional-nav'));
+  new ResizeObserver(sizeFrame).observe($('.encoding-note'));
   const timer = setInterval(() => {
-    if (!frame.contentWindow.regionStory) return;
+    if (!frame.contentWindow.regionStory || !frame.contentWindow.regionContinuation) return;
     clearInterval(timer); ready = true;
     next.disabled = false; next.textContent = 'Explore regional differences →';
-    new ResizeObserver(sizeFrame).observe(frame.contentDocument.querySelector('.page'));
+    frame.contentWindow.regionContinuation.setActive(false);
     sizeFrame();
   }, 200);
   setTimeout(() => {
@@ -87,7 +97,10 @@
     document.querySelectorAll('#area .duration-area').forEach(path => path.style.visibility = '');
     regional.removeAttribute('style'); regional.inert=true;
     regional.style.opacity='0'; window.scrollTo(0,0);
-    frame.contentWindow.regionStory.reset(); frame.contentWindow.regionStory.relief(0);
+    frame.contentWindow.regionContinuation.setActive(false);
+    frame.contentWindow.regionContinuation.showScene('map', {instant:true});
+    frame.contentDocument.querySelector('.regional-scene[data-scene="map"] > .scene-content').scrollTop = 0;
+    frame.contentWindow.regionStory.relief(0);
     await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
     const rect=frame.getBoundingClientRect();
     const targets=Array.from(frame.contentDocument.querySelectorAll('#f2map .sym'));
@@ -128,13 +141,15 @@
     }
     frame.contentWindow.regionStory.relief(1);
     regional.inert=false; busy=false;next.disabled=false;
+    frame.contentWindow.regionContinuation.setActive(true);
     document.body.classList.remove('regional-moving');sizeFrame();
     $('#back-to-time').focus({preventScroll:true});
   }
   next.addEventListener('click',go);
   $('#back-to-time').addEventListener('click',()=>{
     if(busy)return;
-    regional.style.cssText='position:absolute;left:-200vw;top:0;width:calc(100% - 24px);visibility:hidden';regional.inert=true;
+    frame.contentWindow.regionContinuation.setActive(false);
+    regional.style.cssText='position:absolute;left:-200vw;top:0;width:100%;visibility:hidden';regional.inert=true;
     chapter.hidden=false;chapter.getAnimations().forEach(a=>a.cancel());
     window.scrollTo(0,0);next.focus({preventScroll:true});
   });

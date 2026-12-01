@@ -8,6 +8,7 @@
   "use strict";
   const STORY = document.body.dataset.story === "regions";
   let reliefProgress = 1, storyMapWidth = null, storyMapLayout = null;
+  let storyScene = "map", storyActive = true;
   const DATA = "data/";
   const GEO = "data/";
   // UR: Statistics Canada Table 14-10-0459-01 (three-month moving average, seasonally adjusted), see README.md.
@@ -137,7 +138,23 @@
     if (STORY) {
       window.regionStory = {
         relief(value) { reliefProgress = Math.max(0, Math.min(1, value)); renderMap(); applyHighlight(); },
-        reset() { S.cma = null; S.hover = null; document.body.classList.remove("has-selection"); applyHighlight(); },
+        reset() { S.cma = null; S.hover = null; document.body.classList.remove("has-selection"); hideTip(); applyHighlight(); storyChanged("selection"); },
+        getState: storyState,
+        setScene(scene) {
+          if (!["map", "ranking", "context"].includes(scene) || scene === storyScene) return;
+          storyScene = scene; S.hover = null; hideTip(); renderCard(); applyHighlight(); storyChanged("scene");
+        },
+        setActive(active) {
+          active = Boolean(active);
+          if (active === storyActive) return;
+          storyActive = active;
+          if (!active) { S.hover = null; hideTip(); renderCard(); applyHighlight(); }
+          storyChanged("active");
+        },
+        refresh() {
+          if (!storyActive) return;
+          renderContinuation(); applyHighlight(); storyChanged("geometry");
+        },
       };
       document.querySelector("#close-region").onclick = () => window.regionStory.reset();
       let mapWidth = 0;
@@ -150,6 +167,7 @@
       }, 120)).observe(document.querySelector(".map-column"));
     }
     document.body.dataset.ready = "1";
+    document.dispatchEvent(new Event("q3:ready"));
     let lastW = document.querySelector(".page").clientWidth;
     new ResizeObserver(debounce(() => {
       const w = document.querySelector(".page").clientWidth;
@@ -266,10 +284,11 @@
     seg("#stepSeg", steps, s => s.label, s => { S.step = s.id; renderStory(); renderF1(); });
     d3.selectAll("#modeSeg button").on("click", function () { S.mode = this.dataset.mode; renderF1(); syncPressed(); });
     seg("#periodSeg", PERIODS, p => p.label, p => { S.period = p; renderRegions(true); });
-    d3.select("#sortSel").on("change", function () { S.sort = this.value; renderF3(); applyHighlight(); });
+    d3.select("#sortSel").on("change", function () { S.sort = this.value; renderF3(); applyHighlight(); storyChanged("sort"); });
     d3.select("#tableBtn").on("click", function () {
       const w = document.getElementById("tableWrap"); w.hidden = !w.hidden;
       this.setAttribute("aria-expanded", String(!w.hidden)); this.textContent = w.hidden ? "Show as table" : "Hide table";
+      storyChanged("geometry");
     });
     const tb = document.getElementById("themeBtn");
     const dark = () => (document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark";
@@ -297,6 +316,17 @@
   }
 
   // ---------- render orchestration ----------
+  function storyState() {
+    return { scene: storyScene, active: storyActive,
+      period: { id: S.period.id, from: qLabel(S.period.range[0]), to: qLabel(S.period.range[1]) },
+      cma: S.cma, hover: S.hover, sort: S.sort, turn: S.turn };
+  }
+  function storyChanged(reason) {
+    if (STORY && window.regionStory) document.dispatchEvent(new CustomEvent("q3:statechange", { detail: { ...storyState(), reason } }));
+  }
+  function renderContinuation() {
+    renderF3(); renderF5(); renderF5Stability();
+  }
   function renderAll() {
     if (!ONT) return;
     MAP = null; // rebuild map geometry at the new size / theme
@@ -307,8 +337,10 @@
   function renderRegions(animate) {
     syncPressed();
     renderPeriodStrip(); renderMap(animate); renderTakeaway(); renderCard();
-    if (!STORY) { renderF3(); renderF5(); renderF5Stability(); renderCards(); }
+    if (!STORY || storyActive) renderContinuation();
+    if (!STORY) renderCards();
     applyHighlight();
+    storyChanged("period");
   }
   function selectCMA(code) {
     S.cma = code;
@@ -316,12 +348,14 @@
     // UR: Figure 5 is restyled in applyHighlight, not redrawn, so a focused dot keeps keyboard focus.
     if (!STORY) renderF3();
     renderCard(); applyHighlight();
+    storyChanged("selection");
   }
   function setHover(code) {
-    if (STORY) return;
+    if (STORY && (storyScene === "map" || !storyActive)) return;
     if (S.hover === code) return;
     S.hover = code;
     renderCard(); applyHighlight();
+    storyChanged("hover");
   }
   // Linked highlighting across the blocks, Figure 3 and Figure 5 (classes only; no re-render).
   function applyHighlight() {
@@ -334,7 +368,13 @@
     const ol = new Map(); d3.selectAll("#f2map g.blk").each(function (d) { ol.set(d.code, this.dataset.outline); });
     d3.select("#f2map path.outl.hl").attr("d", h && h !== s && ol.get(h) ? ol.get(h) : null);
     d3.select("#f2map path.outl.sel").attr("d", ol.get(s) || null);
-    d3.selectAll("#f3 g.r").classed("hl", d => d.code === h && h !== s).classed("sel", d => d.code === s);
+    const rankingRows = d3.selectAll("#f3 g.r").classed("hl", d => d.code === h && h !== s).classed("sel", d => d.code === s)
+      .attr("aria-pressed", d => String(d.code === s));
+    // Restyle in place so selecting a ranking row keeps its keyboard focus and CMA identity.
+    rankingRows.select("line").style("stroke", d => d.code === s ? "var(--sel)" : "var(--other)");
+    rankingRows.selectAll("text").attr("class", d => d.code === s ? "lbl-strong" : "lbl");
+    rankingRows.select(".f3dot").attr("r", d => d.code === s ? 7.5 : 5.5)
+      .style("stroke", d => d.code === s ? "var(--ink)" : "var(--ink2)").style("stroke-width", d => d.code === s ? 2.5 : 1);
     // UR: Figure 5 dots and labels (hit targets live in their own group, so tab order is kept)
     d3.selectAll("#f5a .f5dot").classed("hl", d => d.code === h && h !== s).classed("sel", d => d.code === s)
       .attr("r", d => (d.code === s ? 7 : 5.5)).filter(d => d.code === h || d.code === s).raise();
@@ -545,7 +585,7 @@
     if (document.querySelector("#viewSeg button")) return;
     d3.select("#viewSeg").selectAll("button").data(VIEWS).join("button").attr("type", "button").text(d => d.label)
       .on("click", (e, d) => { S.view = d.id; syncView(); renderMap(); renderMapLegend(); applyHighlight(); });
-    d3.select("#turnBtn").on("click", () => { S.turn = (S.turn + 1) % 4; renderMap(); applyHighlight(); });
+    d3.select("#turnBtn").on("click", () => { S.turn = (S.turn + 1) % 4; renderMap(); applyHighlight(); storyChanged("turn"); });
     d3.select("#shapeSeg").selectAll("button").data(SHAPES).join("button").attr("type", "button").text(d => d.label)
       .on("click", (e, d) => { S.shape = d.id; syncView(); renderMap(); applyHighlight(); });
     syncView();
@@ -591,7 +631,7 @@
     const pits = REL && !top ? nodes.filter(d => d.diff < 0) : [], raised = Iso.order(nodes.filter(d => !pits.includes(d)));
     const defs = svg.append("defs"), gb = svg.append("g").attr("class", "blocks");
     const draw = (sel, d) => {
-      const g = sel.append("g").attr("class", "blk hit").datum(d).attr("data-code", d.code), col = divColor(d.diff);
+      const g = sel.append("g").attr("class", "blk hit").datum(d).attr("data-code", d.code).attr("data-name", d.name), col = divColor(d.diff);
       const zTop = REL ? (top ? 0 : d.diff * kz) : z0 + d.share * kz, hpx = REL ? d.diff * kz : d.share * kz;
       let outline;
       if (REL && !top && d.diff < 0) {           // a pit: floor at −depth, the two far walls, clipped to the opening
@@ -735,7 +775,7 @@
     const pits = REL && !top ? nodes.filter(d => d.diff < 0) : [], raised = nodes.filter(d => !pits.includes(d));
     const gb = svg.append("g").attr("class", "blocks");
     const draw = d => {
-      const g = gb.append("g").attr("class", "blk hit").datum(d).attr("data-code", d.code), col = divColor(d.diff), hpx = REL ? d.diff * kz : d.share * kz;
+      const g = gb.append("g").attr("class", "blk hit").datum(d).attr("data-code", d.code).attr("data-name", d.name), col = divColor(d.diff), hpx = REL ? d.diff * kz : d.share * kz;
       let outline, ztop = 0;
       if (pits.includes(d)) {
         const f = Iso.pit(d, -hpx, F), cid = `mpit${d.code}`;
@@ -1045,6 +1085,7 @@
 
   // ---------- Figure 3: ranked dot plot for the period ----------
   function renderF3() {
+    if (W("f3") <= 0) return;
     const st = sorted(periodStats(S.period.range)), ont = ontPeriod(S.period.range);
     document.getElementById("f3Period").textContent = periodPhrase(S.period);
     const w = W("f3"), m = { t: 40, r: 96, b: 8, l: Math.min(200, Math.max(120, w * 0.36)) }, rh = 22;
@@ -1052,7 +1093,8 @@
     // Domain follows the selected period (min of quarterly lows → max of highs) so 15 close values stay discriminable.
     const x = d3.scaleLinear().domain([Math.floor(Math.min(d3.min(st, d => d.min), ont) / 5) * 5, Math.ceil(d3.max(st, d => d.max) / 5) * 5]).range([0, iw]);
     const y = d3.scaleBand().domain(st.map(d => d.code)).range([0, ih]).padding(0.2);
-    const svg = svgIn("f3", w, ih + m.t + m.b, "Dot plot of long-term share by CMA for the selected period");
+    const svg = svgIn("f3", w, ih + m.t + m.b, "Dot plot of long-term share by CMA for the selected period")
+      .attr("viewBox", `0 0 ${w} ${ih + m.t + m.b}`).attr("role", "group");
     const g = svg.append("g").attr("transform", `translate(${m.l},${m.t})`);
     g.append("g").attr("class", "grid").call(d3.axisTop(x).ticks(w < 520 ? 4 : 6).tickSize(-ih).tickFormat(""));
     g.append("g").attr("class", "axis").call(d3.axisTop(x).ticks(w < 520 ? 4 : 6).tickFormat(d => d + "%").tickSizeOuter(0)).call(a => a.select(".domain").remove());
@@ -1061,9 +1103,15 @@
     g.append("text").attr("class", "lbl").attr("x", iw + 16).attr("y", -26).style("font-size", "11px").text("Share ·");
     g.append("text").attr("class", "lbl").attr("x", iw + 16).attr("y", -13).style("font-size", "11px").text("avg cases");
     const sel = d => d.code === S.cma;
-    const r = g.selectAll("g.r").data(st, d => d.code).join("g").attr("class", "r").attr("transform", d => `translate(0,${y(d.code)})`)
+    const r = g.selectAll("g.r").data(st, d => d.code).join("g").attr("class", "r")
+      .attr("data-code", d => d.code).attr("data-name", d => d.name)
+      .attr("tabindex", 0).attr("role", "button").attr("aria-pressed", d => String(sel(d)))
+      .attr("aria-label", d => `${d.name}: long-term share ${pct(d.share)}; lowest–highest quarterly share ${pct(d.min)}–${pct(d.max)}; ${pp(d.share - ont)} versus Ontario; average ${int(d.avgCases)} OW cases; ${periodText(S.period)}. Select this CMA.`)
+      .attr("transform", d => `translate(0,${y(d.code)})`)
       .style("cursor", "pointer").on("click", (e, d) => selectCMA(d.code))
       .on("pointerenter", (e, d) => setHover(d.code))
+      .on("focus", (e, d) => setHover(d.code)).on("blur", () => setHover(null))
+      .on("keydown", (e, d) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectCMA(d.code); } })
       .on("pointermove", (e, d) => showTip(e, `<div class="t">${d.name} · ${periodText(S.period)}</div>` +
         tr("Long-term share", pct(d.share)) + tr("Lowest–highest quarter", `${pct(d.min)} – ${pct(d.max)}`) +
         tr("vs Ontario", pp(d.share - ont)) + tr("Average OW cases", int(d.avgCases)) + tr("Quarters", d.n)))
@@ -1091,6 +1139,7 @@
 
   // ---------- UR: Figure 5, unemployment rate × long-term share (same hover / select logic as the blocks) ----------
   function renderF5() {
+    if (W("f5a") <= 0) return;
     document.getElementById("f5aPeriod").textContent = periodPhrase(S.period);
     const U = urStats(S.period.range), host = d3.select("#f5a");
     const note = document.getElementById("f5aNote");
@@ -1100,13 +1149,19 @@
       note.textContent = ""; return;
     }
     const st = U.st, w = W("f5a"), n = narrow(), partial = U.ov.n < U.ov.total;
-    const m = { t: 28, r: 14, b: 40, l: 46 }, h = n ? 300 : 340, iw = w - m.l - m.r, ih = h - m.t - m.b;
+    const per = ovText(U.ov);
+    if (STORY) {
+      // Set the Kunjing caption before measuring the remaining chart space.
+      note.textContent = `Each dot is one CMA, using the same ${U.ov.n} quarter${U.ov.n === 1 ? "" : "s"} (${per}) for both measures. Line: Ontario’s long-term share (${pct(U.ont)}). Axes rescale; association is not causation.` +
+        (partial ? ` Earlier quarters are excluded: unemployment data start in ${monthFmt(UR_DATES[0])}.` : "");
+    }
+    const m = { t: 28, r: 14, b: 40, l: 46 }, h = n ? 300 : STORY ? Math.max(210, Math.round(host.node().clientHeight)) : 340, iw = w - m.l - m.r, ih = h - m.t - m.b;
     const xe = d3.extent(st, d => d.ur), xp = Math.max(0.3, (xe[1] - xe[0]) * 0.08);
     const x = d3.scaleLinear().domain([xe[0] - xp, xe[1] + xp]).nice().range([0, iw]);
     const ylo = Math.floor(Math.min(d3.min(st, d => d.share), U.ont) / 5) * 5;
     const yhi = Math.ceil(Math.max(d3.max(st, d => d.share), U.ont) / 5) * 5;
     const y = d3.scaleLinear().domain([ylo, Math.max(yhi, ylo + 10)]).range([ih, 0]);
-    const svg = svgIn("f5a", w, h, "").attr("role", "group")
+    const svg = svgIn("f5a", w, h, "").attr("viewBox", `0 0 ${w} ${h}`).attr("role", "group")
       .attr("aria-label", `Scatter plot of the 15 CMAs: average unemployment rate against long-term OW share, ${ovText(U.ov)}. Each dot is a button.`);
     const g = svg.append("g").attr("transform", `translate(${m.l},${m.t})`);
     const tx = w < 520 ? 4 : 6;
@@ -1122,6 +1177,7 @@
     const ontLbl = g.append("text").attr("class", "ann").attr("x", 4).attr("y", y(U.ont) - 6).text(`Ontario ${pct(U.ont)}`);
     const ob = ontLbl.node().getBBox();
     g.append("g").selectAll("circle").data(st, d => d.code).join("circle").attr("class", "f5dot")
+      .attr("data-code", d => d.code).attr("data-name", d => d.name)
       .attr("cx", d => x(d.ur)).attr("cy", d => y(d.share)).attr("r", 5.5);
     // Labels appear for the selected and the hovered CMA. Each takes the first of eight positions that stays in
     // the plot and covers no other dot and not the Ontario label.
@@ -1147,9 +1203,9 @@
       .style("font-size", fs + "px").attr("dy", "0.32em").text(lbl)
       .attr("text-anchor", d => d.L.a).attr("x", d => d.L.ax).attr("y", d => d.L.ay);
     // hit targets: ≥ 22 px, focusable, low → high unemployment tab order
-    const per = ovText(U.ov);
     g.append("g").selectAll("circle").data(st.slice().sort((a, b) => a.ur - b.ur || d3.ascending(a.name, b.name)), d => d.code).join("circle")
       .attr("class", "f5hit").attr("tabindex", 0).attr("role", "button")
+      .attr("data-code", d => d.code).attr("data-name", d => d.name)
       .attr("cx", d => x(d.ur)).attr("cy", d => y(d.share)).attr("r", 11)
       .attr("aria-label", d => `${d.name}: average unemployment rate ${pct(d.ur)}, rank ${d.urRank} of 15; long-term share ${pct(d.share)}; ${per}.`)
       .on("pointerenter", (e, d) => setHover(d.code))
@@ -1161,7 +1217,7 @@
       .on("click", (e, d) => selectCMA(d.code))
       .on("keydown", (e, d) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectCMA(d.code); } });
     // V3: caption wording after the group's mock-up
-    note.textContent = `Each dot is one CMA. The x-axis shows the average unemployment rate over the selected quarters; the y-axis shows the long-term OW case share over the same quarters (${per}, ${U.ov.n} quarter${U.ov.n === 1 ? "" : "s"}` +
+    if (!STORY) note.textContent = `Each dot is one CMA. The x-axis shows the average unemployment rate over the selected quarters; the y-axis shows the long-term OW case share over the same quarters (${per}, ${U.ov.n} quarter${U.ov.n === 1 ? "" : "s"}` +
       (partial ? `; unemployment data start in ${monthFmt(UR_DATES[0])}, so the period's ${U.ov.total - U.ov.n} earlier quarters are left out` : "") +
       `). The horizontal line marks Ontario's long-term share (${pct(U.ont)}) for this period. Both axes rescale with the period.`;
   }
