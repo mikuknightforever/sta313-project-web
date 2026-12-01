@@ -1,0 +1,21 @@
+<div id="q1-comparison">
+  <section id="trends" class="chapter" aria-labelledby="trend-title">
+    <div class="chapter-heading"><p class="eyebrow">案件规模 · 2017–2025</p><h2 id="trend-title" class="display-title">同一场冲击，<br><span>两种轨迹。</span></h2><p class="intro">把两个项目放回同一个起点，观察案件规模如何分岔。<br class="desktop-break">两线间的距离，是相对变化的差异。</p></div>
+    <div class="trend-layout">
+      <div class="trend-sticky">
+        <div class="figure-top"><div><h3>案件规模相对疫情前的变化</h3><p>各项目 2019 Q4 = 100 · 全部 36 季</p></div><div class="legend"><span><i class="ow"></i>OW</span><span><i class="odsp"></i>ODSP</span></div></div>
+        <div class="trend-readout" aria-live="polite" aria-atomic="true"><span class="readout-date" id="trend-date">2021 Q3</span><div><span class="readout-label">OW 相对基期</span><strong id="ow-index-change">−24.0%</strong></div><div><span class="readout-label">ODSP 相对基期</span><strong id="odsp-index-change">−1.7%</strong></div><div class="gap-readout"><span class="readout-label">两项目指数相差</span><strong id="index-gap">22.3 <small>点</small></strong></div></div>
+        <svg id="trend-chart" class="trend-chart" role="img" aria-label="完整36季度的OW与ODSP指数差异面积图"></svg>
+        <div class="pressure-title"><h3>同期失业率（%）</h3><span id="pressure-value">7.9%</span></div>
+        <svg id="pressure-chart" class="pressure-chart" role="img" aria-label="同一时间轴上的安省季度失业率"></svg>
+        <div class="time-control"><label for="trend-quarter">查看季度</label><select id="trend-quarter"></select><input id="trend-range" type="range" min="0" max="35" value="18" aria-label="选择趋势图季度"></div>
+        <p class="plot-note">填色表示两项目相对各自基期的差异；不表示案件数差或未获援助人数。</p>
+      </div>
+      <aside class="story" aria-label="走势解读">
+        <div class="story-step" data-stage="all" data-quarter="2019 Q4"><p class="step-kicker">共同起点 / 2019 Q4</p><h3>规模不同，<br>也能比较变化。</h3><p>两个项目都从指数 100 出发。纵向位置表示相对各自基期的变化，原始案件数可以在数据表中查看。</p><button type="button" data-story="0">定位疫情前</button></div>
+        <div class="story-step is-active" data-stage="shock" data-quarter="2021 Q3"><p class="step-kicker">冲击之后 / 2020–2021</p><h3>差异在这里<br>明显张开。</h3><p>OW 在 2021 Q3 比基期少了约四分之一，ODSP 仍接近原来的水平。失业率峰值出现在更早的 2020 Q2。</p><button type="button" data-story="1">定位 OW 低谷</button></div>
+        <div class="story-step" data-stage="recovery" data-quarter="2025 Q4"><p class="step-kicker">后续走势 / 2022–2025</p><h3>OW 回升。<br>相对位置反转。</h3><p>到 2025 Q4，OW 比基期高 22.8%，ODSP 则接近基期。它们的案件规模经历了不同的变化路径。</p><button type="button" data-story="2">定位展示期末</button></div>
+      </aside>
+    </div>
+  </section>
+</div>

@@ -1,0 +1,51 @@
+<section id="q1-tree-story" aria-labelledby="response-title">
+  <section class="introduction">
+    <p class="eyebrow">MOVING TOGETHER?</p>
+    <h2 class="response-title" id="response-title">同一场冲击，<br>案件怎样变化？</h2>
+    <p class="intro-copy">失业率上升时，援助案件也会增加吗？<br>从 2020 Q2 出发，沿着同一批季度看下去。</p>
+    <p class="reading-cue" id="reading-cue">向下滚动，展开这段关系。</p>
+  </section>
+
+  <section id="narrative" class="narrative" aria-label="失业变化与援助案件的连续视觉叙事">
+    <div class="graphic-shell">
+      <div class="graphic-heading"><div><p class="eyebrow" id="scene-kicker">一个季度</p><h2 id="scene-title">先看这次冲击。</h2></div><span id="story-position">2020 Q2</span></div>
+      <nav class="phase-nav" aria-label="叙事阶段">
+        <button type="button" data-phase="0" aria-pressed="true">冲击</button>
+        <button type="button" data-phase="1" aria-pressed="false">项目变化</button>
+        <button type="button" data-phase="2" aria-pressed="false">连续四季</button>
+        <button type="button" data-phase="3" aria-pressed="false">全部季度</button>
+        <button type="button" data-phase="4" aria-pressed="false">枝长读数</button>
+        <button type="button" data-phase="5" aria-pressed="false">四季背离</button>
+        <button type="button" data-phase="6" aria-pressed="false">比较幅度</button>
+      </nav>
+      <p id="compact-copy" class="compact-copy">2020 Q2，安省失业率比一年前上升 7.5 个百分点。</p>
+      <div id="focus-sequence" class="focus-sequence" aria-label="四个季度的失业率与 OW 同比变化；pp 表示百分点" hidden></div>
+      <div class="viz-space"><svg id="story-viz" role="img" aria-label="从单个季度的变化展开为年度时间树，再转成同尺度的失业率与案件关系图"></svg></div>
+      <div class="program-legend"><span><i class="ow"></i>Ontario Works</span><span><i class="odsp"></i>ODSP</span><span class="legend-note">颜色区分项目</span></div>
+      <p id="scene-caption" class="scene-caption">2020 Q2 的失业率同比变化；单位为百分点。</p>
+      <div class="scrub-control"><label for="story-progress"><span id="control-label">沿故事前进</span><output id="progress-label" for="story-progress">0%</output></label><input type="range" id="story-progress" min="0" max="6" step="0.001" value="0" aria-label="连续推进或倒回视觉叙事"></div>
+      <p id="scene-announcement" class="sr-only" role="status" aria-live="polite"></p>
+    </div>
+
+    <div class="story-steps">
+      <article class="story-step" data-step="0"><div><p class="eyebrow">一个季度</p><h3>先看这次冲击。</h3><p>2020 Q2，安省失业率比一年前上升 <strong>7.5 个百分点</strong>。</p><p>在这样的经济背景下，OW 和 ODSP 的在册案件怎样变化？</p></div></article>
+      <article class="story-step" data-step="1"><div><p class="eyebrow">同一个季度，两个项目</p><h3>两条枝，<br>两个方向。</h3><p>OW 案件同比下降 <strong>3.3%</strong>，ODSP 则上升 <strong>1.2%</strong>。</p><p>保留刚才的季度，把两个项目的实际变化展开来看。</p></div></article>
+      <article class="story-step" data-step="2"><div><p class="eyebrow">从一个季度到连续四季</p><h3>这种背离，<br>持续了多久？</h3><p><strong>2020 Q2—2021 Q1</strong>，失业率每季都高于一年前，OW 案件每季都低于一年前。</p><p>OW 的同比降幅从 3.3% 扩大到 20.0%；同期 ODSP 的变化较小。</p></div></article>
+      <article class="story-step" data-step="3"><div><p class="eyebrow">把片段放回完整时期</p><h3>让其余季度<br>也进入画面。</h3><p>两棵树沿着年份展开，纳入 <strong>2018—2025 年全部 32 个可比季度</strong>。</p><p>四季的背离需要放回完整背景：在失业率同比非零的 31 季中，OW 有 21 季同向，ODSP 有 20 季同向。</p></div></article>
+      <article class="story-step" data-step="4"><div><p class="eyebrow">让枝条带上数值</p><h3>从零圈，看<br>增长与收缩。</h3><p>加入 <strong>0% 基准圈</strong>。季度叶节点按案件同比伸缩：圈外增长，圈内下降。</p><p>彩色线段离零圈越远，变化幅度越大。两棵树用相同刻度，OW 的起伏更大，ODSP 则集中在零圈附近。</p></div></article>
+      <article class="story-step" data-step="5"><div><p class="eyebrow">沿着四个季度，逐季看</p><h3>失业仍高，<br>OW 枝条向内。</h3><p>四季失业率都高于一年前，OW 案件都低于一年前。OW 同比降幅从 <strong>3.3% 扩大到 20.0%</strong>。</p><table class="focus-table"><caption>同一季度的两项变化</caption><thead><tr><th>季度</th><th>失业（pp）</th><th>OW</th></tr></thead><tbody id="focus-table"></tbody></table><p>pp 为百分点。背离来自两项观测的方向，枝条长度显示案件变化的幅度。</p></div></article>
+      <article class="story-step" data-step="6"><div><p class="eyebrow">从时间归组到数值比较</p><h3>方向之外，<br>变化有多大？</h3><p>同一批季度展开到共同尺度。横向看失业率变化，纵向看案件变化。</p><p>OW 同比变化约在 <strong>−21% 到 +21%</strong>之间，ODSP 约在 <strong>−2% 到 +3%</strong>之间。两个项目的变化幅度明显不同。</p></div></article>
+    </div>
+  </section>
+
+  <section id="explorer" class="explorer" aria-labelledby="explore-title">
+    <div class="explorer-top"><div><p class="eyebrow">FOLLOW A QUARTER</p><h2 id="explore-title">回到一个具体季度。</h2></div><div class="explore-controls"><label for="selected-quarter">查看季度<select id="selected-quarter" disabled></select></label><button id="pin-quarter" type="button" aria-pressed="false" disabled>固定此季度</button></div></div>
+    <p class="explore-hint" id="explore-hint">推进到“比较幅度”，可以查看任意季度。</p>
+    <div class="quarter-readout"><strong id="selected-label">2020 Q2</strong><span>失业率同比 <b id="read-u">+7.5</b> 个百分点</span><span>OW 案件同比 <b id="read-ow">−3.3%</b></span><span>ODSP 案件同比 <b id="read-odsp">+1.2%</b></span></div>
+    <p id="selection-announcement" class="sr-only" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="closing"><p class="eyebrow">WHAT THIS TELLS US</p><h2>案件变化有方向，<br>也有幅度与时间背景。</h2><p>经济压力与在册案件出现过同向和背离，两个项目的变化幅度也不同。案件数的升降，不能直接等同于需求的增减或保障是否充分。接下来，用家庭收入与基本生活基准的比较，检查支持是否足够。 <a href="#enough">继续看收入与生活基准</a></p></section>
+
+  <footer class="sources"><details><summary>数据、口径与全部季度</summary><p>共同同比窗口：2018 Q1—2025 Q4，共 32 季。失业率同比为百分点；案件同比为百分比。案件是行政案件单位，不是人数。OW 与 ODSP 服务对象不同。</p><p>圆形树按“项目—年份—季度”归组，角度表示季度顺序。在“枝长读数”和“四季背离”阶段，叶节点到 0% 圈的有向径向距离表示案件同比：圈外为正、圈内为负，两项目均使用 −24% 至 +24% 的线性径向刻度。彩色径向线段编码幅度；灰色归组枝条的总路径长度不编码数值。之前的等长时间树仅组织观测；末段的共同坐标用横纵位置表示失业与案件同比。排布过渡不代表新增观测。</p><p>同比窗口重叠，季度观测并非独立。图形不估计因果、响应延迟、覆盖率或政策成败。<a href="https://github.com/mikuknightforever/sta313-project-docs/blob/main/design/q1/crisis-prototype/METHODS.md" target="_blank" rel="noreferrer">查看既定方法与来源</a></p><div class="table-wrap"><table><caption>32 个季度的同比变化</caption><thead><tr><th>季度</th><th>失业率（百分点）</th><th>OW 案件（%）</th><th>ODSP 案件（%）</th></tr></thead><tbody id="data-rows"></tbody></table></div></details><div class="footer-line"><span>Q1 · MOVING TOGETHER?</span><a href="https://r2d3.us/visual-intro-to-machine-learning-part-2/" target="_blank" rel="noreferrer">视觉叙事参考 · R2D3</a></div></footer>
+</section>

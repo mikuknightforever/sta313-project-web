@@ -1,0 +1,19 @@
+<div id="q1-adequacy">
+  <section class="scene enough-scene" id="enough" aria-labelledby="enough-title">
+    <div class="scene-heading">
+      <div><p class="eyebrow">距离基本生活，还有多远</p><h2 id="enough-title">已经获得援助，<br><em>仍在基准线下。</em></h2></div>
+      <div class="annual-controls"><span>多伦多 · 单身成人情景</span><div class="segmented year-control" role="group" aria-label="选择年度家庭情景"><button type="button" data-year="2020" aria-pressed="false">2020</button><button type="button" data-year="2024" aria-pressed="true">2024</button></div></div>
+    </div>
+    <div class="adequacy-layout">
+      <div class="adequacy-context">
+        <p class="section-description">一整年的福利总收入，能覆盖多少基本生活开支？</p>
+        <p>整根柱子的高度是多伦多市场篮子衡量标准（MBM）贫困阈值。彩色部分表示全年福利总收入，上方斜线留白表示尚未填补的收入缺口。</p>
+        <div class="benchmark-value"><span id="benchmark-year">2024 年度生活基准</span><strong id="benchmark-amount">$29,329</strong><small>加元 · 多伦多 · 2018 基期 MBM</small></div>
+        <p class="scope-note">这里比较两类模型家庭：可就业单身成人（OW）和残障单身成人（ODSP）。两者均全年领取援助、没有就业收入，并在私人租赁市场租房。</p>
+      </div>
+      <div class="adequacy-visual"><div class="chart-wrap adequacy-wrap"><svg id="adequacy-chart" class="main-chart" role="img" aria-label="全年福利总收入与多伦多贫困阈值的比较"></svg></div><div class="income-readout" id="income-readout" aria-live="polite" aria-atomic="true"></div></div>
+    </div>
+    <div class="enough-footnotes"><p>福利总收入包括其他政府转移支付和税收抵免，不仅是 OW 或 ODSP 本身的给付。共同基准没有计入残障带来的额外开支。</p><p id="annual-vintage">2020 和 2024 是两份报告中的独立情景，不是一条连续趋势。这些比例不衡量有多少人获得帮助，也不用于给项目表现排名。</p></div>
+    <details class="annual-details"><summary>查看年度数据与口径</summary><p>金额单位为加元／年。2020 使用报告估算的阈值，并含一次性 GST/HST 补贴；2024 使用该年度报告公布的 2018 基期 MBM。保留各报告当时采用的口径，不将两个年度拼接为同口径趋势。</p><div class="table-scroll" role="region" aria-label="年度家庭情景数据表" tabindex="0"><table><caption>多伦多单身成人模型家庭 · 两个独立年度情景</caption><thead><tr><th scope="col">年份</th><th scope="col">项目</th><th scope="col">福利总收入</th><th scope="col">MBM 基准</th><th scope="col">占基准比例</th><th scope="col">收入缺口</th></tr></thead><tbody id="annual-table"></tbody></table></div><p class="annual-sources">来源：<a href="https://maytree.com/wp-content/uploads/Welfare_in_Canada_2020.pdf" target="_blank" rel="noopener">Maytree · Welfare in Canada 2020</a>；<a href="https://maytree.com/wp-content/uploads/Welfare_in_Canada_2024.pdf" target="_blank" rel="noopener">2024 报告</a>。</p></details>
+  </section>
+</div>

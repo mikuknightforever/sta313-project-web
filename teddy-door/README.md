@@ -1,5 +1,7 @@
 # 泰迪熊的地图：Blender 成片播放入口
 
+顶部“疫情与保障”和窗户场景中的入口会打开全屏 Q1 阅读层，包含已选定的三张图。Q1 在单个同源 iframe 内独立滚动，关闭或按 Escape 返回原镜头与入口焦点；再次打开保留 Q1 阅读进度。该接入层位于 `q1-reader.js`，不修改影片或播放器。直接页面、构建和检查见 [Q1](../q1/README.md)。
+
 页面已接入用户提供的 `Toronto-Home-Map-Portrait-15s-1080p25.mp4`：1920×1080 横版、15 秒、25 fps、H.264/yuv420p、无音轨。文件名的 Portrait 指墙上的全家福。滚动控制视频时间；网页单独显示标题、按钮和当前章节。
 
 网页使用 `media/toronto-home-story.mp4`，由原片生成短关键帧间隔（0.4 秒）的播放版，保留原片 375 帧、画幅和镜头顺序，并启用 faststart。原片只有两个关键帧，短 GOP 可减少前后定位所需解码的帧数。生成参数、原文件 SHA-256、元数据和静帧时刻记录在 [toronto-source.json](media/toronto-source.json)。
