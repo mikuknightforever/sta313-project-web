@@ -36,17 +36,30 @@
       enter: progress(1),
       introFade: [progress(0.04), progress(0.72)],
       chapters: [
-        { at: 0, id: "room", label: "客厅", hint: "下滑开始探索" },
-        { at: progress(1), id: "map-approach", label: "靠近地图", hint: "继续下滑，看看地图" },
-        { at: progress(2.16), id: "map", label: "桌面地图", hint: "下滑回到客厅" },
-        { at: progress(3.84), id: "return-map", label: "回到客厅", hint: "继续下滑，看看全家福" },
-        { at: progress(5.84), id: "portrait-approach", label: "靠近全家福", hint: "继续下滑" },
-        { at: progress(7.04), id: "portrait", label: "全家福", hint: "下滑回到客厅" },
-        { at: progress(8.80), id: "return-portrait", label: "回到客厅", hint: "继续下滑，看看窗外" },
-        { at: progress(10.96), id: "window-approach", label: "靠近窗户", hint: "继续下滑" },
-        { at: progress(12.72), id: "window", label: "窗户", complete: true, completion: "停在窗前" },
+        { at: 0, id: "room", label: "Living room", hint: "Scroll to explore" },
+        { at: progress(1), id: "map-approach", label: "Approaching map", hint: "Scroll toward the map" },
+        { at: progress(2.16), id: "map", label: "Tabletop map", hint: "Scroll back to the room" },
+        { at: progress(3.84), id: "return-map", label: "Back in room", hint: "Scroll to the portrait" },
+        { at: progress(5.84), id: "portrait-approach", label: "Approaching portrait", hint: "Scroll to continue" },
+        { at: progress(7.04), id: "portrait", label: "Family portrait", hint: "Scroll back to the room" },
+        { at: progress(8.80), id: "return-portrait", label: "Back in room", hint: "Scroll toward the window" },
+        { at: progress(10.96), id: "window-approach", label: "Approaching window", hint: "Scroll to continue" },
+        { at: progress(12.72), id: "window", label: "Window", complete: true, completion: "At the window" },
       ],
     },
+    // Reading order follows the room, while the question numbers stay intact.
+    // Focus markers also match the corresponding reduced-motion stills.
+    readers: [
+      { id: "q2", scene: "map", focus: progress(3), rearmBefore: progress(1),
+        title: "Q2 · Regional caseloads", src: "../q2-final/?embedded=1",
+        rootSelector: ".page" },
+      { id: "q1", scene: "portrait", focus: progress(7.8), rearmBefore: progress(5.84),
+        title: "Q1 · Crisis and support", src: "../q1/?embedded=1",
+        rootSelector: "#q1-report" },
+      { id: "q3", scene: "window", focus: 1, rearmBefore: progress(10.96),
+        title: "Q3 · Time on assistance", src: "../q3-final/?embedded=1",
+        rootSelector: "#analysis" },
+    ],
     // A frame taken from each real shot keeps reduced-motion and load-error
     // fallbacks consistent with the video and its chapter labels.
     staticSteps: [

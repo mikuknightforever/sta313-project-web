@@ -8,6 +8,8 @@
   ];
   const periods = [["2009 Q2", "2019 Q4"], ["2019 Q4", "2022 Q1"], ["2022 Q1", "2026 Q1"], null];
   const state = {mode: "count", band: null, period: 0, index: 92};
+  const bridge = window.ChapterBridge;
+  const embedded = Boolean(bridge?.embedded);
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const format = d3.format(",.0f"), percent = value => d3.format(".1f")(value) + "%";
   const $ = selector => document.querySelector(selector);
@@ -210,7 +212,7 @@
     $("#intro").dataset.stage = next;
   }
 
-  function finish() {
+  function finish(options = {}) {
     cancelAnimationFrame(animation);
     generation++;
     setStage("charts");
@@ -220,8 +222,8 @@
     document.body.classList.add("entered");
     document.querySelectorAll(".data-marks").forEach(el => el.style.clipPath = "");
     document.querySelectorAll(chrome).forEach(el => el.style.opacity = "");
-    scrollTo({top: 0, behavior: "instant"});
-    $("#chapter-title").focus({preventScroll: true});
+    if (options.resetScroll !== false) scrollTo({top: 0, behavior: "instant"});
+    if (options.focus !== false && (!embedded || bridge.active)) $("#chapter-title").focus({preventScroll: true});
   }
 
   function drawOrbit(morph = 0) {
@@ -237,7 +239,7 @@
     $("#orbit").setAttribute("d", d3.line()(points));
   }
 
-  function showQuestion() {
+  function showQuestion(options = {}) {
     cancelAnimationFrame(animation);
     setStage("question");
     $(".room").style.opacity = "0";
@@ -252,10 +254,11 @@
     drawOrbit();
     $("#enter").hidden = true;
     $("#continue").hidden = false;
-    $("#continue").focus({preventScroll: true});
+    if (options.focus !== false && (!embedded || bridge.active)) $("#continue").focus({preventScroll: true});
   }
 
   function play() {
+    if (embedded && !bridge.active) return;
     if (stage !== "window") return;
     $("#enter").hidden = true;
     if (reduced.matches) { showQuestion(); return; }
@@ -288,6 +291,7 @@
   }
 
   function continueToCharts() {
+    if (embedded && !bridge.active) return;
     if (stage !== "question") return;
     $("#continue").hidden = true;
     if (reduced.matches) { finish(); return; }
@@ -324,7 +328,8 @@
     $("#orbit").setAttribute("d", "");
     $("#continue").hidden = true;
     $("#enter").hidden = false;
-    $("#enter").focus({preventScroll: true});
+    if (embedded) showQuestion();
+    else $("#enter").focus({preventScroll: true});
   }
   $("#enter").addEventListener("click", play);
   $("#continue").addEventListener("click", continueToCharts);
@@ -336,5 +341,20 @@
     if (stage === "transition") finish();
   });
   addEventListener("resize", () => { if (stage === "question") drawOrbit(); });
+  if (embedded) {
+    // The film has already arrived at the window. Start this reading chapter
+    // with its research question, retaining the reader-controlled pause.
+    $("#replay").textContent = "Revisit the question";
+    $("#replay").setAttribute("aria-label", "Revisit the research question");
+    showQuestion({focus: false});
+    bridge.onActiveChange(active => {
+      if (!active) {
+        if (stage === "opening") showQuestion({focus: false});
+        else if (stage === "transition") finish({focus: false, resetScroll: false});
+        d3.selectAll("#area *").interrupt();
+        $("#readout").hidden = true;
+      } else if (rows.length && stage === "charts" && !$("#analysis > .chapter").hidden && $("#area").clientWidth > 0) render();
+    });
+  }
   load();
 })();

@@ -4,6 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ontario Works · Time on assistance</title>
 <link rel="stylesheet" href="story.css">
+<script src="../shared/chapter-bridge.js"></script>
 <script defer src="assets/d3.v7.min.js"></script><script defer src="story.js"></script><script defer src="regions.js"></script>
 </head>
 <body>
@@ -42,7 +43,7 @@
   <section id="regional-chapter" hidden aria-label="Regional analysis">
     <div class="regional-nav"><button id="back-to-time">← Ontario over time</button><span>02 / Regional differences</span></div>
     <p class="encoding-note">Colour now shows each CMA’s long-term share minus Ontario’s, in percentage points; height shows the same difference. The paper fragments are a narrative transition, not a numerical mapping from time-series values to regions.</p>
-    <iframe id="regional-frame" title="Figure 2: Regional differences and CMA details" src="regions.html?theme=dark&amp;shape=filled&amp;step=2"></iframe>
+    <iframe id="regional-frame" data-chapter-child="q3" title="Figure 2: Regional differences and CMA details" src="regions.html?theme=dark&amp;shape=filled&amp;step=2"></iframe>
   </section>
 </main>
 <svg id="paper-transition" aria-hidden="true" hidden></svg>

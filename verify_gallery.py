@@ -92,7 +92,7 @@ with sync_playwright() as p:
 
     # Keep separate complete contact sheets for the selected three and all eight.
     page.set_viewport_size({'width':1920,'height':1200})
-    page.goto(BASE + 'index.html')
+    page.goto(BASE + 'design-gallery.html')
     page.wait_for_function('() => [...document.querySelectorAll(".preview img")].every(i => i.complete && i.naturalWidth === 2880)')
     assert page.locator('.design[data-id=palette-lilac] .open').get_attribute('href') == 'react/?palette=lilac'
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1')

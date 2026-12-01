@@ -1,0 +1,65 @@
+# Q1 — selected charts integrated with the animation website
+
+This chapter combines the user-selected designs:
+
+- Figure 1: the revised `q1-comparison` indexed difference-area chart, including
+  all 36 quarters and an aligned unemployment panel.
+- Figure 2: the accepted `q1-radial-story` continuous temporal tree, numerical
+  radial encoding, four-quarter divergence sequence, and final shared scatter
+  axes. The same 64 program-quarter nodes persist throughout.
+- Figure 3: the cinematic income/MBM columns, showing 2020 and 2024 as separate
+  Toronto model-household snapshots. The default is 2024.
+
+All three read one `data.js` snapshot. OW remains blue and ODSP green across
+the chapter; the two programs use lighter variants on the dark first chart.
+Data, formulas, report-vintage limitations, and the pinned source commit are
+documented in `DATA.md`.
+
+## Entry and reading
+
+Serve the repository with `python3 static_server.py 8768`, then open
+`/teddy-door/`. The film and selected Q1 chapter use English throughout.
+Scrolling forward to the focused family portrait (7.8 seconds) automatically
+fades into a full-screen Q1 dialog, after that frame has actually been rendered.
+Fast scrolling across the cue docks at the portrait first. The navigation's
+“Q1 · Portrait” link follows the same sequence.
+
+The child page has its own scrolling viewport while the film stays at the
+portrait. Closing or pressing Escape returns to that position, restores focus,
+and allows the film to continue toward the window without immediately reopening
+Q1. Automatic entry is rearmed only after returning before the portrait approach
+(5.84 seconds). Reopening retains the Q1 reading position and choices. Reduced
+motion and video fallback use the portrait still; reduced motion also omits the
+entry animation.
+
+The same chapter can be visited directly at `/q1/`, or read without a server
+using `q1/standalone.html`. The direct web page's return link points to the
+film; the dialog's return link closes the reader. The self-contained chapter
+instead links back to its opening, since it has no sibling film files.
+
+## Source and build
+
+`page-head.html`, `trend.html`, `tree.html`, `adequacy.html`, and
+`page-foot.html` compose `index.html`. Each chart has scoped CSS, its own
+controller, and a dedicated SVG renderer. Figure 2 uses the chapter window's
+scroll position; it is not placed in another iframe. Compact or short viewports
+use its continuous progress control. Reduced motion snaps to complete states.
+
+```sh
+python3 q1/build.py
+python3 q1/tools/build-data.py --check --check-js
+python3 q1/tests/test_story.py
+python3 q1/tests/test_integration.py
+```
+
+The build also generates a self-contained `standalone.html`. Tests require
+the repository's Range-capable server and Playwright/Chromium. They check
+numeric geometry and the reader/film boundary; they do not substitute for
+device-specific Safari testing.
+
+The Blender media, shot timings, and video player are unchanged. The story
+controller coordinates portrait arrival and reader pause/resume. The unified
+reader also opens Q2 at the map and Q3 at the window, using a separate cached
+iframe for each chapter. On a full forward visit, Q2 opens before Q1. `q1/tests/test_integration.py` exercises the real film/Q1
+boundary; the film's renderer-specific suite isolates the reader script so it
+can continue checking arbitrary seek positions and replacement media.

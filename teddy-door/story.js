@@ -36,7 +36,9 @@
   desired = progress();
   document.querySelector("#placeholder-label").hidden = !config.placeholder;
 
-  function range() { return Math.max(1, journey.offsetHeight - stage.offsetHeight); }
+  // The viewport, not the svh-sized sticky stage, defines the reachable page
+  // bottom when a mobile browser's address bar changes the available height.
+  function range() { return Math.max(1, journey.offsetHeight - innerHeight); }
   function progress() { return clamp((scrollY - journey.offsetTop) / range()); }
 
   function layout() {
@@ -62,7 +64,7 @@
     stage.dataset.chapter = section.id;
     stage.dataset.complete = String(Boolean(section.complete));
     chapter.textContent = section.label;
-    hint.textContent = section.hint || "下滑继续";
+    hint.textContent = section.hint || "Scroll to continue";
     hint.hidden = Boolean(section.complete);
     ending.textContent = section.completion || "";
     ending.hidden = !section.complete;
@@ -70,6 +72,9 @@
     intro.setAttribute("aria-hidden", String(intro.inert));
     const overlay = config.mapImage;
     map.hidden = !overlay || !mapReady || value < overlay.from || value >= overlay.to;
+    window.dispatchEvent(new CustomEvent("story:frame", {
+      detail: { progress: value, chapter: section.id, mode },
+    }));
   }
 
   function message(text = "", canRetry = false) {
@@ -114,12 +119,12 @@
     onState(state) {
       stage.dataset.mediaState = state;
       stage.setAttribute("aria-busy", String(state === "loading"));
-      if (state === "loading") message("正在加载动画…");
+      if (state === "loading") message("Loading the film…");
       if (state === "ready") message();
       if (state === "error") {
         mode = "fallback";
         showStill(desired);
-        message("动画暂时无法加载，已切换为静态画面。", true);
+        message("The film could not load. Showing still frames instead.", true);
       }
     },
   });
@@ -149,6 +154,7 @@
 
   function update() {
     queued = 0;
+    if (document.querySelector("#chapter-dialog")?.open) return;
     desired = progress();
     if (mode === "video") player.seek(desired);
     else showStill(desired);
@@ -163,6 +169,11 @@
       behavior: reduced.matches ? "instant" : "smooth" });
   }
 
+  function restart() {
+    window.dispatchEvent(new Event("story:restart"));
+    goTo(0);
+  }
+
   if (config.mapImage) {
     map.onload = () => { mapReady = true; render(shown); };
     map.onerror = () => { mapReady = false; map.hidden = true; };
@@ -170,10 +181,10 @@
     map.src = config.mapImage.src;
   }
   document.querySelector("#enter").addEventListener("click", () => goTo(config.timeline.enter));
-  document.querySelector("#restart").addEventListener("click", () => goTo(0));
+  document.querySelector("#restart").addEventListener("click", restart);
   document.querySelector(".wordmark").addEventListener("click", event => {
     event.preventDefault();
-    goTo(0);
+    restart();
   });
   retry.addEventListener("click", connect);
   window.addEventListener("scroll", requestUpdate, { passive: true });
@@ -182,6 +193,7 @@
     // position instead of interpreting the old pixel offset as a new frame.
     const retained = desired;
     layout();
+    if (document.querySelector("#chapter-dialog")?.open) return;
     window.scrollTo({ top: journey.offsetTop + range() * retained, behavior: "instant" });
     requestUpdate();
   });

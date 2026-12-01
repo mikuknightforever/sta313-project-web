@@ -6,9 +6,12 @@ Start the repository's Range-capable static server, then run:
 Optional: TEDDY_BASE_URL, CHROMIUM_PATH, TEDDY_SCREENSHOTS.
 Requires Python Playwright and Chromium. The real replacement-video test
 also uses ffmpeg (skipped if unavailable); it writes its fixture only to /tmp.
+This suite isolates the video/still player. The real map/Q2, portrait/Q1 and window/Q3
+handoffs, closing, rearming and rapid-scroll behavior run in q1/tests/test_integration.py.
 """
 import base64
 import json
+import math
 import os
 from pathlib import Path
 import shutil
@@ -19,7 +22,7 @@ from urllib.parse import urlparse
 
 from playwright.sync_api import sync_playwright
 
-BASE = os.environ.get("TEDDY_BASE_URL", "http://127.0.0.1:8765/teddy-door/")
+BASE = os.environ.get("TEDDY_BASE_URL", "http://127.0.0.1:8768/teddy-door/")
 CHROMIUM = os.environ.get("CHROMIUM_PATH", "/usr/bin/chromium")
 SHOTS = Path(os.environ.get("TEDDY_SCREENSHOTS", "/tmp/teddy-playback-qa"))
 # Independent samples from the supplied Blender film, inside each shot.
@@ -31,16 +34,16 @@ PHOTO = 7.8 / LAST_FRAME
 WINDOW = 13.8 / LAST_FRAME
 COMPLETE = 12.72 / LAST_FRAME
 JOURNEY = [
-    (0, "客厅", "start"),
-    (1.68, "靠近地图", "map-approach"),
-    (3, "桌面地图", "map"),
-    (5.4, "回到客厅", "return-map"),
-    (6.4, "靠近全家福", "portrait-approach"),
-    (7.8, "全家福", "portrait"),
-    (10.4, "回到客厅", "return-portrait"),
-    (11.68, "靠近窗户", "window-approach"),
-    (13.8, "窗户", "window"),
-    (LAST_FRAME, "窗户", "window"),
+    (0, "Living room", "start"),
+    (1.68, "Approaching map", "map-approach"),
+    (3, "Tabletop map", "map"),
+    (5.4, "Back in room", "return-map"),
+    (6.4, "Approaching portrait", "portrait-approach"),
+    (7.8, "Family portrait", "portrait"),
+    (10.4, "Back in room", "return-portrait"),
+    (11.68, "Approaching window", "window-approach"),
+    (13.8, "Window", "window"),
+    (LAST_FRAME, "Window", "window"),
 ]
 
 
@@ -61,6 +64,10 @@ class PlaybackTests(unittest.TestCase):
         self.context = self.browser.new_context(viewport={"width": 1440, "height": 900})
         self.page = self.context.new_page()
         self.page.set_default_timeout(10000)
+        # Keep raw seek and replacement-film regressions independent of the
+        # reader handoff; q1/tests/test_integration.py tests the real reader.
+        self.page.route("**/chapter-reader.js", lambda route: route.fulfill(
+            status=200, content_type="application/javascript", body=""))
         self.errors = []
         self.requests = []
         self.page.on("pageerror", lambda error: self.errors.append(str(error)))
@@ -77,25 +84,28 @@ class PlaybackTests(unittest.TestCase):
             self.page.wait_for_function("document.querySelector('#stage').dataset.mediaState === 'ready'")
 
     def last_frame(self):
-        # Reload/retry clears duration until loadedmetadata. Read the actual
-        # media range only after metadata arrives, rather than waiting on NaN.
-        self.page.wait_for_function("""() => {
+        # Capture metadata in the same browser evaluation that checks it: resize
+        # can reload the source between a separate wait and duration read.
+        value = self.page.wait_for_function("""fps => {
           const video = document.querySelector('video');
-          return video.readyState >= 1 && Number.isFinite(video.duration);
-        }""")
-        return self.page.locator("video").evaluate(f"video => video.duration - 1 / {FRAME_RATE}")
+          return video.readyState >= 1 && Number.isFinite(video.duration)
+            && video.duration > 1 / fps ? video.duration - 1 / fps : false;
+        }""", arg=FRAME_RATE)
+        return value.json_value()
 
     def scroll(self, fraction, wait=True, start=0, end=None):
         self.page.evaluate("""p => {
           const story = document.querySelector('#journey');
           const stage = document.querySelector('#stage');
-          window.scrollTo({top: story.offsetTop + p * (story.offsetHeight - stage.offsetHeight), behavior: 'instant'});
+          const end = document.documentElement.scrollHeight - innerHeight;
+          window.scrollTo({top: story.offsetTop + p * (end - story.offsetTop), behavior: 'instant'});
         }""", fraction)
         if wait:
             end = self.last_frame() if end is None else end
             self.at_time(start + fraction * (end - start))
 
     def at_time(self, seconds):
+        self.assertTrue(math.isfinite(seconds), f"Expected a finite film time, got {seconds!r}")
         self.page.wait_for_function("""expected => {
           const video = document.querySelector('video');
           return video.readyState >= 2 && !video.seeking && !video.hidden &&
@@ -155,14 +165,14 @@ class PlaybackTests(unittest.TestCase):
             if image in ("map", "portrait", "window"):
                 name = image
                 self.page.screenshot(path=str(SHOTS / f"desktop-{name}.png"))
-        self.page.get_by_role("button", name="开始探索", exact=True).click()
+        self.page.get_by_role("button", name="Start exploring", exact=True).click()
         self.at_time(1)
-        self.page.get_by_role("button", name="回到开场", exact=True).click()
+        self.page.get_by_role("button", name="Restart the story", exact=True).click()
         self.at_time(0)
-        self.assertTrue(self.page.get_by_role("button", name="开始探索", exact=True).is_visible())
+        self.assertTrue(self.page.get_by_role("button", name="Start exploring", exact=True).is_visible())
         self.page.keyboard.press("End")
         self.at_time(self.last_frame())
-        self.chapter("窗户")
+        self.chapter("Window")
         self.overlays(complete=True)
         self.page.mouse.wheel(0, 1200)
         self.page.wait_for_timeout(100)
@@ -184,14 +194,14 @@ class PlaybackTests(unittest.TestCase):
           }
         }""", targets)
         self.at_time(PHOTO * self.last_frame())
-        self.chapter("全家福")
+        self.chapter("Family portrait")
         self.overlays()
         self.scroll(PHOTO)  # A repeated seek must not wait for a nonexistent event.
         self.scroll(1)
-        self.chapter("窗户")
+        self.chapter("Window")
         self.overlays(complete=True)
         self.scroll(MAP)
-        self.chapter("桌面地图")
+        self.chapter("Tabletop map")
         self.overlays()
 
     def test_04_phone_keeps_full_landscape_film_and_position_on_resize(self):
@@ -201,7 +211,7 @@ class PlaybackTests(unittest.TestCase):
         self.page.set_viewport_size({"width": 390, "height": 844})
         self.page.wait_for_function("document.querySelector('video').videoHeight === 1080")
         self.at_time(PHOTO * self.last_frame())
-        self.chapter("全家福")
+        self.chapter("Family portrait")
         self.assertEqual(self.page.locator("video").evaluate("v => v.currentSrc"), source)
         for seconds, label, image in JOURNEY + list(reversed(JOURNEY[:-1])):
             fraction = seconds / LAST_FRAME
@@ -217,7 +227,7 @@ class PlaybackTests(unittest.TestCase):
         self.page.set_viewport_size({"width": 1440, "height": 900})
         self.page.wait_for_function("document.querySelector('video').videoWidth === 1920")
         self.at_time(self.last_frame())
-        self.chapter("窗户")
+        self.chapter("Window")
         self.overlays(complete=True)
 
     def test_05_initial_reduced_motion_includes_map_photo_and_window(self):
@@ -227,7 +237,7 @@ class PlaybackTests(unittest.TestCase):
         self.page.wait_for_function("document.querySelector('#stage').dataset.mediaState === 'static'")
         self.assertFalse(any(urlparse(url).path.endswith(".mp4") for url in self.requests))
         self.assertIsNone(self.page.locator("video").get_attribute("src"))
-        self.page.get_by_role("button", name="开始探索", exact=True).click()
+        self.page.get_by_role("button", name="Start exploring", exact=True).click()
         self.page.wait_for_function("scrollY > 0")
         for seconds, label, image in JOURNEY:
             self.scroll(seconds / LAST_FRAME, wait=False)
@@ -240,9 +250,9 @@ class PlaybackTests(unittest.TestCase):
         self.scroll(PHOTO, wait=False)
         self.still("portrait")
         self.overlays()
-        self.page.get_by_role("button", name="回到开场", exact=True).click()
+        self.page.get_by_role("button", name="Restart the story", exact=True).click()
         self.still("start")
-        self.chapter("客厅")
+        self.chapter("Living room")
 
     def test_06_motion_preference_can_change_during_photo_seek(self):
         self.open()
@@ -257,9 +267,9 @@ class PlaybackTests(unittest.TestCase):
         self.overlays(complete=True)
         self.page.emulate_media(reduced_motion="no-preference")
         self.at_time(self.last_frame())
-        self.chapter("窗户")
+        self.chapter("Window")
         self.scroll(PHOTO)
-        self.chapter("全家福")
+        self.chapter("Family portrait")
         self.overlays()
 
     def test_07_failed_media_can_reach_window_and_retry(self):
@@ -267,24 +277,24 @@ class PlaybackTests(unittest.TestCase):
         self.page.route("**/*.mp4", lambda route: route.fulfill(status=404, body="Not found"))
         self.open(ready=False)
         self.page.wait_for_function("document.querySelector('#stage').dataset.mediaState === 'error'")
-        self.assertTrue(self.page.get_by_role("button", name="重试动画").is_visible())
+        self.assertTrue(self.page.get_by_role("button", name="Retry film").is_visible())
         self.scroll(MAP, wait=False)
         self.still("map")
         self.overlays()
         self.scroll(PHOTO, wait=False)
         self.still("portrait")
-        self.chapter("全家福")
+        self.chapter("Family portrait")
         self.overlays()
         self.scroll(1, wait=False)
         self.still("window")
-        self.chapter("窗户")
+        self.chapter("Window")
         self.overlays(complete=True)
         self.page.screenshot(path=str(SHOTS / "mobile-fallback.png"))
         self.page.unroute("**/*.mp4")
-        self.page.get_by_role("button", name="重试动画").click()
+        self.page.get_by_role("button", name="Retry film").click()
         self.at_time(self.last_frame())
         self.assertTrue(self.page.locator("#media-status").is_hidden())
-        self.page.get_by_role("button", name="回到开场", exact=True).click()
+        self.page.get_by_role("button", name="Restart the story", exact=True).click()
         self.at_time(0)
 
     def test_08_configurable_clip_single_source_and_no_map_overlay(self):
@@ -301,12 +311,12 @@ class PlaybackTests(unittest.TestCase):
         self.assertEqual(self.page.locator("video").evaluate("v => v.videoWidth"), 1920)
         self.assertTrue(self.page.locator("#placeholder-label").is_hidden())
         self.scroll(MAP, start=1, end=6)
-        self.chapter("桌面地图")
+        self.chapter("Tabletop map")
         self.overlays()
         self.scroll(PHOTO, start=1, end=6)
-        self.chapter("全家福")
+        self.chapter("Family portrait")
         self.scroll(1, start=1, end=6)
-        self.chapter("窗户")
+        self.chapter("Window")
         self.overlays(complete=True)
 
     def test_09_without_video_frame_callback(self):
@@ -317,7 +327,7 @@ class PlaybackTests(unittest.TestCase):
         self.open()
         for position in [WINDOW, MAP, PHOTO, 1, 0]:
             self.scroll(position)
-        self.chapter("客厅")
+        self.chapter("Living room")
         self.overlays()
 
     @unittest.skipUnless(shutil.which("ffmpeg"), "ffmpeg is needed for the replacement-media fixture")
@@ -339,13 +349,13 @@ class PlaybackTests(unittest.TestCase):
         self.assertAlmostEqual(self.page.locator("video").evaluate("v => v.duration"), 8, places=3)
         self.scroll(PHOTO)
         self.at_time(PHOTO * (8 - 1 / FRAME_RATE))
-        self.chapter("全家福")
+        self.chapter("Family portrait")
         self.scroll(1)
         self.at_time(8 - 1 / FRAME_RATE)
-        self.chapter("窗户")
+        self.chapter("Window")
         self.overlays(complete=True)
         self.scroll(MAP)
-        self.chapter("桌面地图")
+        self.chapter("Tabletop map")
         self.overlays()
 
 

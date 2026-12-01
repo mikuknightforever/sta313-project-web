@@ -108,7 +108,7 @@ if __name__ == '__main__':
                 .replace('__FOCUS_IDS__', json.dumps(FOCUS['selected_ids']))
                 .replace('__INITIAL_VIEW__', json.dumps(initial)))
     assert set(FOCUS['selected_ids']).issubset({item['id'] for item in items})
-    (ROOT / 'index.html').write_text(render(items, 'focus'))
+    (ROOT / 'design-gallery.html').write_text(render(items, 'focus'))
     (OUT / '重点三套配色对比.html').write_text(render(items, 'focus'))
     (OUT / '八套设计高清对比.html').write_text(render(items, 'all'))
     local_items = copy.deepcopy(items)

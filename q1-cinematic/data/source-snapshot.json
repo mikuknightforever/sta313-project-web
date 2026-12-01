@@ -1,0 +1,54 @@
+{
+  "repository": "mikuknightforever/sta313-project-docs",
+  "commit": "89e0d69557336f9c86b898c37470ea705662faef",
+  "files": [
+    {
+      "file": "ow.csv",
+      "sourcePath": "datasets/ONT-SA/selected/ont-sa-characteristic-ow-ont.csv",
+      "sha256": "cc3b10897eae905acc3b4fb2083f9ecb103ae03754a48cf94fbffbdb779fbda2",
+      "url": "https://github.com/mikuknightforever/sta313-project-docs/blob/89e0d69557336f9c86b898c37470ea705662faef/datasets/ONT-SA/selected/ont-sa-characteristic-ow-ont.csv"
+    },
+    {
+      "file": "odsp.csv",
+      "sourcePath": "datasets/ONT-SA/selected/ont-sa-characteristic-odsp-ont.csv",
+      "sha256": "4378bdc5324fa5c1d479179427fe0ce4162a7bc90bfc9cff532afd5cd634bdbd",
+      "url": "https://github.com/mikuknightforever/sta313-project-docs/blob/89e0d69557336f9c86b898c37470ea705662faef/datasets/ONT-SA/selected/ont-sa-characteristic-odsp-ont.csv"
+    },
+    {
+      "file": "unemployment.csv",
+      "sourcePath": "datasets/ONT-SA/selected/1410028701_databaseLoadingData.csv",
+      "sha256": "700a7503fec2deec6dc9781bfe1e29f6cc62e57612d589441554634a4f6f1b55",
+      "url": "https://github.com/mikuknightforever/sta313-project-docs/blob/89e0d69557336f9c86b898c37470ea705662faef/datasets/ONT-SA/selected/1410028701_databaseLoadingData.csv"
+    },
+    {
+      "file": "adequacy.csv",
+      "sourcePath": "design/q1/crisis-prototype/data/adequacy.csv",
+      "sha256": "91dde98ef9246ff0dce1540bc73f00f5ec74ba44ec6fe92c132ffc35eed6a23d",
+      "url": "https://github.com/mikuknightforever/sta313-project-docs/blob/89e0d69557336f9c86b898c37470ea705662faef/design/q1/crisis-prototype/data/adequacy.csv"
+    },
+    {
+      "file": "policy-events.csv",
+      "sourcePath": "design/q1/crisis-prototype/data/policy-events.csv",
+      "sha256": "fd4c846bd407c757ccefd34a7f7d58cdd1d60b1c495b18881a701434cea271c2",
+      "url": "https://github.com/mikuknightforever/sta313-project-docs/blob/89e0d69557336f9c86b898c37470ea705662faef/design/q1/crisis-prototype/data/policy-events.csv"
+    },
+    {
+      "file": "adequacy.sources.json",
+      "sourcePath": "design/q1/crisis-prototype/data/adequacy.sources.json",
+      "sha256": "614ee3bc52c8d6f22d76216ab33f6166f22c049f97957890ace4b7f3da5a004f",
+      "url": "https://github.com/mikuknightforever/sta313-project-docs/blob/89e0d69557336f9c86b898c37470ea705662faef/design/q1/crisis-prototype/data/adequacy.sources.json"
+    },
+    {
+      "file": "reference-analysis.mjs",
+      "sourcePath": "design/q1/crisis-prototype/analysis.js",
+      "sha256": "9eb0f53389344e87c43c8085facb4eaf499ef922a6ae788185850d1a9b92e6f2",
+      "url": "https://github.com/mikuknightforever/sta313-project-docs/blob/89e0d69557336f9c86b898c37470ea705662faef/design/q1/crisis-prototype/analysis.js"
+    },
+    {
+      "file": "reference-verification.json",
+      "sourcePath": "design/q1/crisis-prototype/verification.json",
+      "sha256": "dfa0a6bd35c11480e13f0b4f0c3698347b3f92be1045d966e63c76243063ed5b",
+      "url": "https://github.com/mikuknightforever/sta313-project-docs/blob/89e0d69557336f9c86b898c37470ea705662faef/design/q1/crisis-prototype/verification.json"
+    }
+  ]
+}

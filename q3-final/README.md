@@ -2,7 +2,22 @@
 
 A standalone page based on Q3interaction1.docx, with a window opening, Figure 1a (duration mix), Figure 1b (long-term share), and the regional Figure 2 chapter.
 
-From the web repository root, run `python3 -m http.server 8766 --bind 127.0.0.1` and open `http://127.0.0.1:8766/q3-final/`. You can also serve the `q3-final/` directory on its own over HTTP.
+From the web repository root, run `python3 -m http.server 8766 --bind 127.0.0.1` and open `http://127.0.0.1:8766/q3-final/`. Serve the repository root so the shared chapter bridge is available too.
+
+## Integrated entry
+
+The unified film opens this chapter at the final window frame (14.96 seconds).
+Embedded entry starts at the research question and waits for Continue; the film
+has already provided the window approach. Escape or Back to room returns to
+that final frame. The reader keeps this chapter's state, including the regional
+view and filters, when reopened. Direct visits retain the original opening
+sequence described below.
+
+This is the existing main-branch Q3 foundation, not a completed combination
+with `kunjing/q3-scroll-design`. Selected content from that prototype can extend
+it in a later change.
+
+## Standalone opening
 
 The first click starts the window-to-night sequence. The research question then remains on screen until a second click or keyboard activation. Only then does the arc straighten into the chart time axis. Skip intro and Replay opening are available. Reduced motion preserves the separate question stop without animation.
 
@@ -20,4 +35,4 @@ The illustrative land partitions are not census boundaries. The 14 mainland area
 
 ## Submission
 
-Imported from [the Q3 final page in the docs repository](https://github.com/mikuknightforever/sta313-project-docs/tree/b0ac3869f147d22b0f97770be685df1f4b70076b/design/q3/final). Keep `assets/` and `data/` with the page when moving it. The bundled data include the course snapshot of Ontario Works cases for Ontario and its CMAs, the 2021 CMA boundaries and Ontario outline, and the Statistics Canada unemployment extract (table 14-10-0459-01). No build step is required.
+Imported from [the Q3 final page in the docs repository](https://github.com/mikuknightforever/sta313-project-docs/tree/b0ac3869f147d22b0f97770be685df1f4b70076b/design/q3/final). Keep `assets/` and `data/` with the page, and `shared/` beside the chapter directory, when moving it. The bundled data include the course snapshot of Ontario Works cases for Ontario and its CMAs, the 2021 CMA boundaries and Ontario outline, and the Statistics Canada unemployment extract (table 14-10-0459-01). No build step is required.

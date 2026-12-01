@@ -244,8 +244,10 @@
   function setHover(id) { if (S.hover === id) return; S.hover = id; V.fig1.update(A); card(); }
   function pick(id) { S.sel = id; S.hover = null; V.fig1.update(A); card(); if (!A.chartOnly) { fig2(); tables(); } }
   function play() {
+    if (window.ChapterBridge?.embedded && !window.ChapterBridge.active) return;
     if (S.t >= NT - 1) S.t = -1;
     const step = () => {
+      if (window.ChapterBridge?.embedded && !window.ChapterBridge.active) { stop(); return; }
       if (S.t >= NT - 1) { stop(true); return; }
       setT(S.t + 1);
       S.timer = setTimeout(step, S.t === NQ - 1 ? 1100 : Q2.reduced() ? 220 : (V.tick || 85));
@@ -256,6 +258,7 @@
   }
   function stop(done) { if (S.timer) { clearTimeout(S.timer); S.timer = null; document.body.dataset.play = done ? "done" : "paused"; } btn(); }
   function btn() { document.getElementById("playBtn").textContent = S.timer ? "Pause" : S.t >= NT - 1 ? "Replay" : "Play"; }
+  window.ChapterBridge?.onActiveChange(active => { if (!active) stop(); });
   function nowText() {
     const t = S.t, sl = document.getElementById("tSlider");
     sl.value = t; sl.setAttribute("aria-valuetext", `${LAB[t]}, ${phaseOf(t)}`);
