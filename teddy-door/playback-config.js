@@ -34,7 +34,6 @@
     clip: { startSeconds: 0, endSeconds: null, frameRate: 25 },
     timeline: {
       enter: progress(1),
-      q1Focus: progress(7.8),
       introFade: [progress(0.04), progress(0.72)],
       chapters: [
         { at: 0, id: "room", label: "Living room", hint: "Scroll to explore" },
@@ -48,6 +47,19 @@
         { at: progress(12.72), id: "window", label: "Window", complete: true, completion: "At the window" },
       ],
     },
+    // Reading order follows the room, while the question numbers stay intact.
+    // Focus markers also match the corresponding reduced-motion stills.
+    readers: [
+      { id: "q2", scene: "map", focus: progress(3), rearmBefore: progress(1),
+        title: "Q2 · Regional caseloads", src: "../q2-final/?embedded=1",
+        rootSelector: ".page" },
+      { id: "q1", scene: "portrait", focus: progress(7.8), rearmBefore: progress(5.84),
+        title: "Q1 · Crisis and support", src: "../q1/?embedded=1",
+        rootSelector: "#q1-report" },
+      { id: "q3", scene: "window", focus: 1, rearmBefore: progress(10.96),
+        title: "Q3 · Time on assistance", src: "../q3-final/?embedded=1",
+        rootSelector: "#analysis" },
+    ],
     // A frame taken from each real shot keeps reduced-motion and load-error
     // fallbacks consistent with the video and its chapter labels.
     staticSteps: [

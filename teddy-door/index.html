@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f0e0cb">
-  <meta name="description" content="Explore a Toronto home. At the family portrait, follow the evidence on crisis and support before continuing to the window.">
+  <meta name="description" content="Explore a Toronto home. Follow the tabletop map, family portrait and window into three questions about social assistance in Ontario.">
   <title>Teddy's Map · The Woodland Trail</title>
   <link rel="stylesheet" href="style.css">
   <script defer src="playback-config.js"></script>
   <script defer src="player.js"></script>
   <script defer src="story.js"></script>
-  <script defer src="q1-reader.js"></script>
+  <script defer src="chapter-reader.js"></script>
 </head>
 <body>
   <main class="journey" id="journey">
@@ -27,7 +27,9 @@
           <span class="wordmark-icon" aria-hidden="true">✧</span> THE WOODLAND TRAIL
         </a>
         <nav class="journey-actions" aria-label="Story navigation">
-          <a href="../q1/" class="q1-entry" data-open-q1>Skip to Q1</a>
+          <a href="../q2-final/" class="chapter-entry" data-open-chapter="q2" aria-label="Skip to Q2: Regional caseloads">Q2<span class="chapter-nav-label"> · Map</span></a>
+          <a href="../q1/" class="chapter-entry" data-open-chapter="q1" aria-label="Skip to Q1: Crisis and support">Q1<span class="chapter-nav-label"> · Portrait</span></a>
+          <a href="../q3-final/" class="chapter-entry" data-open-chapter="q3" aria-label="Skip to Q3: Time on assistance">Q3<span class="chapter-nav-label"> · Window</span></a>
           <button type="button" class="restart" id="restart" aria-label="Restart the story">
             <span class="restart-icon" aria-hidden="true">↺</span><span>Restart</span>
           </button>
@@ -40,9 +42,17 @@
         <button class="enter" id="enter" type="button">Start exploring</button>
       </section>
 
-      <aside class="q1-invitation" aria-label="Continue to Q1">
+      <aside class="chapter-invitation" data-scene="map" aria-label="Continue to Q2">
+        <p>How did the share of single-person cases change across Ontario?</p>
+        <a href="../q2-final/" data-open-chapter="q2">Explore Q2</a>
+      </aside>
+      <aside class="chapter-invitation" data-scene="portrait" aria-label="Continue to Q1">
         <p>Did support keep pace with the crisis?</p>
-        <a href="../q1/" data-open-q1>Explore Q1</a>
+        <a href="../q1/" data-open-chapter="q1">Explore Q1</a>
+      </aside>
+      <aside class="chapter-invitation" data-scene="window" aria-label="Continue to Q3">
+        <p>How long have Ontario Works cases been open?</p>
+        <a href="../q3-final/" data-open-chapter="q3">Explore Q3</a>
       </aside>
 
       <div class="media-status" id="media-status" hidden>
@@ -60,10 +70,14 @@
       <noscript><p class="notice">Enable JavaScript to explore the scroll-controlled film.</p></noscript>
     </div>
   </main>
-  <dialog id="q1-dialog" aria-labelledby="q1-reader-title">
-    <header class="q1-reader-header"><h2 id="q1-reader-title">Q1 · Crisis and support</h2><button type="button" id="close-q1">Back to room</button></header>
-    <p id="q1-reader-status" role="status" aria-live="polite" hidden></p>
-    <iframe id="q1-frame" title="Q1: Caseload trends, economic pressure and income adequacy"></iframe>
+  <dialog id="chapter-dialog" aria-labelledby="chapter-reader-title" aria-hidden="true" inert>
+    <header class="chapter-reader-header"><h2 id="chapter-reader-title">Explore the evidence</h2><button type="button" id="close-chapter">Back to room</button></header>
+    <div class="chapter-frames">
+      <iframe id="chapter-frame-q2" class="chapter-frame" data-reader-chapter="q2" title="Q2: Regional caseloads" aria-hidden="true" inert></iframe>
+      <iframe id="chapter-frame-q1" class="chapter-frame" data-reader-chapter="q1" title="Q1: Crisis and support" aria-hidden="true" inert></iframe>
+      <iframe id="chapter-frame-q3" class="chapter-frame" data-reader-chapter="q3" title="Q3: Time on assistance" aria-hidden="true" inert></iframe>
+    </div>
+    <div id="chapter-reader-status" hidden><p id="chapter-reader-status-text" role="status" aria-live="polite"></p><button type="button" id="retry-chapter" hidden>Retry chapter</button></div>
   </dialog>
 </body>
 </html>

@@ -14,8 +14,8 @@ Run this command from the web repository root, then open the [Q2 page](http://lo
 python -m http.server 8001
 ```
 
-也可以从 `q2-final/` 目录启动静态服务。页面读取同目录下的 CSV，需要通过 HTTP 打开。D3 7.9.0 已包含在交付目录中。<br>
-The folder can also be served on its own. Open it over HTTP so the browser can read its CSV files. D3 7.9.0 is bundled locally.
+请从仓库根目录服务页面，以便同时提供 `shared/chapter-bridge.js`。页面通过 HTTP 读取 CSV；D3 7.9.0 已包含在目录中。<br>
+Serve the repository root so `shared/chapter-bridge.js` is available alongside the chapter. HTTP is required for CSV loading; D3 7.9.0 is bundled locally.
 
 ## 图表与交互 / Charts and Interaction
 
@@ -26,8 +26,14 @@ The folder can also be served on its own. Open it over HTTP so the browser can r
 
 ## 组装入口 / Integration
 
-组长可以直接从现有页面链接到 `q2-final/`，或将其作为独立页面载入。移动目录时请一并保留 `assets/`、`data/` 和 `explorer/`，路径均为相对路径。<br>
-Link to `q2-final/` from the project site or load it as a separate page. Keep `assets/`, `data/` and `explorer/` together when moving the folder. All runtime paths are relative.
+The integrated site's tabletop map opens this chapter at 3.0 seconds. The
+shared reader preserves its current story/explorer page and selections when
+closed and reopened; Play pauses while the chapter is inactive. Escape returns
+to the film, including from the explorer. Direct visits to `/q2-final/` still
+work independently. See the root README for the Range-capable film server.
+
+Keep `assets/`, `data/`, and `explorer/` together, with `shared/` beside
+`q2-final/`, when moving the integrated site.
 
 | 内容 / Content | 路径 / Path |
 | --- | --- |

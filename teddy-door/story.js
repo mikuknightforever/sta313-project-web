@@ -36,7 +36,9 @@
   desired = progress();
   document.querySelector("#placeholder-label").hidden = !config.placeholder;
 
-  function range() { return Math.max(1, journey.offsetHeight - stage.offsetHeight); }
+  // The viewport, not the svh-sized sticky stage, defines the reachable page
+  // bottom when a mobile browser's address bar changes the available height.
+  function range() { return Math.max(1, journey.offsetHeight - innerHeight); }
   function progress() { return clamp((scrollY - journey.offsetTop) / range()); }
 
   function layout() {
@@ -152,7 +154,7 @@
 
   function update() {
     queued = 0;
-    if (document.querySelector("#q1-dialog")?.open) return;
+    if (document.querySelector("#chapter-dialog")?.open) return;
     desired = progress();
     if (mode === "video") player.seek(desired);
     else showStill(desired);
@@ -167,6 +169,11 @@
       behavior: reduced.matches ? "instant" : "smooth" });
   }
 
+  function restart() {
+    window.dispatchEvent(new Event("story:restart"));
+    goTo(0);
+  }
+
   if (config.mapImage) {
     map.onload = () => { mapReady = true; render(shown); };
     map.onerror = () => { mapReady = false; map.hidden = true; };
@@ -174,10 +181,10 @@
     map.src = config.mapImage.src;
   }
   document.querySelector("#enter").addEventListener("click", () => goTo(config.timeline.enter));
-  document.querySelector("#restart").addEventListener("click", () => goTo(0));
+  document.querySelector("#restart").addEventListener("click", restart);
   document.querySelector(".wordmark").addEventListener("click", event => {
     event.preventDefault();
-    goTo(0);
+    restart();
   });
   retry.addEventListener("click", connect);
   window.addEventListener("scroll", requestUpdate, { passive: true });
@@ -186,7 +193,7 @@
     // position instead of interpreting the old pixel offset as a new frame.
     const retained = desired;
     layout();
-    if (document.querySelector("#q1-dialog")?.open) return;
+    if (document.querySelector("#chapter-dialog")?.open) return;
     window.scrollTo({ top: journey.offsetTop + range() * retained, behavior: "instant" });
     requestUpdate();
   });

@@ -22,7 +22,7 @@ Serve the repository with `python3 static_server.py 8768`, then open
 Scrolling forward to the focused family portrait (7.8 seconds) automatically
 fades into a full-screen Q1 dialog, after that frame has actually been rendered.
 Fast scrolling across the cue docks at the portrait first. The navigation's
-“Skip to Q1” button follows the same sequence.
+“Q1 · Portrait” link follows the same sequence.
 
 The child page has its own scrolling viewport while the film stays at the
 portrait. Closing or pressing Escape returns to that position, restores focus,
@@ -58,7 +58,8 @@ numeric geometry and the reader/film boundary; they do not substitute for
 device-specific Safari testing.
 
 The Blender media, shot timings, and video player are unchanged. The story
-controller coordinates portrait arrival and reader pause/resume. Q2 and Q3
-remain separate work. `q1/tests/test_integration.py` exercises the real film/Q1
+controller coordinates portrait arrival and reader pause/resume. The unified
+reader also opens Q2 at the map and Q3 at the window, using a separate cached
+iframe for each chapter. On a full forward visit, Q2 opens before Q1. `q1/tests/test_integration.py` exercises the real film/Q1
 boundary; the film's renderer-specific suite isolates the reader script so it
 can continue checking arbitrary seek positions and replacement media.

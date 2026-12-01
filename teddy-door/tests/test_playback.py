@@ -6,11 +6,12 @@ Start the repository's Range-capable static server, then run:
 Optional: TEDDY_BASE_URL, CHROMIUM_PATH, TEDDY_SCREENSHOTS.
 Requires Python Playwright and Chromium. The real replacement-video test
 also uses ffmpeg (skipped if unavailable); it writes its fixture only to /tmp.
-This suite isolates the video/still player. The real automatic portrait-to-Q1
-handoff, closing, rearming and rapid-scroll behavior run in q1/tests/test_integration.py.
+This suite isolates the video/still player. The real map/Q2, portrait/Q1 and window/Q3
+handoffs, closing, rearming and rapid-scroll behavior run in q1/tests/test_integration.py.
 """
 import base64
 import json
+import math
 import os
 from pathlib import Path
 import shutil
@@ -21,7 +22,7 @@ from urllib.parse import urlparse
 
 from playwright.sync_api import sync_playwright
 
-BASE = os.environ.get("TEDDY_BASE_URL", "http://127.0.0.1:8765/teddy-door/")
+BASE = os.environ.get("TEDDY_BASE_URL", "http://127.0.0.1:8768/teddy-door/")
 CHROMIUM = os.environ.get("CHROMIUM_PATH", "/usr/bin/chromium")
 SHOTS = Path(os.environ.get("TEDDY_SCREENSHOTS", "/tmp/teddy-playback-qa"))
 # Independent samples from the supplied Blender film, inside each shot.
@@ -65,7 +66,7 @@ class PlaybackTests(unittest.TestCase):
         self.page.set_default_timeout(10000)
         # Keep raw seek and replacement-film regressions independent of the
         # reader handoff; q1/tests/test_integration.py tests the real reader.
-        self.page.route("**/q1-reader.js", lambda route: route.fulfill(
+        self.page.route("**/chapter-reader.js", lambda route: route.fulfill(
             status=200, content_type="application/javascript", body=""))
         self.errors = []
         self.requests = []
@@ -83,25 +84,28 @@ class PlaybackTests(unittest.TestCase):
             self.page.wait_for_function("document.querySelector('#stage').dataset.mediaState === 'ready'")
 
     def last_frame(self):
-        # Reload/retry clears duration until loadedmetadata. Read the actual
-        # media range only after metadata arrives, rather than waiting on NaN.
-        self.page.wait_for_function("""() => {
+        # Capture metadata in the same browser evaluation that checks it: resize
+        # can reload the source between a separate wait and duration read.
+        value = self.page.wait_for_function("""fps => {
           const video = document.querySelector('video');
-          return video.readyState >= 1 && Number.isFinite(video.duration);
-        }""")
-        return self.page.locator("video").evaluate(f"video => video.duration - 1 / {FRAME_RATE}")
+          return video.readyState >= 1 && Number.isFinite(video.duration)
+            && video.duration > 1 / fps ? video.duration - 1 / fps : false;
+        }""", arg=FRAME_RATE)
+        return value.json_value()
 
     def scroll(self, fraction, wait=True, start=0, end=None):
         self.page.evaluate("""p => {
           const story = document.querySelector('#journey');
           const stage = document.querySelector('#stage');
-          window.scrollTo({top: story.offsetTop + p * (story.offsetHeight - stage.offsetHeight), behavior: 'instant'});
+          const end = document.documentElement.scrollHeight - innerHeight;
+          window.scrollTo({top: story.offsetTop + p * (end - story.offsetTop), behavior: 'instant'});
         }""", fraction)
         if wait:
             end = self.last_frame() if end is None else end
             self.at_time(start + fraction * (end - start))
 
     def at_time(self, seconds):
+        self.assertTrue(math.isfinite(seconds), f"Expected a finite film time, got {seconds!r}")
         self.page.wait_for_function("""expected => {
           const video = document.querySelector('video');
           return video.readyState >= 2 && !video.seeking && !video.hidden &&

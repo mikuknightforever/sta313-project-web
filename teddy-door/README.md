@@ -1,6 +1,10 @@
 # 泰迪熊的地图：Blender 成片播放入口
 
-动画页和 Q1 展示文案均为英文。向下滚动到全家福聚焦画面（7.8 秒），实际画面到位后自动淡入全屏 Q1 阅读层，包含已选定的三张图；快速跨过该位置时会先停在全家福。顶部 “Skip to Q1” 同样先定位全家福，再进入阅读层。Q1 在单个同源 iframe 内独立滚动，关闭或按 Escape 返回全家福与入口焦点，可继续滚动到窗户，且不会立即重复进入；回退到 5.84 秒之前才重新启用自动入场。再次打开保留 Q1 阅读进度。该接入层位于 `q1-reader.js`，由 `story.js` 通知实际画面到位并协调阅读期间的暂停；影片文件、镜头时间和播放器不变。减少动态效果及视频回退模式使用全家福静帧；减少动态效果还会关闭淡入动画。直接页面、构建和检查见 [Q1](../q1/README.md)。
+统一入口位于仓库根路径 `/`，进入本目录的影片页面。向下滚动时依次在地图（3.0 秒）进入 Q2、全家福（7.8 秒）进入 Q1、窗户最后一帧（14.96 秒）进入 Q3。每次都等待对应影片画面实际显示；快速跨过多个位置时先停在最早未读章节。顶部 Q2 / Q1 / Q3 导航可直接定位相应镜头并进入章节。
+
+三章共用 `chapter-reader.js` 阅读层，各自使用缓存的同源 iframe，避免图表样式及滚动控制相互干扰。阅读期间影片暂停；“Back to room” 或 Escape 关闭阅读层、恢复入口焦点和影片位置。再次打开保留当前页面、滚动和选择，隐藏的 Q2 停止自动播放。只有退回对应镜头之前才会重新启用自动入场（Q2：1 秒前；Q1：5.84 秒前；Q3：10.96 秒前）。窗户是片尾，关闭 Q3 后仍停在那里。
+
+章节配置位于 `playback-config.js` 的 `readers`；同源桥接位于 `../shared/chapter-bridge.js`。Q3 保留 main 的现有章节作为后续扩展基础，本次没有引入 Kunjing 的新增内容。影片素材、播放器和数据口径保持原样。减少动态效果及视频加载失败时使用对应静帧；减少动态效果也关闭入场淡入。
 
 页面已接入用户提供的 `Toronto-Home-Map-Portrait-15s-1080p25.mp4`：1920×1080 横版、15 秒、25 fps、H.264/yuv420p、无音轨。文件名的 Portrait 指墙上的全家福。滚动控制视频时间；网页单独显示标题、按钮和当前章节。
 
@@ -30,15 +34,15 @@
 
 ## 打开预览
 
-**Mac / Safari：** 解压完整预览包后，双击根目录的 `Preview-Safari.command`。启动器需要 Python 3.9+，会选择空闲端口并打开 Safari。保持终端开启，按 Control+C 停止。若不能直接执行，在终端输入 `bash ` 后拖入该文件并回车。
-
-在仓库根目录也可运行：
+从仓库根目录运行（Python 3.9+）：
 
 ```bash
-python3 static_server.py 8765
+python3 static_server.py 8768
 ```
 
-然后打开 <http://localhost:8765/teddy-door/>。此服务支持视频定位需要的 HTTP Range；普通 `python -m http.server` 不能替代它。页面无需 Node 或 Blender。
+然后打开 <http://localhost:8768/>。必须服务整个仓库，才能加载同级的 Q1、Q2、Q3 及共享桥接脚本。此服务支持视频定位需要的 HTTP Range；普通 `python -m http.server` 不能替代它。页面无需 Node 或 Blender。
+
+现有 `Preview-Safari.command` 只服务影片子目录，不能用于本次统一版本；便携启动器与预览包另行更新。
 
 ## 素材更新
 
@@ -57,7 +61,8 @@ python3 teddy-door/tools/prepare-toronto-video.py /path/to/Toronto-Home-Map-Port
 - `playback-config.js`：视频、章节、静帧、滚动长度。
 - `player.js`：暂停视频的串行 seek、最后目标优先、超时和重试。
 - `story.js`：滚动定位、按钮、响应式布局、静态模式。
-- `q1-reader.js`：全家福画面到位后进入 Q1、阅读层焦点及退出恢复。
+- `chapter-reader.js`：镜头到位后进入 Q2 / Q1 / Q3、章节缓存、阅读层焦点及退出恢复。
+- `../shared/chapter-bridge.js`：章节就绪、激活/暂停与返回消息。
 - `index.html` / `style.css`：页面内容与布局。
 - `media/toronto-*`：成片播放版、静帧及源数据记录。
 
@@ -67,4 +72,4 @@ python3 teddy-door/tools/prepare-toronto-video.py /path/to/Toronto-Home-Map-Port
 python3 teddy-door/tests/test_playback.py
 ```
 
-验证真实成片元数据、各章节的正反向定位、连续快速滚动、按钮、手机完整画面及旋转、减少动态效果、失败重试、可配置裁片和替换时长。此套测试隔离 Q1 阅读层以验证任意定位；真实的全家福自动入场、退出继续和重复进入由 `python3 q1/tests/test_integration.py` 检查。浏览器自动化使用 Chromium；Safari 启动入口供 Mac 本机预览。
+验证真实成片元数据、各章节的正反向定位、连续快速滚动、按钮、手机完整画面及旋转、减少动态效果、失败重试、可配置裁片和替换时长。此套测试隔离统一阅读层以验证任意定位；真实章节入场、退出继续和重复进入由 `python3 q1/tests/test_integration.py` 等整合检查覆盖。浏览器自动化使用 Chromium，尚不代表原生 Safari 验收。
