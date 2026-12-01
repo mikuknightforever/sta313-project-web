@@ -1,0 +1,141 @@
+(() => {
+  const $ = s => document.querySelector(s);
+  const frame = $('#regional-frame'), regional = $('#regional-chapter'), chapter = $('#analysis > .chapter');
+  const next = $('#explore-regions'), overlay = d3.select('#paper-transition');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let busy = false, ready = false;
+  // Preload at its real width so the shared map renderer can measure its geometry.
+  regional.hidden = false;
+  regional.style.cssText = 'position:absolute;left:-200vw;top:0;width:calc(100% - 24px);visibility:hidden';
+  regional.inert = true;
+  function sizeFrame() {
+    if (busy || !ready) return;
+    frame.style.height = frame.contentDocument.querySelector('.page').scrollHeight + 32 + 'px';
+  }
+  const timer = setInterval(() => {
+    if (!frame.contentWindow.regionStory) return;
+    clearInterval(timer); ready = true;
+    next.disabled = false; next.textContent = 'Explore regional differences →';
+    new ResizeObserver(sizeFrame).observe(frame.contentDocument.querySelector('.page'));
+    sizeFrame();
+  }, 200);
+  setTimeout(() => {
+    if (ready) return;
+    clearInterval(timer); next.textContent = 'Regional data unavailable — reload to retry';
+  }, 60000);
+  function sample(path, matrix, dx = 0, dy = 0) {
+    const length = path.getTotalLength();
+    return d3.range(100).map(i => {
+      const point = path.getPointAtLength(length * i / 100);
+      const p = new DOMPoint(point.x, point.y).matrixTransform(matrix);
+      return [p.x + dx, p.y + dy];
+    });
+  }
+  const polygon = points => 'M' + points.map(p => p.join(',')).join('L') + 'Z';
+  function fragments() {
+    const pieces = [];
+    // Slice the actual rendered stack, preserving all four current blue bands.
+    document.querySelectorAll('#area .duration-area').forEach(path => {
+      const data = path.__data__, rect = path.getBBox();
+      const count = 4;
+      // Clip copies of the current SVG band to narrow vertical paper strips.
+      for (let j=0;j<count;j++) {
+        const x0=rect.x+rect.width*j/count, x1=rect.x+rect.width*(j+1)/count;
+        const points=sample(path, new DOMMatrix());
+        // Sutherland–Hodgman clipping keeps the boundary from the current mode.
+        let clipped=points;
+        for (const [edge,keep] of [[x0,1],[x1,-1]]) {
+          const input=clipped; clipped=[];
+          input.forEach((b,i)=>{const a=input[(i+input.length-1)%input.length];
+            const ai=(a[0]-edge)*keep>=0,bi=(b[0]-edge)*keep>=0;
+            if(ai!==bi) clipped.push([edge,a[1]+(b[1]-a[1])*(edge-a[0])/(b[0]-a[0])]);
+            if(bi)clipped.push(b);
+          });
+        }
+        if (!clipped.length) continue;
+        const temp=overlay.append('path').attr('d',polygon(clipped)).node();
+        const source=sample(temp,path.getScreenCTM());temp.remove();
+        pieces.push({source,color:path.getAttribute('fill')});
+      }
+    });
+    return pieces;
+  }
+  async function go() {
+    if (!ready || busy) return;
+    busy=true; next.disabled=true;
+    $('#readout').hidden=true;
+    if (document.querySelectorAll("#area .duration-area").length < 4) $("#show-all").click();
+    // Freeze the currently displayed bands before capturing either geometry.
+    d3.selectAll('#area .duration-area').interrupt();
+    const pieces=fragments();
+    let heldBands;
+    if (!reduced.matches) {
+      overlay.attr('hidden', null);
+      heldBands = overlay.append('g').attr('class', 'held-bands');
+      document.querySelectorAll('#area .duration-area').forEach(path => {
+        const clone = path.cloneNode(false), m = path.getScreenCTM();
+        clone.removeAttribute('class');
+        clone.setAttribute('transform', `matrix(${m.a} ${m.b} ${m.c} ${m.d} ${m.e} ${m.f})`);
+        heldBands.node().appendChild(clone);
+        path.style.visibility = 'hidden';
+      });
+    }
+    document.body.classList.add('regional-moving');
+    // Exact copies stay fully opaque and stationary while only the surrounding chart fades.
+    if(!reduced.matches) await chapter.animate([{opacity:1},{opacity:0}],{duration:450,fill:'forwards'}).finished;
+    chapter.hidden=true;
+    document.querySelectorAll('#area .duration-area').forEach(path => path.style.visibility = '');
+    regional.removeAttribute('style'); regional.inert=true;
+    regional.style.opacity='0'; window.scrollTo(0,0);
+    frame.contentWindow.regionStory.reset(); frame.contentWindow.regionStory.relief(0);
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+    const rect=frame.getBoundingClientRect();
+    const targets=Array.from(frame.contentDocument.querySelectorAll('#f2map .sym'));
+    if (!reduced.matches) {
+      overlay.attr('hidden',null);
+      const papers=pieces.map((piece,i)=>{
+        const target=targets[i%targets.length];
+        return {...piece,target:sample(target,target.getScreenCTM(),rect.left,rect.top),node:overlay.append('path').attr('d',polygon(piece.source)).attr('fill',piece.color).attr('stroke','#d9e8f0').attr('stroke-width',.5)};
+      });
+      heldBands.remove();
+      await new Promise(resolve=>{
+        const start=performance.now();
+        function tick(now){
+          const t=Math.min(1,(now-start)/2600), move=d3.easeCubicInOut(t);
+          papers.forEach((p,i)=>{
+            const centre=d3.polygonCentroid(p.source), angle=Math.sin(t*Math.PI)*(i%2?1:-1)*.32;
+            const points=p.source.map((a,k)=>{
+              const x=a[0]-centre[0],y=a[1]-centre[1];
+              const spin=[centre[0]+x*Math.cos(angle)-y*Math.sin(angle),centre[1]+x*Math.sin(angle)+y*Math.cos(angle)-Math.sin(t*Math.PI)*(45+i%4*15)];
+              return [spin[0]*(1-move)+p.target[k][0]*move,spin[1]*(1-move)+p.target[k][1]*move];
+            });
+            p.node.attr('d',polygon(points)).attr('fill',d3.interpolateRgb(p.color,'#76abe2')(move));
+          });
+          if(t<1)requestAnimationFrame(tick);else resolve();
+        }requestAnimationFrame(tick);
+      });
+    }
+    regional.style.opacity='1'; overlay.selectAll('*').remove();overlay.attr('hidden','');
+    if (!reduced.matches) {
+      // Reproject the real filled polygons, with heights scaled by actual differences.
+      await new Promise(resolve=>{
+        const start=performance.now();let last=0;
+        function tick(now){const t=Math.min(1,(now-start)/1700);
+          if(now-last>45||t===1){frame.contentWindow.regionStory.relief(d3.easeCubicInOut(t));last=now;}
+          if(t<1)requestAnimationFrame(tick);else resolve();
+        }requestAnimationFrame(tick);
+      });
+    }
+    frame.contentWindow.regionStory.relief(1);
+    regional.inert=false; busy=false;next.disabled=false;
+    document.body.classList.remove('regional-moving');sizeFrame();
+    $('#back-to-time').focus({preventScroll:true});
+  }
+  next.addEventListener('click',go);
+  $('#back-to-time').addEventListener('click',()=>{
+    if(busy)return;
+    regional.style.cssText='position:absolute;left:-200vw;top:0;width:calc(100% - 24px);visibility:hidden';regional.inert=true;
+    chapter.hidden=false;chapter.getAnimations().forEach(a=>a.cancel());
+    window.scrollTo(0,0);next.focus({preventScroll:true});
+  });
+})();
