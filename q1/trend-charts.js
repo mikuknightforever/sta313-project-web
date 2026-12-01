@@ -92,12 +92,12 @@
 
   function renderTrend(svg, rows, selectedQuarter, focusStage = 'all', onSelect) {
     const { width, height, colors } = setup(svg, 'trend',
-      'OW 与 ODSP 的完整案件规模比较',
-      '展示2017至2025全部季度。两个项目分别以2019 Q4为指数100，共用70至130的纵轴。两线间填色表示指数差，不是案件数差或收入缺口。聚焦只改变强调，不移除观测；季度控件可查看实际数值。', 430);
+      'The complete OW and ODSP caseload comparison',
+      'All quarterly observations from 2017 through 2025. Both programs use their own 2019 Q4 caseload as an index of 100, on a shared scale from 70 to 130. The shaded distance between the lines is the difference between those indices, not a difference in case counts or an income shortfall. Focus controls change emphasis without removing observations. Use the quarter control to read actual values.', 430);
     const data = (rows || []).filter(row => finite(row.owIndex) && finite(row.odspIndex));
     const stage = validStage(focusStage);
     metadata(svg, { rowCount: data.length, pointCount: data.length * 2, selectedQuarter: selectedQuarter || '', focusStage: stage, yMin: 70, yMax: 130, unit: 'index; 2019 Q4 = 100', differenceUnit: 'index points' });
-    if (!data.length) return empty(svg, width, height, colors, '季度指数数据暂不可用。');
+    if (!data.length) return empty(svg, width, height, colors, 'Quarterly index data are unavailable.');
     const { left, right, x } = timeScale(width, data);
     const top = 17, bottom = height - 32;
     const y = value => bottom - (value - 70) / 60 * (bottom - top);
@@ -149,7 +149,7 @@
       for (const [key, program, color] of [['owIndex', 'OW', colors.ow], ['odspIndex', 'ODSP', colors.odsp]]) {
         node(svg, 'circle', { cx: sx, cy: y(current[key]), r: 8, fill: color, opacity: .14 });
         const point = node(svg, 'circle', { cx: sx, cy: y(current[key]), r: 4, fill: color, stroke: colors.bg, 'stroke-width': 1.8, 'class': 'selected-index-point', 'data-quarter': current.quarter, 'data-program': program, 'data-index': current[key] });
-        node(point, 'title', {}, `${current.quarter}，${program}：指数 ${format(current[key])}。`);
+        node(point, 'title', {}, `${current.quarter}, ${program}: index ${format(current[key])}.`);
       }
     }
     choose(svg, width, height, (px, py) => {
@@ -161,11 +161,11 @@
 
   function renderUnemployment(svg, rows, selectedQuarter, onSelect) {
     const { width, height, colors } = setup(svg, 'unemployment',
-      '相同时间轴上的安省季度失业率',
-      '展示2017至2025全部季度失业率，每季为三个月经季节调整的已公布失业率的平均值。独立纵轴为0至15%，与上方案件指数共用时间轴。失业率提供经济背景，不是符合援助资格的人数。', 150);
+      'Ontario quarterly unemployment on the same time axis',
+      'All quarterly unemployment observations from 2017 through 2025. Each is the mean of three published monthly seasonally adjusted rates. The scale is 0 to 15 percent, separate from the caseload index above. Unemployment provides context; it is not a count of people eligible for assistance.', 150);
     const data = (rows || []).filter(row => finite(row.unemployment));
     metadata(svg, { rowCount: data.length, pointCount: data.length, selectedQuarter: selectedQuarter || '', yMin: 0, yMax: 15, unit: 'percent', focusStage: 'all' });
-    if (!data.length) return empty(svg, width, height, colors, '季度失业率数据暂不可用。');
+    if (!data.length) return empty(svg, width, height, colors, 'Quarterly unemployment data are unavailable.');
     const { left, right, x } = timeScale(width, data);
     const top = 10, bottom = height - 29;
     const y = value => bottom - value / 15 * (bottom - top);
@@ -184,7 +184,7 @@
       line(svg, sx, top, sx, bottom, { stroke: colors.muted, opacity: .55, 'stroke-dasharray': '3 5', 'class': 'selected-time' });
       node(svg, 'circle', { cx: sx, cy: sy, r: 8, fill: colors.fg, opacity: .12 });
       const point = node(svg, 'circle', { cx: sx, cy: sy, r: 3.8, fill: colors.fg, stroke: colors.bg, 'stroke-width': 1.5, 'class': 'selected-unemployment-point', 'data-quarter': current.quarter, 'data-unemployment': current.unemployment });
-      node(point, 'title', {}, `${current.quarter}：季度平均失业率 ${format(current.unemployment)}%。`);
+      node(point, 'title', {}, `${current.quarter}: quarterly mean unemployment ${format(current.unemployment)}%.`);
     }
     choose(svg, width, height, (px, py) => {
       if (px < left || px > right || py < top || py > bottom) return null;

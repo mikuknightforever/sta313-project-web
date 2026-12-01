@@ -35,8 +35,8 @@
     if (!seed) throw new Error('Q1TreeStory requires comparable quarterly rows.');
     const years = [...new Set(rows.map(r => r.year))];
     svg.replaceChildren();
-    attrs(svg, { role: 'img', 'aria-label': '从单一季度到时间树，再展开为同尺度关系图' });
-    const title = make(svg, 'title', {}, '同一季度，两种项目反应');
+    attrs(svg, { role: 'img', 'aria-label': 'One quarter expands into time trees, then into plots with shared scales' });
+    const title = make(svg, 'title', {}, 'One quarter, two program changes');
     const desc = make(svg, 'desc', {});
     const root = make(svg, 'g', { class: 'tree-story-root' });
     const branchLayer = make(root, 'g', { class: 'story-branches' });
@@ -52,13 +52,13 @@
     const pressureNumber = label(textLayer, 'story-pressure-number', 34, '#283a43');
     const pressureCaption = label(textLayer, 'story-pressure-caption', 12);
     pressureNumber.textContent = `${sign(seed.unemploymentYoY)} pp`;
-    pressureCaption.textContent = '失业率同比';
+    pressureCaption.textContent = 'Unemployment YoY';
     const seedCircle = make(yearLayer, 'circle', { class: 'story-seed-root', r: 8, fill: '#fff', stroke: '#aab3b9', 'stroke-width': 1 });
     const seedLabel = label(textLayer, 'story-seed-label', 16, '#293e49');
     seedLabel.textContent = seed.quarter;
     const structureCaption = label(textLayer, 'story-structure-caption', 11);
     const pressureHeading = label(textLayer, 'story-pressure-summary-heading', 11);
-    pressureHeading.textContent = '失业率同比（百分点）';
+    pressureHeading.textContent = 'Unemployment YoY (pp)';
     const pressureReadouts = FOUR.filter(q => byQuarter.has(q)).map(q => {
       const n = label(textLayer, 'story-pressure-readout', 11, '#52616a');
       n.textContent = `${q}  ${sign(byQuarter.get(q).unemploymentYoY)}`;
@@ -79,7 +79,7 @@
         label: label(textLayer, 'story-radial-tick-label', 11, value === 0 ? '#405461' : '#697983')
       }));
       p.radialCaption = label(textLayer, 'story-radial-caption', 11);
-      p.radialCaption.textContent = '案件同比 · 0% 内降、外升';
+      p.radialCaption.textContent = 'Caseload YoY: inside −, outside +';
       p.years = years.map(year => {
         const y = { year, path: line(branchLayer, 'story-year-branch'), dot: make(yearLayer, 'circle', { class: 'story-year-dot', 'data-year': year, 'data-program': program, r: 2.3, fill: '#aab2b7' }), label: label(textLayer, 'story-year-label', 11) };
         y.label.textContent = year;
@@ -91,13 +91,13 @@
       p.xTicks = [-4, 0, 4, 8].map(v => ({ value: v, mark: line(axisLayer, 'story-x-tick', '#c2c9ce'), label: label(textLayer, 'story-x-tick-label', 11) }));
       p.yTicks = [-24, -12, 0, 12, 24].map(v => ({ value: v, mark: line(axisLayer, 'story-y-tick', '#e9ecee'), label: label(textLayer, 'story-y-tick-label', 11) }));
       p.xTitle = label(textLayer, 'story-x-title', 11);
-      p.xTitle.textContent = '失业率同比（pp）';
+      p.xTitle.textContent = 'Unemployment YoY (pp)';
       p.yTitle = label(textLayer, 'story-y-title', 11);
-      p.yTitle.textContent = '案件同比（%）';
+      p.yTitle.textContent = 'Caseload YoY (%)';
       p.points = rows.map((row, index) => {
         const common = { 'data-quarter': row.quarter, 'data-program': program, 'data-x-value': row.unemploymentYoY, 'data-y-value': row[key] };
         const dot = make(pointLayer, 'circle', { class: 'story-dot', ...common, r: 4.5, fill: p.color, stroke: '#fff', 'stroke-width': 1 });
-        make(dot, 'title', {}, `${row.quarter} · ${program}；失业率同比 ${sign(row.unemploymentYoY)} pp；案件同比 ${sign(row[key])}%`);
+        make(dot, 'title', {}, `${row.quarter} · ${program}; unemployment YoY ${sign(row.unemploymentYoY)} pp; caseload YoY ${sign(row[key])}%`);
         const hit = make(hitLayer, 'circle', { class: 'story-dot-hit', ...common, r: 10, fill: 'transparent', cursor: 'pointer' });
         const item = { row, index, dot, hit, branch: line(branchLayer, 'story-quarter-branch'), value: line(valueLayer, 'story-value-segment', p.color, 1.6), focusLeader: line(branchLayer, 'story-focus-leader', '#acbac3', .8), focusHalo: make(pointLayer, 'circle', { class: 'story-focus-halo', ...common, r: 7.8, fill: 'none', stroke: p.color, 'stroke-width': 1, 'pointer-events': 'none' }), label: label(textLayer, 'story-quarter-label', 11, p.color) };
         attrs(item.value, common);
@@ -131,8 +131,8 @@
       interactive = progressNumber >= 5.999;
       attrs(svg, { viewBox: `0 0 ${width} ${height}` });
       Object.assign(svg.dataset, { progress: progressNumber.toFixed(4), phase: String(Math.min(6, Math.floor(progressNumber + 1e-6))), rowCount: String(rows.length), selectedQuarter: chosen.quarter, focusQuarter: chosen.quarter, focusAll: String(progressNumber >= 5), focusCount: String(Math.min(4, Math.ceil(focusSweep))), numericPhase: t4.toFixed(4), layout: stacked ? 'stacked' : 'parallel', xDomain: '-4,8', yDomain: '-24,24', radialDomain: '-24,24', reducedMotion: String(Boolean(reducedMotion)), interactive: String(interactive), positionEncoding: progressNumber >= 5.999 ? 'unemployment-yoy,cases-yoy' : progressNumber > 5 || (progressNumber > 3 && progressNumber < 4) ? 'transition-not-values' : progressNumber >= 4 ? 'angle-time,radius-cases-yoy' : 'time-hierarchy' });
-      title.textContent = ['2020 Q2：失业冲击', '同一季度的两个项目', '连续四个季度', '完整季度时间树', '用半径读取案件同比', '四个季度的持续背离', '同尺度关系图'][Math.min(6, Math.round(progressNumber))];
-      desc.textContent = progressNumber < 1 ? `${seed.quarter} 失业率同比增加 ${sign(seed.unemploymentYoY)} 个百分点。案件变化尚未揭示。` : progressNumber <= 3 ? '节点依次展开为项目、年份、季度。蓝色为 OW，绿色为 ODSP。所有季度节点等面积；此时等半径的树枝不编码变化幅度。' : progressNumber < 4 ? '同一批季度节点沿半径移动，进入共同的案件同比尺度。过渡位置不代表观测值。' : progressNumber <= 5 ? '两棵树的案件同比均采用 −24% 至 +24% 的相同线性半径尺度。0% 圈内为减少，圈外为增加；彩色径向段从 0% 圈指向实际同比值，灰色分支只表示年份与季度层级。2020 Q2 至 2021 Q1 的四个季度，失业率同比为正而 OW 案件同比为负。' : progressNumber < 6 ? '同一批季度节点从数值径向树移动到关系坐标，过渡位置不代表观测值。' : '两幅图采用完全相同的坐标尺度：横轴失业率同比 −4 至 8 个百分点，纵轴案件同比 −24% 至 24%。每点一个季度，可跨项目比较；关系不表示因果。';
+      title.textContent = ['2020 Q2: the unemployment shock', 'Two programs in the same quarter', 'Four consecutive quarters', 'Time trees for all quarters', 'Read caseload YoY from radius', 'Divergence across four quarters', 'Relationship plots with shared scales'][Math.min(6, Math.round(progressNumber))];
+      desc.textContent = progressNumber < 1 ? `${seed.quarter}: unemployment was ${sign(seed.unemploymentYoY)} percentage points above a year earlier. Caseload changes are not yet revealed.` : progressNumber <= 3 ? 'Nodes unfold by program, year, and quarter. Blue is OW; green is ODSP. All quarter nodes have equal area. At this stage, equal-radius branches do not encode the size of changes.' : progressNumber < 4 ? 'The same quarter nodes move radially onto a shared caseload YoY scale. Transition positions do not represent observed values.' : progressNumber <= 5 ? 'Both trees use the same linear radial scale for caseload YoY, from −24% to +24%. Inside the 0% ring means decline; outside means growth. Colored radial segments run from zero to each observed value; gray branches show only the year and quarter hierarchy. In all four quarters from 2020 Q2 to 2021 Q1, unemployment was above a year earlier while OW caseloads were below.' : progressNumber < 6 ? 'The same quarter nodes move from radial values into relationship plots. Transition positions do not represent observed values.' : 'Both plots use identical scales: unemployment YoY from −4 to +8 percentage points horizontally, and caseload YoY from −24% to +24% vertically. Each point is a quarter and can be compared across programs. Association does not imply causation.';
       const seedCenter = { x: width / 2, y: stacked ? height * .35 : height * .42 };
       const pressure = { x: seedCenter.x, y: seedCenter.y - (stacked ? 108 : 112) };
       const seedOpacity = 1 - t2;
@@ -146,7 +146,7 @@
       const summaryColumns = stacked ? 2 : 4;
       attrs(pressureHeading, { x: width / 2, y: height - (stacked ? 59 : 43), opacity: summaryOpacity });
       pressureReadouts.forEach((node, i) => attrs(node, { x: width * ((i % summaryColumns) + .5) / summaryColumns, y: height - (stacked ? 37 : 20) + Math.floor(i / summaryColumns) * 19, opacity: summaryOpacity }));
-      structureCaption.textContent = progressNumber <= 3 ? '按年份与季度排列 · 等半径不表示幅度' : progressNumber < 4 ? '正在引入半径尺度 · 过渡位置不代表观测值' : progressNumber <= 5 ? '共同半径尺度 · 彩色段从 0% 指向实际值' : progressNumber < 6 ? '正在展开坐标 · 过渡位置不代表观测值' : '相同坐标尺度 · 每点一个季度';
+      structureCaption.textContent = progressNumber <= 3 ? 'Year → quarter · equal radii carry no values' : progressNumber < 4 ? 'Adding a radial scale · positions in transition' : progressNumber <= 5 ? 'Shared radius · color runs from zero to value' : progressNumber < 6 ? 'Unfolding the plots · positions in transition' : 'Shared scales · each point is a quarter';
       attrs(structureCaption, { x: width / 2, y: height - 9, opacity: progressNumber < 2 ? 0 : t3 });
       let visibleTotal = 0;
       panels.forEach((panel, pi) => {

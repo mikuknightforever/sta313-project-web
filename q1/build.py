@@ -14,6 +14,6 @@ code = '\n'.join((ROOT/name).read_text().replace('</script','<\\/script') for na
 standalone = standalone.replace('</body>','<script>\n'+code+'\n</script>\n</body>')
 # A downloaded chapter has no sibling film directory. Its navigation stays
 # inside the chapter; the integrated /q1/ page still returns to the film.
-standalone = re.sub(r'<a href="\.\./teddy-door/"([^>]*)data-close-q1[^>]*>[^<]+</a>', '<a href="#q1-title" class="back-to-opening">回到 Q1 开场</a>', standalone)
+standalone = re.sub(r'<a href="\.\./teddy-door/"([^>]*)data-close-q1[^>]*>[^<]+</a>', '<a href="#q1-title" class="back-to-opening">Back to the opening</a>', standalone)
 (ROOT/'standalone.html').write_text(standalone)
 print(f'Built Q1: {len(document.encode())} bytes; standalone: {len(standalone.encode())} bytes')

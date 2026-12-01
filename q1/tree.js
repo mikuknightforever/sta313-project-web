@@ -11,13 +11,13 @@
   const clamp = value => Math.max(0, Math.min(LAST, value));
   const signed = value => (Math.abs(value) <= 1e-8 ? '' : value > 0 ? '+' : '−') + Math.abs(value).toFixed(1);
   const chapters = [
-    {kicker:'一个季度',title:'先看这次冲击。',period:'2020 Q2',copy:'2020 Q2，安省失业率比一年前上升 7.5 个百分点。OW 和 ODSP 的在册案件怎样变化？',caption:'失业率同比变化的单位是百分点。先保留这个季度，再看两个项目。'},
-    {kicker:'同一个季度，两个项目',title:'两条枝，两个方向。',period:'2020 Q2',copy:'同一季度，OW 案件同比下降 3.3%，ODSP 上升 1.2%。两条枝对应同一经济背景下的两项观测。',caption:'分支连接同一季度的观测；数值标签表示实际同比，枝长不编码幅度。'},
-    {kicker:'从一个季度到连续四季',title:'这种背离，持续了多久？',period:'2020 Q2—2021 Q1',copy:'连续四季，失业率同比上升而 OW 案件同比下降；OW 降幅从 3.3% 扩大到 20.0%，ODSP 的变化较小。',caption:'每条末端枝对应一个季度，按年份展开。叶旁数值为案件同比；蓝色是 OW，绿色是 ODSP。'},
-    {kicker:'把片段放回完整时期',title:'让其余季度也进入画面。',period:'2018—2025 · 32 季',copy:'把四季背离放回全部 32 季。31 个失业率同比非零的季度中，OW 有 21 季同向，ODSP 有 20 季同向。',caption:'项目—年份—季度：时间树组织全部观测。每个项目 32 个季度；角度和枝长不表示变化幅度。'},
-    {kicker:'让枝条带上数值',title:'从零圈，看增长与收缩。',period:'共同径向刻度 · 案件同比',copy:'以 0% 圈为基准：向外是同比增长，向内是同比下降。离零圈越远，幅度越大。OW 与 ODSP 使用相同的径向刻度。',caption:'彩色径向线段连接 0% 圈和季度叶节点，长度表示同比幅度；圈外为正，圈内为负。'},
-    {kicker:'沿着四个季度，逐季看',title:'失业仍高，OW 枝条向内。',period:'2020 Q2—2021 Q1',copy:'这四季失业率都高于一年前，OW 案件都低于一年前。OW 叶节点逐季深入零圈以内：同比降幅从 3.3% 扩大到 20.0%。',caption:'四季 OW 叶节点均在 0% 圈内，且逐季更深；这四季失业率仍高于一年前。'},
-    {kicker:'从时间归组到数值比较',title:'方向之外，变化有多大？',period:'2018—2025 · 32 季',copy:'同一批季度展开到共同尺度：OW 变化约为 −21% 至 +21%，ODSP 约为 −2% 至 +3%。同向和背离，都要结合幅度与时期来看。',caption:'横轴：失业率同比（百分点）；纵轴：案件同比（%）。两图尺度完全相同，零线只表示方向。'},
+    {kicker:'ONE QUARTER',title:'Start with the shock.',period:'2020 Q2',copy:'In 2020 Q2, Ontario’s unemployment rate was 7.5 pp above a year earlier. How did OW and ODSP caseloads change?',caption:'Unemployment YoY is in percentage points (pp). Keep this quarter, then reveal both programs.'},
+    {kicker:'ONE QUARTER, TWO PROGRAMS',title:'Two branches. Two directions.',period:'2020 Q2',copy:'In the same quarter, OW caseloads fell 3.3% from a year earlier and ODSP rose 1.2%. Two observations share one economic context.',caption:'Branches link observations from the same quarter. Labels show YoY values; branch length does not yet encode magnitude.'},
+    {kicker:'FOUR CONSECUTIVE QUARTERS',title:'How long did the divergence last?',period:'2020 Q2—2021 Q1',copy:'For four quarters, unemployment stayed above a year earlier and OW caseloads below. OW’s decline widened from 3.3% to 20.0%; ODSP changed less.',caption:'Each leaf is a quarter, grouped by year. Labels show caseload YoY: blue for OW, green for ODSP.'},
+    {kicker:'THE FULL PERIOD',title:'Bring all quarters into view.',period:'2018–2025 · 32 quarters',copy:'Now include all 32 quarters. Of the 31 with nonzero unemployment YoY, OW moved in the same direction in 21; ODSP did so in 20.',caption:'Program → year → quarter: 32 quarters per program. Angle and branch length do not yet encode the size of changes.'},
+    {kicker:'GIVE THE BRANCHES VALUES',title:'Read growth and decline.',period:'Shared radius · caseload YoY',copy:'From the 0% ring, outward means growth and inward means decline from a year earlier. Longer colored segments mean larger changes. Both trees share a scale.',caption:'Colored segments run from zero to each quarter’s caseload YoY: positive outside, negative inside.'},
+    {kicker:'FOLLOW FOUR QUARTERS',title:'OW branches move inside zero.',period:'2020 Q2—2021 Q1',copy:'In all four quarters, unemployment was above a year earlier and OW caseloads below. OW’s decline widened from 3.3% to 20.0%, moving its leaves farther inside zero.',caption:'All four OW leaves fall progressively farther inside zero. Unemployment is above a year earlier in each quarter.'},
+    {kicker:'COMPARE THE VALUES',title:'How large were the changes?',period:'2018–2025 · 32 quarters',copy:'The same quarters unfold onto shared scales. OW changes range from about −21% to +21%; ODSP from −2% to +3%. Direction, size, and timing all matter.',caption:'Horizontal: unemployment YoY (pp). Vertical: caseload YoY (%). Both plots share scales; zero lines only separate directions.'},
   ];
   const state = {progress:clamp(Number(root.dataset.startProgress) || 0),quarter:'2020 Q2',pinned:false};
   let mode = '', frame = 0, animation = 0, lastPhase = -1, announce = false;
@@ -49,14 +49,14 @@
     const phase = focusing ? 5 : Math.round(position), chapter = chapters[phase];
     const quarter = position >= LAST - .001 ? state.quarter : position > 4 ? FOUR[focusIndex] : '2020 Q2';
     const row = rows.find(item => item.quarter === quarter);
-    const focusCopy = `${quarter}：失业率同比 ${signed(row.unemploymentYoY)} 个百分点，OW 案件同比 ${signed(row.owYoY)}%。叶节点收进 0% 圈，表示案件少于一年前。`;
+    const focusCopy = `${quarter}: unemployment YoY ${signed(row.unemploymentYoY)} pp; OW caseload YoY ${signed(row.owYoY)}%. The leaf sits inside zero: fewer cases than a year earlier.`;
     view.render({progress:position,quarter,reducedMotion:reduced.matches});
     $('#scene-kicker').textContent = chapter.kicker;
     $('#scene-title').textContent = chapter.title;
     $('#story-position').textContent = focusing && position < 5 ? quarter : chapter.period;
     $('#compact-copy').textContent = focusing && position < 5 ? focusCopy : chapter.copy;
     const between = Math.abs(position - Math.round(position)) > .025;
-    $('#scene-caption').textContent = focusing ? (position < 5 ? focusCopy : chapter.caption) : between ? '同一批观测正在展开与重新排布；过渡位置不代表新增数据，季度数值保持不变。' : chapter.caption;
+    $('#scene-caption').textContent = focusing ? (position < 5 ? focusCopy : chapter.caption) : between ? 'The same observations change layout. Positions during the transition are not data values; each quarter’s values stay unchanged.' : chapter.caption;
     $('#focus-sequence').hidden = !focusing;
     $$('.focus-quarter, #focus-table tr').forEach(item => {
       const index = FOUR.indexOf(item.dataset.focusQuarter);
@@ -65,7 +65,7 @@
     });
     $('#story-progress').value = state.progress;
     $('#story-progress').step = reduced.matches ? '1' : '0.001';
-    $('#story-progress').setAttribute('aria-valuetext',chapter.title + '，进度 ' + Math.round(state.progress / LAST * 100) + '%');
+    $('#story-progress').setAttribute('aria-valuetext',chapter.title + ', progress ' + Math.round(state.progress / LAST * 100) + '%');
     $('#progress-label').textContent = Math.round(state.progress / LAST * 100) + '%';
     $$('.phase-nav button[data-phase]').forEach(button => button.setAttribute('aria-pressed',String(Number(button.dataset.phase) === phase)));
     $$('.story-step').forEach(step => step.classList.toggle('is-active',Number(step.dataset.step) === phase));
@@ -74,15 +74,15 @@
     $('#selected-quarter').disabled = !exploring;
     $('#pin-quarter').disabled = !exploring;
     $('#selected-quarter').value = quarter;
-    $('#pin-quarter').textContent = state.pinned ? '恢复指针跟随' : '固定此季度';
+    $('#pin-quarter').textContent = state.pinned ? 'Unpin quarter' : 'Pin this quarter';
     $('#pin-quarter').setAttribute('aria-pressed',String(state.pinned));
-    $('#explore-hint').textContent = exploring ? (state.pinned ? '已固定所选季度。选择另一个季度可继续比较。' : '选择或指向一个季度，在两个项目中同时定位它。') : '推进到“比较幅度”，可以查看任意季度。';
+    $('#explore-hint').textContent = exploring ? (state.pinned ? 'Quarter pinned. Select another quarter to continue comparing.' : 'Select or point to a quarter to locate it in both programs.') : 'Move to “Compare” to explore any quarter.';
     $('#selected-label').textContent = quarter;
     $('#read-u').textContent = signed(row.unemploymentYoY);
     $('#read-ow').textContent = signed(row.owYoY) + '%';
     $('#read-odsp').textContent = signed(row.odspYoY) + '%';
     if (announce) {
-      $('#selection-announcement').textContent = `${quarter}，失业率同比 ${signed(row.unemploymentYoY)} 个百分点，OW ${signed(row.owYoY)}%，ODSP ${signed(row.odspYoY)}%。`;
+      $('#selection-announcement').textContent = `${quarter}: unemployment YoY ${signed(row.unemploymentYoY)} percentage points; OW caseload YoY ${signed(row.owYoY)}%; ODSP caseload YoY ${signed(row.odspYoY)}%.`;
       announce = false;
     }
     if (phase !== lastPhase && mode === 'manual') $('#scene-announcement').textContent = chapter.title + ' ' + chapter.copy;
@@ -126,8 +126,8 @@
     const next = root.dataset.inline === 'true' || !desktop.matches ? 'manual' : 'scroll';
     const previous = mode;
     mode = next; root.dataset.mode = mode;
-    $('#reading-cue').textContent = mode === 'scroll' ? '向下滚动，展开这段关系。向上滚动可以倒回。' : '拖动进度，连续展开这段关系；也可点选阶段。';
-    $('#control-label').textContent = mode === 'scroll' ? '滚动或拖动，推进故事' : '拖动，推进故事';
+    $('#reading-cue').textContent = mode === 'scroll' ? 'Scroll down to unfold the relationship; scroll up to rewind.' : 'Drag the slider to unfold the relationship, or select a stage.';
+    $('#control-label').textContent = mode === 'scroll' ? 'Scroll or drag through the story' : 'Drag through the story';
     if (previous && previous !== next && next === 'scroll') go(state.progress,false);
     else if (mode === 'scroll') readScroll();
     schedule();
@@ -141,7 +141,7 @@
     const cell = document.createElement('div');
     cell.className = 'focus-quarter';cell.dataset.focusQuarter = quarter;
     const name = document.createElement('strong');name.textContent = quarter;
-    const pressure = document.createElement('span');pressure.textContent = `失业 ${signed(row.unemploymentYoY)} pp`;
+    const pressure = document.createElement('span');pressure.textContent = `Unemp. ${signed(row.unemploymentYoY)} pp`;
     const cases = document.createElement('span');cases.textContent = `OW ${signed(row.owYoY)}%`;
     cell.append(name,pressure,cases);$('#focus-sequence').append(cell);
     const tr = document.createElement('tr');tr.dataset.focusQuarter = quarter;

@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="疫情冲击时，安省社会援助体系表现如何？从案件走势、失业与案件背离，到家庭收入与生活基准，依次观察 Q1 的三组证据。">
-  <title>疫情冲击时，保障跟上了吗？ · Q1</title>
+  <meta name="description" content="How did Ontario's social assistance system respond to the pandemic? Explore caseload trends, changes alongside unemployment, and household income against a basic-needs benchmark.">
+  <title>When crisis hit, did support keep up? · Q1</title>
   <link rel="stylesheet" href="trend.css">
   <link rel="stylesheet" href="tree.css">
   <link rel="stylesheet" href="adequacy.css">
@@ -21,34 +21,34 @@
 <body>
 <main id="q1-report">
   <header class="report-header">
-    <a href="../teddy-door/" class="back-to-room" data-close-q1>返回客厅</a>
-    <span>Q1 · 疫情与保障</span>
-    <nav aria-label="Q1 的三个问题"><a href="#trends">案件走势</a><a href="#q1-tree-story">压力与背离</a><a href="#enough">收入是否足够</a></nav>
+    <a href="../teddy-door/" class="back-to-room" data-close-q1>Back to the room</a>
+    <span>Q1 · Crisis and support</span>
+    <nav aria-label="The three parts of Q1"><a href="#trends">Caseload trends</a><a href="#q1-tree-story">Pressure and divergence</a><a href="#enough">Income adequacy</a></nav>
   </header>
   <section class="report-intro" aria-labelledby="q1-title">
     <p class="report-eyebrow">ONTARIO / SOCIAL ASSISTANCE</p>
-    <h1 id="q1-title">疫情冲击时，<br>保障跟上了吗？</h1>
-    <p>先看 OW 与 ODSP 的案件走势，再看它们与失业变化是否同向，最后回到一个家庭：收到的支持，离基本生活需要还有多远？</p>
-    <a href="#trends" class="begin-evidence">从案件走势开始</a>
+    <h1 id="q1-title">When crisis hit,<br>did support keep up?</h1>
+    <p>COVID-19 disrupted the economy. First, follow OW and ODSP caseloads. Then compare their changes with unemployment. Finally, ask what a year of support could cover for a household.</p>
+    <a href="#trends" class="begin-evidence">Start with the caseloads</a>
   </section>
 
 <div id="q1-comparison">
   <section id="trends" class="chapter" aria-labelledby="trend-title">
-    <div class="chapter-heading"><p class="eyebrow">案件规模 · 2017–2025</p><h2 id="trend-title" class="display-title">同一场冲击，<br><span>两种轨迹。</span></h2><p class="intro">把两个项目放回同一个起点，观察案件规模如何分岔。<br class="desktop-break">两线间的距离，是相对变化的差异。</p></div>
+    <div class="chapter-heading"><p class="eyebrow">Caseloads · 2017–2025</p><h2 id="trend-title" class="display-title">One shock.<br> <span>Different paths.</span></h2><p class="intro">Give both programs the same starting point and see how their caseloads diverge.<br class="desktop-break"> The distance between the lines compares their relative changes.</p></div>
     <div class="trend-layout">
       <div class="trend-sticky">
-        <div class="figure-top"><div><h3>案件规模相对疫情前的变化</h3><p>各项目 2019 Q4 = 100 · 全部 36 季</p></div><div class="legend"><span><i class="ow"></i>OW</span><span><i class="odsp"></i>ODSP</span></div></div>
-        <div class="trend-readout" aria-live="polite" aria-atomic="true"><span class="readout-date" id="trend-date">2021 Q3</span><div><span class="readout-label">OW 相对基期</span><strong id="ow-index-change">−24.0%</strong></div><div><span class="readout-label">ODSP 相对基期</span><strong id="odsp-index-change">−1.7%</strong></div><div class="gap-readout"><span class="readout-label">两项目指数相差</span><strong id="index-gap">22.3 <small>点</small></strong></div></div>
-        <svg id="trend-chart" class="trend-chart" role="img" aria-label="完整36季度的OW与ODSP指数差异面积图"></svg>
-        <div class="pressure-title"><h3>同期失业率（%）</h3><span id="pressure-value">7.9%</span></div>
-        <svg id="pressure-chart" class="pressure-chart" role="img" aria-label="同一时间轴上的安省季度失业率"></svg>
-        <div class="time-control"><label for="trend-quarter">查看季度</label><select id="trend-quarter"></select><input id="trend-range" type="range" min="0" max="35" value="18" aria-label="选择趋势图季度"></div>
-        <p class="plot-note">填色表示两项目相对各自基期的差异；不表示案件数差或未获援助人数。</p>
+        <div class="figure-top"><div><h3>Caseloads relative to the pre-pandemic baseline</h3><p>Each program: 2019 Q4 = 100 · All 36 quarters</p></div><div class="legend"><span><i class="ow"></i>OW</span><span><i class="odsp"></i>ODSP</span></div></div>
+        <div class="trend-readout" aria-live="polite" aria-atomic="true"><span class="readout-date" id="trend-date">2021 Q3</span><div><span class="readout-label">OW vs baseline</span><strong id="ow-index-change">−24.0%</strong></div><div><span class="readout-label">ODSP vs baseline</span><strong id="odsp-index-change">−1.7%</strong></div><div class="gap-readout"><span class="readout-label">Index gap</span><strong id="index-gap">22.3 <small>pts</small></strong></div></div>
+        <svg id="trend-chart" class="trend-chart" role="img" aria-label="OW and ODSP caseload indices across all 36 quarters, with the difference shaded"></svg>
+        <div class="pressure-title"><h3>Unemployment over the same period (%)</h3><span id="pressure-value">7.9%</span></div>
+        <svg id="pressure-chart" class="pressure-chart" role="img" aria-label="Ontario quarterly unemployment on the same time axis"></svg>
+        <div class="time-control"><label for="trend-quarter">Quarter</label><select id="trend-quarter"></select><input id="trend-range" type="range" min="0" max="35" value="18" aria-label="Select a quarter in the trend chart"></div>
+        <p class="plot-note">Shading shows the difference between the two indices. It does not measure a gap in case counts or the number of people without support.</p>
       </div>
-      <aside class="story" aria-label="走势解读">
-        <div class="story-step" data-stage="all" data-quarter="2019 Q4"><p class="step-kicker">共同起点 / 2019 Q4</p><h3>规模不同，<br>也能比较变化。</h3><p>两个项目都从指数 100 出发。纵向位置表示相对各自基期的变化，原始案件数可以在数据表中查看。</p><button type="button" data-story="0">定位疫情前</button></div>
-        <div class="story-step is-active" data-stage="shock" data-quarter="2021 Q3"><p class="step-kicker">冲击之后 / 2020–2021</p><h3>差异在这里<br>明显张开。</h3><p>OW 在 2021 Q3 比基期少了约四分之一，ODSP 仍接近原来的水平。失业率峰值出现在更早的 2020 Q2。</p><button type="button" data-story="1">定位 OW 低谷</button></div>
-        <div class="story-step" data-stage="recovery" data-quarter="2025 Q4"><p class="step-kicker">后续走势 / 2022–2025</p><h3>OW 回升。<br>相对位置反转。</h3><p>到 2025 Q4，OW 比基期高 22.8%，ODSP 则接近基期。它们的案件规模经历了不同的变化路径。</p><button type="button" data-story="2">定位展示期末</button></div>
+      <aside class="story" aria-label="Reading the trends">
+        <div class="story-step" data-stage="all" data-quarter="2019 Q4"><p class="step-kicker">A common baseline / 2019 Q4</p><h3>Start from<br> the same baseline.</h3><p>Both programs equal 100 at the baseline. Height shows change relative to each program’s own caseload then. The data table provides the original case counts.</p><button type="button" data-story="0">Baseline</button></div>
+        <div class="story-step is-active" data-stage="shock" data-quarter="2021 Q3"><p class="step-kicker">After the shock / 2020–2021</p><h3>The gap<br> opens up.</h3><p>By 2021 Q3, OW was about a quarter below its baseline, while ODSP remained close to its starting level. Unemployment had peaked earlier, in 2020 Q2.</p><button type="button" data-story="1">OW low point</button></div>
+        <div class="story-step" data-stage="recovery" data-quarter="2025 Q4"><p class="step-kicker">Later quarters / 2022–2025</p><h3>OW rebounds.<br> The indices cross.</h3><p>By 2025 Q4, OW was 22.8% above its baseline and ODSP was close to its baseline. Their caseloads followed different paths.</p><button type="button" data-story="2">Latest quarter</button></div>
       </aside>
     </div>
   </section>
@@ -57,85 +57,85 @@
 <section id="q1-tree-story" aria-labelledby="response-title">
   <section class="introduction">
     <p class="eyebrow">MOVING TOGETHER?</p>
-    <h2 class="response-title" id="response-title">同一场冲击，<br>案件怎样变化？</h2>
-    <p class="intro-copy">失业率上升时，援助案件也会增加吗？<br>从 2020 Q2 出发，沿着同一批季度看下去。</p>
-    <p class="reading-cue" id="reading-cue">向下滚动，展开这段关系。</p>
+    <h2 class="response-title" id="response-title">One shock.<br>How did caseloads change?</h2>
+    <p class="intro-copy">When unemployment rises, do assistance caseloads rise too?<br>Start in 2020 Q2, then follow the same quarters.</p>
+    <p class="reading-cue" id="reading-cue">Scroll to unfold the relationship.</p>
   </section>
 
-  <section id="narrative" class="narrative" aria-label="失业变化与援助案件的连续视觉叙事">
+  <section id="narrative" class="narrative" aria-label="A continuous visual story of unemployment and assistance caseload changes">
     <div class="graphic-shell">
-      <div class="graphic-heading"><div><p class="eyebrow" id="scene-kicker">一个季度</p><h2 id="scene-title">先看这次冲击。</h2></div><span id="story-position">2020 Q2</span></div>
-      <nav class="phase-nav" aria-label="叙事阶段">
-        <button type="button" data-phase="0" aria-pressed="true">冲击</button>
-        <button type="button" data-phase="1" aria-pressed="false">项目变化</button>
-        <button type="button" data-phase="2" aria-pressed="false">连续四季</button>
-        <button type="button" data-phase="3" aria-pressed="false">全部季度</button>
-        <button type="button" data-phase="4" aria-pressed="false">枝长读数</button>
-        <button type="button" data-phase="5" aria-pressed="false">四季背离</button>
-        <button type="button" data-phase="6" aria-pressed="false">比较幅度</button>
+      <div class="graphic-heading"><div><p class="eyebrow" id="scene-kicker">ONE QUARTER</p><h2 id="scene-title">Start with the shock.</h2></div><span id="story-position">2020 Q2</span></div>
+      <nav class="phase-nav" aria-label="Story stages">
+        <button type="button" data-phase="0" aria-pressed="true">Shock</button>
+        <button type="button" data-phase="1" aria-pressed="false">Programs</button>
+        <button type="button" data-phase="2" aria-pressed="false">Four quarters</button>
+        <button type="button" data-phase="3" aria-pressed="false">All quarters</button>
+        <button type="button" data-phase="4" aria-pressed="false">Read radii</button>
+        <button type="button" data-phase="5" aria-pressed="false">Divergence</button>
+        <button type="button" data-phase="6" aria-pressed="false">Compare</button>
       </nav>
-      <p id="compact-copy" class="compact-copy">2020 Q2，安省失业率比一年前上升 7.5 个百分点。</p>
-      <div id="focus-sequence" class="focus-sequence" aria-label="四个季度的失业率与 OW 同比变化；pp 表示百分点" hidden></div>
-      <div class="viz-space"><svg id="story-viz" role="img" aria-label="从单个季度的变化展开为年度时间树，再转成同尺度的失业率与案件关系图"></svg></div>
-      <div class="program-legend"><span><i class="ow"></i>Ontario Works</span><span><i class="odsp"></i>ODSP</span><span class="legend-note">颜色区分项目</span></div>
-      <p id="scene-caption" class="scene-caption">2020 Q2 的失业率同比变化；单位为百分点。</p>
-      <div class="scrub-control"><label for="story-progress"><span id="control-label">沿故事前进</span><output id="progress-label" for="story-progress">0%</output></label><input type="range" id="story-progress" min="0" max="6" step="0.001" value="0" aria-label="连续推进或倒回视觉叙事"></div>
+      <p id="compact-copy" class="compact-copy">In 2020 Q2, Ontario’s unemployment rate was 7.5 percentage points above a year earlier.</p>
+      <div id="focus-sequence" class="focus-sequence" aria-label="Year-over-year unemployment and OW changes for four quarters; pp means percentage points" hidden></div>
+      <div class="viz-space"><svg id="story-viz" role="img" aria-label="One quarter expands into trees grouped by year, then into unemployment and caseload plots with shared scales"></svg></div>
+      <div class="program-legend"><span><i class="ow"></i>Ontario Works</span><span><i class="odsp"></i>ODSP</span><span class="legend-note">Color identifies the program</span></div>
+      <p id="scene-caption" class="scene-caption">Unemployment change from a year earlier in 2020 Q2, in percentage points.</p>
+      <div class="scrub-control"><label for="story-progress"><span id="control-label">Move through the story</span><output id="progress-label" for="story-progress">0%</output></label><input type="range" id="story-progress" min="0" max="6" step="0.001" value="0" aria-label="Move continuously forward or backward through the visual story"></div>
       <p id="scene-announcement" class="sr-only" role="status" aria-live="polite"></p>
     </div>
 
     <div class="story-steps">
-      <article class="story-step" data-step="0"><div><p class="eyebrow">一个季度</p><h3>先看这次冲击。</h3><p>2020 Q2，安省失业率比一年前上升 <strong>7.5 个百分点</strong>。</p><p>在这样的经济背景下，OW 和 ODSP 的在册案件怎样变化？</p></div></article>
-      <article class="story-step" data-step="1"><div><p class="eyebrow">同一个季度，两个项目</p><h3>两条枝，<br>两个方向。</h3><p>OW 案件同比下降 <strong>3.3%</strong>，ODSP 则上升 <strong>1.2%</strong>。</p><p>保留刚才的季度，把两个项目的实际变化展开来看。</p></div></article>
-      <article class="story-step" data-step="2"><div><p class="eyebrow">从一个季度到连续四季</p><h3>这种背离，<br>持续了多久？</h3><p><strong>2020 Q2—2021 Q1</strong>，失业率每季都高于一年前，OW 案件每季都低于一年前。</p><p>OW 的同比降幅从 3.3% 扩大到 20.0%；同期 ODSP 的变化较小。</p></div></article>
-      <article class="story-step" data-step="3"><div><p class="eyebrow">把片段放回完整时期</p><h3>让其余季度<br>也进入画面。</h3><p>两棵树沿着年份展开，纳入 <strong>2018—2025 年全部 32 个可比季度</strong>。</p><p>四季的背离需要放回完整背景：在失业率同比非零的 31 季中，OW 有 21 季同向，ODSP 有 20 季同向。</p></div></article>
-      <article class="story-step" data-step="4"><div><p class="eyebrow">让枝条带上数值</p><h3>从零圈，看<br>增长与收缩。</h3><p>加入 <strong>0% 基准圈</strong>。季度叶节点按案件同比伸缩：圈外增长，圈内下降。</p><p>彩色线段离零圈越远，变化幅度越大。两棵树用相同刻度，OW 的起伏更大，ODSP 则集中在零圈附近。</p></div></article>
-      <article class="story-step" data-step="5"><div><p class="eyebrow">沿着四个季度，逐季看</p><h3>失业仍高，<br>OW 枝条向内。</h3><p>四季失业率都高于一年前，OW 案件都低于一年前。OW 同比降幅从 <strong>3.3% 扩大到 20.0%</strong>。</p><table class="focus-table"><caption>同一季度的两项变化</caption><thead><tr><th>季度</th><th>失业（pp）</th><th>OW</th></tr></thead><tbody id="focus-table"></tbody></table><p>pp 为百分点。背离来自两项观测的方向，枝条长度显示案件变化的幅度。</p></div></article>
-      <article class="story-step" data-step="6"><div><p class="eyebrow">从时间归组到数值比较</p><h3>方向之外，<br>变化有多大？</h3><p>同一批季度展开到共同尺度。横向看失业率变化，纵向看案件变化。</p><p>OW 同比变化约在 <strong>−21% 到 +21%</strong>之间，ODSP 约在 <strong>−2% 到 +3%</strong>之间。两个项目的变化幅度明显不同。</p></div></article>
+      <article class="story-step" data-step="0"><div><p class="eyebrow">ONE QUARTER</p><h3>Start with the shock.</h3><p>In 2020 Q2, Ontario’s unemployment rate was <strong>7.5 percentage points</strong> above a year earlier.</p><p>How did recorded OW and ODSP caseloads change in this economic context?</p></div></article>
+      <article class="story-step" data-step="1"><div><p class="eyebrow">ONE QUARTER, TWO PROGRAMS</p><h3>Two branches.<br>Two directions.</h3><p>OW caseloads fell <strong>3.3%</strong> from a year earlier; ODSP caseloads rose <strong>1.2%</strong>.</p><p>Keep the same quarter and reveal each program’s observed change.</p></div></article>
+      <article class="story-step" data-step="2"><div><p class="eyebrow">FOUR CONSECUTIVE QUARTERS</p><h3>How long did<br>the divergence last?</h3><p>From <strong>2020 Q2 to 2021 Q1</strong>, unemployment was above its year-earlier level in every quarter, while OW caseloads were below theirs.</p><p>OW’s year-over-year decline widened from 3.3% to 20.0%. ODSP changed less over these quarters.</p></div></article>
+      <article class="story-step" data-step="3"><div><p class="eyebrow">THE FULL PERIOD</p><h3>Bring the other<br>quarters into view.</h3><p>The two trees expand by year to include <strong>all 32 comparable quarters from 2018 to 2025</strong>.</p><p>Put those four quarters in context: of the 31 quarters with nonzero unemployment changes, OW moved in the same direction in 21; ODSP did so in 20.</p></div></article>
+      <article class="story-step" data-step="4"><div><p class="eyebrow">GIVE THE BRANCHES VALUES</p><h3>From the zero ring,<br>read growth and decline.</h3><p>Add a <strong>0% reference ring</strong>. Quarter leaves move with caseload changes from a year earlier: growth outside, decline inside.</p><p>A longer colored segment means a larger change. Both trees share a scale: OW varies more; ODSP stays closer to zero.</p></div></article>
+      <article class="story-step" data-step="5"><div><p class="eyebrow">FOLLOW FOUR QUARTERS</p><h3>Unemployment above a year ago.<br>OW branches inside zero.</h3><p>In all four quarters, unemployment was above a year earlier and OW caseloads were below. OW’s decline widened from <strong>3.3% to 20.0%</strong>.</p><table class="focus-table"><caption>Two year-over-year changes in each quarter</caption><thead><tr><th>Quarter</th><th>Unemp. (pp)</th><th>OW (%)</th></tr></thead><tbody id="focus-table"></tbody></table><p>pp means percentage points. The two measures move in opposite directions; colored segment lengths show the size of caseload changes.</p></div></article>
+      <article class="story-step" data-step="6"><div><p class="eyebrow">COMPARE THE VALUES</p><h3>Beyond direction,<br>how large was the change?</h3><p>The same quarters unfold onto shared scales: unemployment changes horizontally, caseload changes vertically.</p><p>OW’s year-over-year changes range from about <strong>−21% to +21%</strong>; ODSP’s range from about <strong>−2% to +3%</strong>. Their changes differ substantially in size.</p></div></article>
     </div>
   </section>
 
   <section id="explorer" class="explorer" aria-labelledby="explore-title">
-    <div class="explorer-top"><div><p class="eyebrow">FOLLOW A QUARTER</p><h2 id="explore-title">回到一个具体季度。</h2></div><div class="explore-controls"><label for="selected-quarter">查看季度<select id="selected-quarter" disabled></select></label><button id="pin-quarter" type="button" aria-pressed="false" disabled>固定此季度</button></div></div>
-    <p class="explore-hint" id="explore-hint">推进到“比较幅度”，可以查看任意季度。</p>
-    <div class="quarter-readout"><strong id="selected-label">2020 Q2</strong><span>失业率同比 <b id="read-u">+7.5</b> 个百分点</span><span>OW 案件同比 <b id="read-ow">−3.3%</b></span><span>ODSP 案件同比 <b id="read-odsp">+1.2%</b></span></div>
+    <div class="explorer-top"><div><p class="eyebrow">FOLLOW A QUARTER</p><h2 id="explore-title">Return to a specific quarter.</h2></div><div class="explore-controls"><label for="selected-quarter">Quarter<select id="selected-quarter" disabled></select></label><button id="pin-quarter" type="button" aria-pressed="false" disabled>Pin this quarter</button></div></div>
+    <p class="explore-hint" id="explore-hint">Move to “Compare” to explore any quarter.</p>
+    <div class="quarter-readout"><strong id="selected-label">2020 Q2</strong><span>Unemployment YoY <b id="read-u">+7.5</b> pp</span><span>OW caseload YoY <b id="read-ow">−3.3%</b></span><span>ODSP caseload YoY <b id="read-odsp">+1.2%</b></span></div>
     <p id="selection-announcement" class="sr-only" role="status" aria-live="polite"></p>
   </section>
 
-  <section class="closing"><p class="eyebrow">WHAT THIS TELLS US</p><h2>案件变化有方向，<br>也有幅度与时间背景。</h2><p>经济压力与在册案件出现过同向和背离，两个项目的变化幅度也不同。案件数的升降，不能直接等同于需求的增减或保障是否充分。接下来，用家庭收入与基本生活基准的比较，检查支持是否足够。 <a href="#enough">继续看收入与生活基准</a></p></section>
+  <section class="closing"><p class="eyebrow">WHAT THIS TELLS US</p><h2>Direction, size,<br>and timing all matter.</h2><p>Economic pressure and recorded caseloads sometimes moved together and sometimes diverged. The size of those changes also differed by program. Caseload changes alone do not establish changes in need or whether support is adequate. Next, compare household income with a basic-needs benchmark. <a href="#enough">Continue to income and basic needs</a></p></section>
 
-  <footer class="sources"><details><summary>数据、口径与全部季度</summary><p>共同同比窗口：2018 Q1—2025 Q4，共 32 季。失业率同比为百分点；案件同比为百分比。案件是行政案件单位，不是人数。OW 与 ODSP 服务对象不同。</p><p>圆形树按“项目—年份—季度”归组，角度表示季度顺序。在“枝长读数”和“四季背离”阶段，叶节点到 0% 圈的有向径向距离表示案件同比：圈外为正、圈内为负，两项目均使用 −24% 至 +24% 的线性径向刻度。彩色径向线段编码幅度；灰色归组枝条的总路径长度不编码数值。之前的等长时间树仅组织观测；末段的共同坐标用横纵位置表示失业与案件同比。排布过渡不代表新增观测。</p><p>同比窗口重叠，季度观测并非独立。图形不估计因果、响应延迟、覆盖率或政策成败。<a href="https://github.com/mikuknightforever/sta313-project-docs/blob/main/design/q1/crisis-prototype/METHODS.md" target="_blank" rel="noreferrer">查看既定方法与来源</a></p><div class="table-wrap"><table><caption>32 个季度的同比变化</caption><thead><tr><th>季度</th><th>失业率（百分点）</th><th>OW 案件（%）</th><th>ODSP 案件（%）</th></tr></thead><tbody id="data-rows"></tbody></table></div></details><div class="footer-line"><span>Q1 · MOVING TOGETHER?</span><a href="https://r2d3.us/visual-intro-to-machine-learning-part-2/" target="_blank" rel="noreferrer">视觉叙事参考 · R2D3</a></div></footer>
+  <footer class="sources"><details><summary>Data, definitions, and every quarter</summary><p>The common year-over-year (YoY) window is 2018 Q1–2025 Q4: 32 quarters. Unemployment-rate changes are in percentage points (pp); caseload changes are in percent. Cases are administrative units, not individual people. OW and ODSP serve different populations.</p><p>The radial trees group observations by program, year, and quarter; angle follows quarter order. In “Read radii” and “Divergence,” a leaf’s signed radial distance from the 0% ring represents caseload YoY: positive outside, negative inside. Both programs use a linear radial scale from −24% to +24%. Colored radial segments encode magnitude; the total path length of gray grouping branches does not. Earlier equal-radius trees only organize observations. The final plots use horizontal and vertical position for unemployment and caseload YoY. Transitions between layouts do not add observations.</p><p>Year-over-year windows overlap, so quarterly observations are not independent. This chart does not estimate causality, response lags, coverage, or policy success. <a href="https://github.com/mikuknightforever/sta313-project-docs/blob/main/design/q1/crisis-prototype/METHODS.md" target="_blank" rel="noreferrer">Read the methods and sources</a></p><div class="table-wrap"><table><caption>Year-over-year changes across 32 quarters</caption><thead><tr><th>Quarter</th><th>Unemployment (pp)</th><th>OW caseload (%)</th><th>ODSP caseload (%)</th></tr></thead><tbody id="data-rows"></tbody></table></div></details><div class="footer-line"><span>Q1 · MOVING TOGETHER?</span><a href="https://r2d3.us/visual-intro-to-machine-learning-part-2/" target="_blank" rel="noreferrer">Visual storytelling reference · R2D3</a></div></footer>
 </section>
 
 <div id="q1-adequacy">
   <section class="scene enough-scene" id="enough" aria-labelledby="enough-title">
     <div class="scene-heading">
-      <div><p class="eyebrow">距离基本生活，还有多远</p><h2 id="enough-title">已经获得援助，<br><em>仍在基准线下。</em></h2></div>
-      <div class="annual-controls"><span>多伦多 · 单身成人情景</span><div class="segmented year-control" role="group" aria-label="选择年度家庭情景"><button type="button" data-year="2020" aria-pressed="false">2020</button><button type="button" data-year="2024" aria-pressed="true">2024</button></div></div>
+      <div><p class="eyebrow">The distance to enough</p><h2 id="enough-title">Receiving support.<br> <em>Still below the line.</em></h2></div>
+      <div class="annual-controls"><span>Toronto · single-adult examples</span><div class="segmented year-control" role="group" aria-label="Select an annual household scenario"><button type="button" data-year="2020" aria-pressed="false">2020</button><button type="button" data-year="2024" aria-pressed="true">2024</button></div></div>
     </div>
     <div class="adequacy-layout">
       <div class="adequacy-context">
-        <p class="section-description">一整年的福利总收入，能覆盖多少基本生活开支？</p>
-        <p>整根柱子的高度是多伦多市场篮子衡量标准（MBM）贫困阈值。彩色部分表示全年福利总收入，上方斜线留白表示尚未填补的收入缺口。</p>
-        <div class="benchmark-value"><span id="benchmark-year">2024 年度生活基准</span><strong id="benchmark-amount">$29,329</strong><small>加元 · 多伦多 · 2018 基期 MBM</small></div>
-        <p class="scope-note">这里比较两类模型家庭：可就业单身成人（OW）和残障单身成人（ODSP）。两者均全年领取援助、没有就业收入，并在私人租赁市场租房。</p>
+        <p class="section-description">How far does a year of welfare income go toward a basic-needs benchmark?</p>
+        <p>The full height is the Toronto Market Basket Measure (MBM) poverty threshold. The coloured part is annual total welfare income. The hatched space above is the income gap.</p>
+        <div class="benchmark-value"><span id="benchmark-year">2024 annual benchmark</span><strong id="benchmark-amount">$29,329</strong><small>CAD · Toronto · 2018-base MBM</small></div>
+        <p class="scope-note">Two model households: a single adult considered employable (OW), and a single adult with a disability (ODSP). Both receive assistance all year, have no employment income, and rent privately.</p>
       </div>
-      <div class="adequacy-visual"><div class="chart-wrap adequacy-wrap"><svg id="adequacy-chart" class="main-chart" role="img" aria-label="全年福利总收入与多伦多贫困阈值的比较"></svg></div><div class="income-readout" id="income-readout" aria-live="polite" aria-atomic="true"></div></div>
+      <div class="adequacy-visual"><div class="chart-wrap adequacy-wrap"><svg id="adequacy-chart" class="main-chart" role="img" aria-label="Annual total welfare income compared with the Toronto poverty threshold"></svg></div><div class="income-readout" id="income-readout" aria-live="polite" aria-atomic="true"></div></div>
     </div>
-    <div class="enough-footnotes"><p>福利总收入包括其他政府转移支付和税收抵免，不仅是 OW 或 ODSP 本身的给付。共同基准没有计入残障带来的额外开支。</p><p id="annual-vintage">2020 和 2024 是两份报告中的独立情景，不是一条连续趋势。这些比例不衡量有多少人获得帮助，也不用于给项目表现排名。</p></div>
-    <details class="annual-details"><summary>查看年度数据与口径</summary><p>金额单位为加元／年。2020 使用报告估算的阈值，并含一次性 GST/HST 补贴；2024 使用该年度报告公布的 2018 基期 MBM。保留各报告当时采用的口径，不将两个年度拼接为同口径趋势。</p><div class="table-scroll" role="region" aria-label="年度家庭情景数据表" tabindex="0"><table><caption>多伦多单身成人模型家庭 · 两个独立年度情景</caption><thead><tr><th scope="col">年份</th><th scope="col">项目</th><th scope="col">福利总收入</th><th scope="col">MBM 基准</th><th scope="col">占基准比例</th><th scope="col">收入缺口</th></tr></thead><tbody id="annual-table"></tbody></table></div><p class="annual-sources">来源：<a href="https://maytree.com/wp-content/uploads/Welfare_in_Canada_2020.pdf" target="_blank" rel="noopener">Maytree · Welfare in Canada 2020</a>；<a href="https://maytree.com/wp-content/uploads/Welfare_in_Canada_2024.pdf" target="_blank" rel="noopener">2024 报告</a>。</p></details>
+    <div class="enough-footnotes"><p>Total welfare income includes other government transfers and tax credits, not just OW or ODSP payments. The common benchmark does not account for additional disability costs.</p><p id="annual-vintage">2020 and 2024 are separate report snapshots, not a continuous trend. These ratios do not measure how many people receive help or rank program performance.</p></div>
+    <details class="annual-details"><summary>View annual data and definitions</summary><p>Amounts are in Canadian dollars per year. The 2020 snapshot uses the report’s estimated threshold and includes a one-time GST/HST top-up. The 2024 snapshot uses that report’s published 2018-base MBM. Each retains its own report vintage; they are not a harmonized time series.</p><div class="table-scroll" role="region" aria-label="Annual household scenario data table" tabindex="0"><table><caption>Toronto single-adult model households · Two separate annual snapshots</caption><thead><tr><th scope="col">Year</th><th scope="col">Program</th><th scope="col">Total welfare income</th><th scope="col">MBM benchmark</th><th scope="col">Share of benchmark</th><th scope="col">Income gap</th></tr></thead><tbody id="annual-table"></tbody></table></div><p class="annual-sources">Sources: <a href="https://maytree.com/wp-content/uploads/Welfare_in_Canada_2020.pdf" target="_blank" rel="noopener">Maytree · Welfare in Canada 2020</a>; <a href="https://maytree.com/wp-content/uploads/Welfare_in_Canada_2024.pdf" target="_blank" rel="noopener">2024 report</a>.</p></details>
   </section>
 </div>
 
   <section class="report-conclusion" aria-labelledby="q1-conclusion">
-    <p class="report-eyebrow">回到 Q1</p>
-    <h2 id="q1-conclusion">案件数量，<br>只是保障的一部分。</h2>
-    <p>经济压力与在册案件出现过同向和背离，两个项目的变化路径不同。在这里展示的多伦多单人家庭情景中，全年福利收入也低于所选生活基准。理解保障体系的表现，还需要区分案件变化、获得支持的机会与收入是否足够。</p>
-    <a href="../teddy-door/" data-close-q1>返回客厅，继续探索</a>
+    <p class="report-eyebrow">Back to the question</p>
+    <h2 id="q1-conclusion">The number of cases<br>is only part of the story.</h2>
+    <p>Economic pressure and recorded caseloads sometimes moved together and sometimes diverged. The two programs followed different paths. For the Toronto single-adult households shown, annual welfare income fell below the chosen basic-needs benchmark. Caseload change, access to support and income adequacy are different questions.</p>
+    <a href="../teddy-door/" data-close-q1>Return to the room and continue</a>
   </section>
   <footer class="report-sources">
-    <p>沿用项目既定的 Q1 数据与口径：季度观测 2017–2025；家庭收入情景为 2020、2024 两个独立报告快照。</p>
-    <details><summary>查看全部季度的原始读数与数据来源</summary><p>案件是行政案件单位，不是人数或全部需求。失业率为安省月度季调失业率的季度平均。指数以各项目 2019 Q4 = 100；同比均与一年前同一季度比较。</p><div class="quarter-table-wrap"><table><caption>安省 36 个季度的案件数与失业率</caption><thead><tr><th scope="col">季度</th><th scope="col">OW 案件</th><th scope="col">ODSP 案件</th><th scope="col">失业率</th></tr></thead><tbody id="report-quarter-table"></tbody></table></div><p><a href="https://github.com/mikuknightforever/sta313-project-docs/blob/89e0d69557336f9c86b898c37470ea705662faef/design/q1/crisis-prototype/METHODS.md" target="_blank" rel="noreferrer">数据定义、来源与解释边界</a></p></details>
-    <p>图形描述观测关系，不估计因果、覆盖率或政策成败。OW 与 ODSP 服务对象不同。</p>
+    <p>Established Q1 evidence: quarterly observations from 2017–2025, with household-income examples from two separate report snapshots, 2020 and 2024.</p>
+    <details><summary>Quarterly values and data sources</summary><p>Cases are administrative case units, not people or total need. Unemployment is the quarterly average of Ontario's monthly seasonally adjusted rates. Each program's index uses 2019 Q4 = 100; year-over-year changes compare the same quarter one year earlier.</p><div class="quarter-table-wrap"><table><caption>Ontario caseloads and unemployment · 36 quarters</caption><thead><tr><th scope="col">Quarter</th><th scope="col">OW cases</th><th scope="col">ODSP cases</th><th scope="col">Unemployment</th></tr></thead><tbody id="report-quarter-table"></tbody></table></div><p><a href="https://github.com/mikuknightforever/sta313-project-docs/blob/89e0d69557336f9c86b898c37470ea705662faef/design/q1/crisis-prototype/METHODS.md" target="_blank" rel="noreferrer">Definitions, sources and interpretation limits</a></p></details>
+    <p>The graphics describe observed relationships. They do not estimate causality, coverage or overall policy success. OW and ODSP serve different populations.</p>
   </footer>
 </main>
 </body>

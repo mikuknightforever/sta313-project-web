@@ -14,19 +14,19 @@
     function draw() { charts.adequacy($('#adequacy-chart'), selected(), { theme: 'light', reveal: 1 }); }
     function render() {
       const rows = selected();
-      $('#benchmark-year').textContent = `${year} 年度生活基准`;
+      $('#benchmark-year').textContent = `${year} annual benchmark`;
       $('#benchmark-amount').textContent = money(rows[0].threshold);
       $('#income-readout').replaceChildren(...rows.map(row => {
         const item = document.createElement('div'); item.className = 'income-item';
-        const label = document.createElement('span'); label.textContent = `${row.program} · 福利总收入`;
+        const label = document.createElement('span'); label.textContent = `${row.program} · annual welfare income`;
         const amount = document.createElement('strong'); amount.textContent = money(row.income);
         const gap = document.createElement('p');
         const gapValue = document.createElement('span'); gapValue.className = 'gap-value'; gapValue.textContent = money(row.gap);
-        gap.append('距基准还差 ', gapValue); item.append(label, amount, gap); return item;
+        gap.append(gapValue, ' below the benchmark'); item.append(label, amount, gap); return item;
       }));
       $('#annual-vintage').textContent = year === 2020
-        ? '2020 使用报告估算的阈值，并含一次性 GST/HST 补贴。这是一个独立年度快照，不能直接作为趋势上的一个点。'
-        : '2024 使用该年度报告公布的 2018 基期 MBM。与 2020 分别展示；这些比例不衡量人口覆盖率，也不用于给项目表现排名。';
+        ? '2020 uses the report’s estimated threshold and includes a one-time GST/HST top-up. This is a separate snapshot, not a directly comparable point on a trend.'
+        : '2024 uses the report’s published 2018-base MBM. The two snapshots are kept separate; these ratios do not measure population coverage or rank program performance.';
       $$('.year-control button[data-year]').forEach(button => button.setAttribute('aria-pressed', String(Number(button.dataset.year) === year)));
       root.dataset.year = String(year); draw();
     }

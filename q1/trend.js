@@ -17,7 +17,7 @@
       $('#ow-index-change').textContent = format(row.owIndex - 100) + '%';
       $('#odsp-index-change').textContent = format(row.odspIndex - 100) + '%';
       $('#index-gap').replaceChildren(document.createTextNode(Math.abs(row.owIndex - row.odspIndex).toFixed(1) + ' '));
-      const unit = document.createElement('small'); unit.textContent = '点'; $('#index-gap').append(unit);
+      const unit = document.createElement('small'); unit.textContent = 'pts'; $('#index-gap').append(unit);
       $('#pressure-value').textContent = row.unemployment.toFixed(1) + '%';
       $('#trend-quarter').value = row.quarter;
       $('#trend-range').value = rows.indexOf(row);

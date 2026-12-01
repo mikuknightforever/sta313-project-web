@@ -231,7 +231,8 @@ class StoryTests(unittest.TestCase):
         # the numeric keyframe must not keep an intermediate-state caption.
         self.page.locator('.phase-nav button[data-phase="4"]').click()
         self.page.wait_for_function('Number(document.querySelector("#story-viz").dataset.progress)===4')
-        self.assertNotIn('过渡',self.chart().locator('.story-structure-caption').text_content())
+        self.assertEqual(self.chart().locator('.story-structure-caption').text_content(),
+                         'Shared radius · color runs from zero to value')
         self.assert_geometry_equal(self.geometry(),snapshots[4])
         for phase in [6,5,4,3,2,1,0]:
             self.scroll_progress(phase)

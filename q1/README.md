@@ -18,10 +18,19 @@ documented in `DATA.md`.
 ## Entry and reading
 
 Serve the repository with `python3 static_server.py 8768`, then open
-`/teddy-door/`. The navigation's “疫情与保障” link and the final window invitation
-open a full-screen Q1 dialog. The child page has its own scrolling viewport;
-the film remains at its current position. Closing or pressing Escape returns
-focus to the entry link. Reopening retains the Q1 reading position and choices.
+`/teddy-door/`. The film and selected Q1 chapter use English throughout.
+Scrolling forward to the focused family portrait (7.8 seconds) automatically
+fades into a full-screen Q1 dialog, after that frame has actually been rendered.
+Fast scrolling across the cue docks at the portrait first. The navigation's
+“Skip to Q1” button follows the same sequence.
+
+The child page has its own scrolling viewport while the film stays at the
+portrait. Closing or pressing Escape returns to that position, restores focus,
+and allows the film to continue toward the window without immediately reopening
+Q1. Automatic entry is rearmed only after returning before the portrait approach
+(5.84 seconds). Reopening retains the Q1 reading position and choices. Reduced
+motion and video fallback use the portrait still; reduced motion also omits the
+entry animation.
 
 The same chapter can be visited directly at `/q1/`, or read without a server
 using `q1/standalone.html`. The direct web page's return link points to the
@@ -48,5 +57,8 @@ the repository's Range-capable server and Playwright/Chromium. They check
 numeric geometry and the reader/film boundary; they do not substitute for
 device-specific Safari testing.
 
-The Blender media, film timeline, and player are unchanged. This branch adds
-only Q1 resources and its entry/reader layer; Q2 and Q3 remain separate work.
+The Blender media, shot timings, and video player are unchanged. The story
+controller coordinates portrait arrival and reader pause/resume. Q2 and Q3
+remain separate work. `q1/tests/test_integration.py` exercises the real film/Q1
+boundary; the film's renderer-specific suite isolates the reader script so it
+can continue checking arbitrary seek positions and replacement media.
