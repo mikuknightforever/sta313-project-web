@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101619">
+  <meta name="description" content="A visual journey through economic pressure, Ontario social assistance caseloads, and the income gap to a basic-needs benchmark.">
+  <title>When the safety net is tested · Ontario in focus</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="data.js"></script>
+  <script defer src="charts.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#pressure">Skip to the data</a>
+  <header class="masthead">
+    <a class="wordmark" href="#opening" aria-label="Ontario in focus, back to opening"><span class="wordmark-symbol" aria-hidden="true">O<span></span></span><span>ONTARIO<span class="wordmark-sub">IN FOCUS</span></span></a>
+    <nav aria-label="Story chapters">
+      <a href="#pressure" data-nav="pressure">Pressure</a>
+      <a href="#response" data-nav="response">Response</a>
+      <a href="#enough" data-nav="enough">Enough?</a>
+    </nav>
+    <a class="source-link" href="#sources">Behind the data</a>
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
+  </header>
+  <main>
+    <section class="opening" id="opening" aria-labelledby="opening-title">
+      <div class="opening-topline"><span>A story about Ontario’s safety net</span><span>Q1 / A visual study</span></div>
+      <div class="opening-copy">
+        <h1 id="opening-title">When the<br>safety net<br>is <em>tested.</em></h1>
+        <div class="opening-aside"><span class="small-rule"></span><p>A crisis changes the economy. <br>What changes for the people <br>who need support?</p><a class="begin-link" href="#pressure">Follow the evidence <span class="scroll-mark" aria-hidden="true"></span></a></div>
+      </div>
+      <svg class="opening-landscape" id="opening-landscape" aria-hidden="true" viewBox="0 0 1440 300" preserveAspectRatio="none"></svg>
+      <div class="opening-bottom"><span>Economic pressure. Recorded cases. Income adequacy.</span><span>Ontario · 2017–2025</span></div>
+    </section>
+
+    <section class="scene pressure-scene" id="pressure" aria-labelledby="pressure-title" data-scene="pressure">
+      <div class="scene-heading reveal-item">
+        <div><p class="eyebrow">The shock</p><h2 id="pressure-title">Pressure rises.<br><em>The lines diverge.</em></h2></div>
+        <div class="headline-stat"><div class="stat-number" id="peak-value">13.0<span>%</span></div><p>Ontario’s quarterly unemployment peak<br><strong id="peak-quarter">2020 Q2</strong></p></div>
+      </div>
+      <div class="scene-intro reveal-item"><p>COVID-19 disrupted the economy. But Ontario Works and ODSP caseloads followed different paths. Look at each program against its own pre-pandemic level.</p><div class="legend"><span class="ow-key">Ontario Works</span><span class="odsp-key">ODSP</span><span class="pandemic-key">Pandemic period</span></div></div>
+      <div class="chart-wrap pressure-wrap"><svg id="pressure-chart" class="main-chart" role="img" aria-label="Ontario Works and ODSP indexed caseloads, with unemployment on an aligned time axis"></svg></div>
+      <div class="time-control">
+        <label for="pressure-quarter">Explore a quarter <output id="pressure-quarter-label" for="pressure-quarter">2020 Q2</output></label>
+        <input id="pressure-quarter" type="range" min="0" max="35" value="13" step="1" aria-describedby="pressure-help">
+        <div class="range-extents" aria-hidden="true"><span>2017</span><span>2025</span></div>
+      </div>
+      <div class="readout pressure-readout" aria-live="polite" aria-atomic="true">
+        <div><span>Ontario Works</span><strong class="ow-text" id="pressure-ow">—</strong><small>recorded cases</small></div>
+        <div><span>ODSP</span><strong class="odsp-text" id="pressure-odsp">—</strong><small>recorded cases</small></div>
+        <div><span>Unemployment</span><strong class="pressure-text" id="pressure-unemployment">—</strong><small>quarterly mean</small></div>
+        <p id="pressure-help">A case can represent one person or a family. It is not a count of everyone who needs help.</p>
+      </div>
+      <p class="chart-note">Caseload index: 2019 Q4 = 100. The lower panel uses a separate unemployment scale. Shading marks 2020 Q1–2023 Q1, the project’s pandemic classification.</p>
+    </section>
+
+    <section class="scene response-scene" id="response" aria-labelledby="response-title" data-scene="response">
+      <div class="response-copy reveal-item">
+        <p class="eyebrow">The response</p><h2 id="response-title">Same crisis.<br><em>Different paths.</em></h2>
+        <p class="section-description">If economic pressure rises, do recorded cases rise too? Follow the quarters. Watch where the two measures move together—and where they pull apart.</p>
+        <div class="segmented program-control" role="group" aria-label="Program for the response chart"><button type="button" data-program="OW" aria-pressed="true">Ontario Works</button><button type="button" data-program="ODSP" aria-pressed="false">ODSP</button></div>
+        <div class="response-moment"><p class="eyebrow" id="response-quarter-label">2020 Q2</p><h3 id="response-reading">Read the direction.</h3><div class="response-numbers"><div><span>Unemployment</span><strong id="response-unemployment">—</strong></div><div><span id="response-program-label">OW cases</span><strong id="response-cases">—</strong></div></div><p class="quiet">Both changes are relative to the same quarter one year earlier.</p></div>
+        <p class="interpretation" id="response-interpretation">Direction alone cannot tell us why cases changed, or whether support reached everyone who needed it.</p>
+      </div>
+      <div class="response-visual">
+        <div class="chart-topline"><span>A path through time</span><span id="response-program-badge">OW · 2018–2025</span></div>
+        <div class="chart-wrap response-wrap"><svg id="response-chart" class="main-chart" role="img" aria-label="Year-over-year unemployment changes versus caseload changes"></svg></div>
+        <div class="response-playback"><button type="button" id="play-path" aria-pressed="false"><span class="play-icon" aria-hidden="true"></span><span id="play-label">Play the path</span></button><label class="sr-only" for="response-quarter">Quarter on the response path</label><input id="response-quarter" type="range" min="4" max="35" value="13" step="1"><output id="response-playhead" for="response-quarter">2020 Q2</output></div>
+        <div class="moment-links" role="group" aria-label="Jump to a key quarter"><button type="button" data-quarter="2019 Q4">Before the shock</button><button type="button" data-quarter="2020 Q2">Unemployment peak</button><button type="button" data-quarter="2021 Q3">OW low point</button><button type="button" data-quarter="2023 Q2">After the window</button></div>
+        <p class="chart-note">The path connects observations in time. Its shape does not establish a causal effect or a response delay. Neither program is a control group for the other.</p>
+      </div>
+    </section>
+
+    <section class="scene enough-scene" id="enough" aria-labelledby="enough-title" data-scene="enough">
+      <div class="scene-heading reveal-item"><div><p class="eyebrow">The distance to enough</p><h2 id="enough-title">Receiving support.<br><em>Still below the line.</em></h2></div><div class="annual-controls"><span>Toronto · single-adult examples</span><div class="segmented year-control" role="group" aria-label="Annual household scenario"><button type="button" data-year="2020" aria-pressed="false">2020</button><button type="button" data-year="2024" aria-pressed="true">2024</button></div></div></div>
+      <div class="adequacy-layout">
+        <div class="adequacy-context reveal-item"><p class="section-description">How far does a year of welfare income go toward a basic-needs benchmark?</p><p>The full height is the Toronto Market Basket Measure poverty threshold. The coloured part is annual total welfare income. The open space is the gap.</p><div class="benchmark-value"><span id="benchmark-year">2024 annual benchmark</span><strong id="benchmark-amount">$29,329</strong><small>CAD · Toronto · 2018-base MBM</small></div><p class="scope-note">Two model households: a single adult considered employable (OW), and a single adult with a disability (ODSP). Both receive assistance all year, have no employment income, and rent privately.</p></div>
+        <div class="adequacy-visual"><div class="chart-wrap adequacy-wrap"><svg id="adequacy-chart" class="main-chart" role="img" aria-label="Annual welfare income compared with the Toronto poverty threshold"></svg></div><div class="income-readout" id="income-readout" aria-live="polite" aria-atomic="true"></div></div>
+      </div>
+      <div class="enough-footnotes"><p>Total welfare income includes other government transfers and tax credits, not just OW or ODSP payments. The common benchmark does not account for additional disability costs.</p><p id="annual-vintage">2020 and 2024 are separate report snapshots, not a continuous trend. The ratios do not measure how many people receive help or rank program performance.</p></div>
+    </section>
+
+    <section class="closing" aria-labelledby="closing-title">
+      <p class="eyebrow">What the evidence leaves us with</p><h2 id="closing-title">The number of cases<br>is only <em>part of the story.</em></h2>
+      <div class="closing-columns"><p>Economic pressure and recorded caseloads did not move in lockstep. In the household examples shown, annual welfare income falls below the chosen basic-needs benchmark.</p><p>These observations invite a closer look at access, other income support and living costs. They do not explain why cases changed or determine the overall success of the safety net.</p></div>
+      <a class="text-link" href="#pressure">Revisit the evidence</a>
+    </section>
+    <footer class="sources" id="sources">
+      <div class="sources-heading"><p class="eyebrow">Behind the data</p><p>Built on the project’s existing evidence.<br>A new visual study for Q1.</p></div>
+      <div class="source-grid"><div><h3>Province-wide observations</h3><p>2017 Q1–2025 Q4. Course OW and ODSP caseload files; Statistics Canada’s monthly, seasonally adjusted Ontario unemployment rates, averaged within each quarter.</p><a href="https://github.com/mikuknightforever/sta313-project-docs/tree/main/datasets/ONT-SA/selected">Course source files</a></div><div><h3>Annual household examples</h3><p>Maytree’s Welfare in Canada, 2020 and 2024 editions. Toronto single-adult scenarios and each report’s 2018-base MBM benchmark.</p><a href="https://github.com/mikuknightforever/sta313-project-docs/blob/main/design/q1/crisis-prototype/METHODS.md">Definitions and limitations</a></div></div>
+      <details class="data-details"><summary>Read the values behind the graphics</summary><div class="table-scroll" tabindex="0" role="region" aria-label="Quarterly data table"><table><caption>Ontario quarterly observations. Cases rounded for display; calculations use original values.</caption><thead><tr><th scope="col">Quarter</th><th scope="col">OW cases</th><th scope="col">ODSP cases</th><th scope="col">Unemployment</th><th scope="col">OW YoY</th><th scope="col">ODSP YoY</th></tr></thead><tbody id="quarter-table"></tbody></table></div><div class="table-scroll" tabindex="0" role="region" aria-label="Annual income data table"><table><caption>Annual Toronto model scenarios. CAD. Separate publication snapshots.</caption><thead><tr><th scope="col">Year</th><th scope="col">Program</th><th scope="col">Total income</th><th scope="col">MBM</th><th scope="col">Ratio</th><th scope="col">Gap</th></tr></thead><tbody id="annual-table"></tbody></table></div></details>
+      <div class="footer-bottom"><span>ONTARIO IN FOCUS / STA313</span><span>Q1 · Visual exploration · Not a final selection</span><a href="#opening">Back to the opening</a></div>
+    </footer>
+  </main>
+  <p id="load-error" class="load-error" role="alert" hidden>The data could not be loaded. Please keep all preview files together and reload the page.</p>
+  <noscript><p class="load-error">Enable JavaScript to explore the charts. The source and method links below remain available.</p></noscript>
+</body>
+</html>

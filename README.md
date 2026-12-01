@@ -4,6 +4,12 @@
 
 `teddy-door/` 已接入用户提供的 15 秒 Blender 成片（1080p、25 fps），滚动沿“客厅 → 桌面地图 → 退回 → 全家福 → 退回 → 窗户停止”推进。网页使用短关键帧间隔的播放版，手机完整显示横版画面。启动静态服务后访问 `/teddy-door/`；Mac 可双击 `Preview-Safari.command`。素材替换只需修改 `teddy-door/playback-config.js` 和媒体文件，详见 [播放页面与素材替换说明](teddy-door/README.md)。下方四条技术路线 Demo 保持独立。
 
+## Q1 数据章节
+
+动画页及 Q1 的展示文案均为英文。向下滚动至全家福聚焦画面（约 7.8 秒）后，页面自动淡入全屏 Q1 阅读层；顶部的 “Skip to Q1” 也会先定位到该画面，再进入 Q1。三图依次采用修改后的指数差异面积图、带同比径向刻度的连续圆形树、电影感收入与 MBM 缺口图。阅读层独立滚动，关闭后返回全家福，可继续后面的镜头，且不会立即重复进入；回退至靠近全家福之前才会重新启用自动入场。再次打开保留阅读位置与选择。也可直接访问 `/q1/`，或下载 `q1/standalone.html` 离线查看三图。构建与测试见 [Q1 接入说明](q1/README.md)。
+
+此前的 [`q1-cinematic/`](q1-cinematic/README.md) 作为设计探索归档保留；当前选定并接入动画的版本位于 [`q1/`](q1/README.md)。
+
 本仓库是 STA313 小组项目的网页代码仓库，当前保留四种建站路线的 Demo，另将四套新配色一起呈现为八个展示项，供比较、选型与后续开发。尚未选定最终框架，也未发布最终项目网站。
 
 This repository holds the STA313 project's website source. The current version contains four working routes plus four palette alternatives, presented as eight gallery entries; the final framework and project website have not yet been finalized.
