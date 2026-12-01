@@ -10,11 +10,11 @@
 <script src="../shared/chapter-bridge.js"></script>
 <link rel="stylesheet" href="q3.css">
 <link rel="stylesheet" href="regions.css">
+<link rel="stylesheet" href="continuation.css">
+<script defer src="continuation.js"></script>
 </head>
 <body data-layout="tiles" data-story="regions">
-<div class="page">
-
-
+<div id="regional-legacy" hidden aria-hidden="true">
   <header class="q3-head">
     <p class="eyebrow">Part 3 of 3 · Ontario Works (OW) only · Quarterly, 2003 Q1 – 2026 Q1 · with local unemployment rates from 2011</p>
     <h1>How long have Ontario Works cases been open, and where is the long-term share highest?</h1>
@@ -73,23 +73,23 @@
     </figure>
   </section>
 
-  <!-- ============ STEP 2 · Regions ============ -->
-  <section class="block" id="s2">
-    <div class="block-head">
-      <span class="step-no">2</span>
-      <div><h2>Regions: where is the long-term share higher than Ontario's, and does that last?</h2>
-      <p class="sub">Choose a period, then click a CMA to explore its details.</p></div>
-    </div>
-
-    <div class="period-panel" role="group" aria-label="Period for Step 2">
+<div id="cards"></div>
+</div>
+<main class="page" id="regional-journey">
+  <section class="regional-stage" id="regional-stage" data-scene="map" aria-label="Regional evidence">
+    <header class="regional-heading"><h2 id="regional-scene-title" aria-live="polite">Regions: where is the long-term share higher than Ontario's, and does that last?</h2></header>
+    <div class="period-panel" role="group" aria-label="Period for all regional views">
       <div class="toolbar tight">
         <div class="seg" id="periodSeg" role="group" aria-label="Period"></div>
         <span class="hint" id="periodNow"></span>
       </div>
-      <p class="strip-label">Ontario long-term share, 2003–2026. Drag across the strip to choose any range of quarters; The map and CMA details follow it.</p>
+      <p class="strip-label">Ontario long-term share, 2003–2026. Drag across the strip to choose any range of quarters; The map, ranking and unemployment comparison follow it.</p>
       <div class="chart" id="periodStrip"></div>
     </div>
 
+    <div class="regional-scene-stack" id="regional-scene-stack">
+      <section class="regional-scene" data-scene="map" aria-label="Regional map">
+        <div class="scene-content">
     <figure class="fig" id="fig2">
       <figcaption><b>Figure 2a.</b> Long-term share compared with Ontario, <span id="f2Period">selected period</span></figcaption>
       <div class="toolbar tight block-tools"><span class="lab-t">View</span><div class="seg" id="viewSeg" role="group" aria-label="View"></div><button type="button" class="ghost" id="turnBtn" aria-label="Turn the blocks 90 degrees">Turn 90°</button><span class="lab-t">Shape</span><div class="seg" id="shapeSeg" role="group" aria-label="Shape"></div></div>
@@ -105,9 +105,13 @@
       <p class="takeaway" id="mapTakeaway"></p>
     </figure>
 
-    <figure class="fig">
+        </div>
+      </section>
+      <section class="regional-scene" data-scene="ranking" aria-label="Regional ranking" aria-hidden="true" inert>
+        <div class="scene-content">
+    <figure class="fig ranking-figure">
         <figcaption><b>Figure 3.</b> Long-term share <span id="f3Period">in the selected period</span></figcaption>
-        <div class="toolbar tight">
+        <div class="toolbar tight ranking-topline">
           <label class="sel">Sort by
             <select id="sortSel">
               <option value="share">Long-term share</option>
@@ -115,46 +119,44 @@
               <option value="name">Name</option>
             </select>
           </label>
-          <button type="button" class="ghost" id="tableBtn" aria-expanded="false">Show as table</button>
+          <button type="button" class="ghost" id="tableBtn" aria-expanded="false" hidden>Show as table</button>
         </div>
         <div class="chart" id="f3"></div>
-        <p class="note">The axis rescales with the period. Dot = share for the whole period (all long-term cases ÷ all cases across its quarters); its colour is the Figure 2a top colour (long-term share minus Ontario's, same five classes). Line = lowest to highest single quarter. Smaller CMAs swing more from quarter to quarter.</p>
+        <p class="note chart-footnote">Dot: long-term cases ÷ all cases over the selected period. Line: lowest–highest quarterly share. Colour: difference from Ontario; axis rescales.</p>
         <div id="tableWrap" hidden></div>
     </figure>
 
-    <!-- V3: Figure 5 laid out after the group's mock-up (scatter left; rank correlation by period and takeaway right) -->
-    <div class="ctx-head">
-      <h3>Background check: does unemployment align with long-term OW patterns?</h3>
-      <p class="sub">Local unemployment may be related to difficulty leaving assistance. This section checks whether unemployment is a consistent indicator of regional differences in long-term Ontario Works (OW) case shares. The analysis is descriptive and does not establish causation. Hover, tap or Tab to a dot to preview that CMA in Figure 2b; click it to select it everywhere.</p>
-    </div>
+        </div>
+      </section>
+      <section class="regional-scene" data-scene="context" aria-label="Unemployment comparison" aria-hidden="true" inert>
+        <div class="scene-content">
     <div class="two-col f5-grid">
-      <figure class="fig">
+      <figure class="fig scatter-figure">
         <figcaption><b>Figure 5.</b> Unemployment rate and long-term OW case share by CMA, <span id="f5aPeriod">selected period</span></figcaption>
         <div class="chart" id="f5a"></div>
         <p class="note" id="f5aNote"></p>
       </figure>
       <div class="fig stab-panel">
-        <h3 class="stab-h">How stable is the relationship?</h3>
+        <h3 class="stab-h stability-title">How stable is the relationship?</h3>
         <p class="stab-sub">Spearman rank correlation across the 15 CMAs</p>
         <div id="f5stab"></div>
         <div class="take-box" role="note"><h4><span class="take-i" aria-hidden="true">i</span>Takeaway</h4><p id="f5take"></p></div>
       </div>
     </div>
-  </section>
-
-  <!-- ============ STEP 3 · Takeaways ============ -->
-  <section class="block" id="s3">
-    <div class="block-head">
-      <span class="step-no">3</span>
-      <div><h2>What this supports, and what it does not</h2></div>
+        </div>
+      </section>
     </div>
-    <div class="cards" id="cards"></div>
-    <p class="source">Sources: Government of Ontario, Ontario Works case characteristics (STA313 course data snapshot); Statistics Canada, <a href="https://doi.org/10.25318/1410045901-eng">Table 14-10-0459-01</a>. Descriptive comparisons only.</p>
+    <svg id="entity-transition" class="entity-transition" aria-hidden="true"><defs><clipPath id="entity-clip"><rect id="entity-clip-rect"/></clipPath></defs><g id="entity-glyphs" clip-path="url(#entity-clip)"></g></svg>
+    <footer class="regional-footer">
+      <button type="button" id="previous-scene" disabled>Previous view</button>
+      <div class="reading-track" aria-hidden="true"><i id="reading-progress"></i></div>
+      <span id="regional-scroll-hint">Scroll to compare the regions</span>
+      <button type="button" id="next-scene">Compare regional ranks</button>
+    </footer>
+    <p class="load-status" id="regional-load-status" role="status">Preparing the regional charts…</p>
   </section>
-
-</div>
+</main>
 <div class="tip" id="tip" role="tooltip" hidden></div>
-
 <script src="assets/d3.v7.min.js"></script>
 <script src="assets/iso-blocks.js"></script>
 <script src="q3.js"></script>

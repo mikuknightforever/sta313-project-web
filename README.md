@@ -17,10 +17,12 @@ directly to the selected object. Reopening a chapter retains its current page,
 reading position, and selections during the visit. At Q3, closing returns to
 the final window frame.
 
-Q3 currently contains the main branch's window/question introduction, duration
-chart, paper transition, and regional map. It is a chapter in progress. The
-additional material in the docs repository's `kunjing/q3-scroll-design` branch
-has not been imported; selected parts can extend this chapter later.
+Q3 keeps the existing question, duration chart, paper transition, and regional
+map. From the map onward, the Kunjing design continues into regional dot-and-range
+rankings and an unemployment comparison with cross-period rank correlations.
+The same selected area and time range carry through these views. See
+[Q3 continuation provenance](q3-final/CONTINUATION.md) for the source and
+integration boundary.
 
 Use `main` as the shared integration and preview source. Start chapter work on
 branches from `main` and target pull requests back to `main`, so later Q1, Q2,
@@ -76,6 +78,7 @@ Browser checks require Python Playwright, Chromium, and the root server above:
 python3 q1/tests/test_story.py
 python3 q1/tests/test_integration.py
 python3 teddy-door/tests/test_playback.py
+python3 q3-final/tests/test_continuation.py
 ```
 
 The chapter tests exercise the real film/reader boundary. The film-only suite

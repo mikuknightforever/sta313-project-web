@@ -1,6 +1,6 @@
-# Q3 final · Window story
+# Q3 · Window story and regional continuation
 
-A standalone page based on Q3interaction1.docx, with a window opening, Figure 1a (duration mix), Figure 1b (long-term share), and the regional Figure 2 chapter.
+A chapter based on Q3interaction1.docx, with the existing window opening, Figure 1a (duration mix), Figure 1b (long-term share), and regional map, followed by Kunjing’s regional ranking and unemployment comparison.
 
 From the web repository root, run `python3 -m http.server 8766 --bind 127.0.0.1` and open `http://127.0.0.1:8766/q3-final/`. Serve the repository root so the shared chapter bridge is available too.
 
@@ -13,9 +13,10 @@ that final frame. The reader keeps this chapter's state, including the regional
 view and filters, when reopened. Direct visits retain the original opening
 sequence described below.
 
-This is the existing main-branch Q3 foundation, not a completed combination
-with `kunjing/q3-scroll-design`. Selected content from that prototype can extend
-it in a later change.
+The integration boundary is the transition out of the map. The original
+opening, time charts, paper transition, and map remain the foundation; the
+following ranking and unemployment views use the selected Kunjing design.
+See [continuation provenance and definitions](CONTINUATION.md).
 
 ## Standalone opening
 
@@ -29,9 +30,44 @@ The compact chart panel reads the existing Ontario OW CSV directly. It includes 
 
 “Explore regional differences” continues Figure 1 into Figure 2. The four actual SVG bands split into paper strips, rotate and regroup into the filled-map silhouettes. The planar map then interpolates to the existing relief projection; its height and five difference colours use the original CMA calculations. The transition is explicitly narrative, not a mapping of quarterly values to regions. Reduced-motion users go directly to the completed map.
 
-`regions.html` hosts the bundled regional renderer in a same-origin frame, with a story-only stylesheet and API gated by `data-story="regions"`. The original prototype in the docs repository retains its controls. The story offers only the filled map, period presets/range selection, and CMA details. Selection smoothly makes room for the detail panel; on narrow screens the details appear below the map. Closing details restores the centered map. The existing shared state continues to carry the selected CMA for the original linked analyses.
+`regions.html` hosts the bundled regional renderer in a same-origin frame, with a story-only stylesheet and API gated by `data-story="regions"`. The original prototype in the docs repository retains its controls. The map retains its period presets/range selection and CMA details. Selection smoothly makes room for the detail panel; on narrow screens the details appear below the map. Closing details restores the centered map. The same data state now carries the period, selected CMA, and sorting into the continuation.
 
-The illustrative land partitions are not census boundaries. The 14 mainland areas and separate Thunder Bay inset retain the original labels and real CMA values. Exact census boundaries, other map modes, and Figures 3/5 are not exposed in this chapter.
+The illustrative land partitions are not census boundaries. The 14 mainland areas and separate Thunder Bay inset retain the original labels and real CMA values. The retained map uses the filled illustrative regions. Its existing geometry and statistical encodings remain unchanged.
+
+## After the map
+
+Continue downward from the regional map into the ranked dot-and-range chart,
+then into the unemployment comparison. The Kunjing transition follows each
+CMA by its code: a map shape becomes that CMA's ranking dot, and the dot moves
+into the scatterplot. Scrolling back reverses the correspondence. Longer scene
+content scrolls internally before moving to the next view. Reduced motion uses
+completed views without the animated morph.
+
+The ranking dot represents the pooled long-term share over the selected period;
+its horizontal line shows the lowest and highest quarterly shares. It is not a
+time-series line. The next view compares unemployment and long-term share over
+their common quarters and shows fixed before/during/after-pandemic Spearman
+correlations. The interpretation remains descriptive, without a causal claim.
+
+The regional iframe has a stable viewport height, with its own scene scrolling;
+the parent no longer sizes it from the child's multi-screen scroll track. Return
+to Ontario over time remains available. Closing and reopening the film reader
+keeps the current regional scene and choices.
+
+## Validation
+
+With the repository's Range server running on port 8768 and Python Playwright
+plus Chromium installed:
+
+```sh
+python3 q3-final/tests/test_continuation.py
+```
+
+The focused suite checks actual CMA path correspondence and reverse movement,
+period/selection/sort retention, data against CSV calculations, the pre-2011
+empty unemployment view, responsive and reduced-motion layouts, and the film
+reader's pause/resume and return behavior. The existing unified-reader suite
+also exercises the full film journey and Q3 entry/exit.
 
 ## Submission
 
