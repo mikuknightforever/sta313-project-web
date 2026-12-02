@@ -1,0 +1,14 @@
+:root { color-scheme: light; }
+[data-inline="true"] .page > p,
+[data-inline="true"] .q-head,
+[data-inline="true"] .defs,
+[data-inline="true"] #explore > .block-head { display: none; }
+[data-inline="true"] body { background: var(--page); }
+[data-inline="true"] .page { max-width: none; padding: 0 2px 24px; }
+[data-inline="true"] #explore { border: 0; margin-top: 0; padding-top: 0; }
+[data-inline="true"] .map-grid {
+  grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr);
+}
+@media (max-width: 1000px) {
+  [data-inline="true"] .map-grid { grid-template-columns: minmax(0, 1fr); }
+}

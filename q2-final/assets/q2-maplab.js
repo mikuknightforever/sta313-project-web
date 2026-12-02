@@ -208,7 +208,12 @@
     syncs.push(Q2.seg("#momentSeg", MOM, m => m.label, m => S.t === m.t, m => { stop(); setT(m.t); }));
     if (document.getElementById("modeSeg")) syncs.push(Q2.seg("#modeSeg", (V.modes || []).map(m => MODES[m]), m => m.label, m => S.mode === m.id, m => { S.mode = m.id; render(); }));
     if (!A.chartOnly) syncs.push(Q2.seg("#ruleSeg", RULES, r => r.label, r => S.rule === r.id, r => { S.rule = r.id; render(); }));
-    const sl = document.getElementById("tSlider"); sl.max = NT - 1;
+    const sl = document.getElementById("tSlider");
+    if (!sl) {
+      buildYearScroll();
+      return;
+    }
+    sl.max = NT - 1;
     let sliderFrame;
     sl.addEventListener("input", () => {
       stop();
@@ -224,6 +229,42 @@
       });
     });
     document.getElementById("playBtn").addEventListener("click", () => (S.timer ? stop() : play()));
+  }
+
+  function buildYearScroll() {
+    const host = document.getElementById("fig1");
+    const previous = document.getElementById("previousYear");
+    const next = document.getElementById("nextYear");
+    const change = direction => setT(S.t + direction * 4);
+    previous.addEventListener("click", () => change(-1));
+    next.addEventListener("click", () => change(1));
+    let distance = 0, lastWheel = 0, lastChange = 0;
+    host.addEventListener("wheel", event => {
+      if (event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+      const direction = Math.sign(event.deltaY);
+      if (!direction || (direction < 0 && S.t === 0) || (direction > 0 && S.t === NQ - 1)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      const now = performance.now();
+      if (now - lastWheel > 180 || Math.sign(distance) !== direction) distance = 0;
+      lastWheel = now;
+      distance += event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1);
+      if (Math.abs(distance) < 60 || now - lastChange < 120) return;
+      lastChange = now;
+      distance = 0;
+      change(direction);
+    }, { passive: false });
+    host.addEventListener("keydown", event => {
+      if (event.target !== host) return;
+      const direction = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key];
+      if (direction) {
+        event.preventDefault();
+        change(direction);
+      } else if (event.key === "Home" || event.key === "End") {
+        event.preventDefault();
+        setT(event.key === "Home" ? 0 : NQ - 1);
+      }
+    });
   }
   function legend() {
     const sw = (v, c) => `<svg width="14" height="14"><rect width="14" height="14" rx="2" style="fill:var(--${v}${c});stroke:var(--ring)"/></svg>`;
@@ -257,17 +298,26 @@
     S.timer = setTimeout(step, 0); btn();
   }
   function stop(done) { if (S.timer) { clearTimeout(S.timer); S.timer = null; document.body.dataset.play = done ? "done" : "paused"; } btn(); }
-  function btn() { document.getElementById("playBtn").textContent = S.timer ? "Pause" : S.t >= NT - 1 ? "Replay" : "Play"; }
+  function btn() {
+    const button = document.getElementById("playBtn");
+    if (button) button.textContent = S.timer ? "Pause" : S.t >= NT - 1 ? "Replay" : "Play";
+  }
   window.ChapterBridge?.onActiveChange(active => { if (!active) stop(); });
   function nowText() {
     const t = S.t, sl = document.getElementById("tSlider");
-    sl.value = t; sl.setAttribute("aria-valuetext", `${LAB[t]}, ${phaseOf(t)}`);
+    if (sl) {
+      sl.value = t; sl.setAttribute("aria-valuetext", `${LAB[t]}, ${phaseOf(t)}`);
+    } else {
+      document.getElementById("previousYear").disabled = t === 0;
+      document.getElementById("nextYear").disabled = t === NQ - 1;
+    }
     document.getElementById("tNow").innerHTML = `<b>${LAB[t]}</b> · ${phaseOf(t)}${isOut(t) ? '<span class="tag">projection</span>' : ""}`;
     document.getElementById("f1Title").textContent = (V.fig1.title ? V.fig1.title(A) : (S.mode === "yoy"
       ? `Change in each CMA's gap against a year earlier, ${LAB[t]}` : `Gap between the ODSP and OW single-person shares in each CMA, ${LAB[t]}`)) +
       (isOut(t) && !V.fig1.title ? ` (outlook, ${ruleOf().label.toLowerCase()} rule)` : "");
   }
   function tBar() {
+    if (!document.getElementById("tBar")) return;
     const w = Q2.W("tBar"), h = 30, pad = 8, x = d3.scaleLinear().domain([0, NT - 1]).range([pad, w - pad]);
     const svg = Q2.svgIn("tBar", w, h, `Timeline: ${LAB[0]} to ${LAB[NQ - 1]}` + (A.chartOnly ? "" : `, outlook to ${LAB[NT - 1]}`));
     svg.append("defs").append("pattern").attr("id", "bhatch").attr("width", 5).attr("height", 5).attr("patternUnits", "userSpaceOnUse").attr("patternTransform", "rotate(45)")

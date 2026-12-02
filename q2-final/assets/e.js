@@ -15,10 +15,10 @@
   const ent = id => DATA.ALL.find(e => e.id === id);
 
   window.Q2Scroll = { start };
-  function start({ data, explorerHref } = {}) {
+  function start({ data, explorerHref, inlineExplorer = false } = {}) {
     return (data || Q2.load("../")).then(d => {
       DATA = d; F = d.F; D = cloudFacts();
-      if (!explorerHref) {
+      if (!explorerHref && !inlineExplorer) {
         S.i1 = Q2.N - 1;
         window.__facts = F; window.__d = D;
         const U = new URLSearchParams(location.search);
@@ -32,10 +32,10 @@
         Q2.onResize(() => { L1 = null; render(); });
       }
       if (document.getElementById("story")) {
-        scInit(explorerHref);
+        scInit(explorerHref, inlineExplorer);
         window.addEventListener("resize", scResize);
       }
-      if (!explorerHref) {
+      if (!explorerHref && !inlineExplorer) {
         if (location.hash === "#explore") document.getElementById("explore").scrollIntoView();
         document.body.dataset.ready = "1";
       }
@@ -429,10 +429,28 @@
   const SC = { k: 0, L: null, ob: null, lock: 0, margin: null, compact: false };
   const GAPSC = k => k === 4 || k === 5;
 
-  function scInit(explorerHref) {
-    SC.compact = Boolean(explorerHref);
-    d3.select("#scSteps").selectAll("div.step").data(SCN).join("div").attr("class", "step").attr("data-scene", (d, k) => k)
-      .html((d, k) => `<div class="step-card"><p class="snum">Scene ${k + 1} of ${SCN.length}</p>${explorerHref ? shortStep(k, explorerHref) : stepText(k)}</div>`);
+  function gapHighlights(k) {
+    if (k === 5) {
+      const most = d3.greatest(F.phase, p => p.during);
+      const least = d3.least(F.phase, p => p.during);
+      return [
+        { e: most.e, tone: "best", label: "Most narrowed", narrowed: most.during },
+        { e: least.e, tone: "worst", label: least.during < 0 ? "Most widened" : "Least narrowed", narrowed: least.during }
+      ];
+    }
+    return [
+      { e: F.top.e, tone: "best", label: "Most narrowed", narrowed: F.top.nar },
+      { e: F.least.e, tone: "worst", label: "Least narrowed", narrowed: F.least.nar }
+    ];
+  }
+
+  function scInit(explorerHref, inlineExplorer) {
+    SC.compact = Boolean(explorerHref || inlineExplorer);
+    d3.select("#scSteps").selectAll("div.step").data(inlineExplorer ? SCN.slice(0, 6) : SCN).join("div").attr("class", "step").attr("data-scene", (d, k) => k)
+      .html((d, k) => `<div class="step-card"><p class="snum">Scene ${k + 1} of ${SCN.length}</p>${SC.compact ? shortStep(k, explorerHref) : stepText(k)}</div>`);
+    document.getElementById("showContext")?.addEventListener("change", event => {
+      document.getElementById("story").dataset.context = String(event.target.checked);
+    });
     d3.select("#scChips").selectAll("button").data(SCN).join("button").attr("type", "button").text((d, k) => k + 1)
       .attr("aria-label", (d, k) => `Scene ${k + 1}: ${d.label}`).attr("title", d => d.label)
       .on("click", (ev, d) => {
@@ -458,13 +476,18 @@
       if (Date.now() < SC.lock) return;
       ents.forEach(e => { if (e.isIntersecting) scGo(+e.target.dataset.scene); });
     }, { rootMargin: margin });
-    document.querySelectorAll("#scSteps .step").forEach(s => SC.ob.observe(s));
+    document.querySelectorAll("#scSteps .step, .explore-section[data-scene]").forEach(s => SC.ob.observe(s));
   }
   function scResize() { scLayout(); scGo(SC.k, true); scObserve(); }
 
   function shortStep(k, explorerHref) {
     const { a, z, g0, g1 } = F.ont;
     const { first, last } = D;
+    if (k === 4 || k === 5) {
+      const [most, least] = gapHighlights(k);
+      const describe = item => `<span class="focus-${item.tone}"><b>${item.e.name}</b></span> ${item.narrowed < 0 ? "widened" : "narrowed"} by ${fmt.pp(Math.abs(item.narrowed))}`;
+      return `<h3>${k === 4 ? "The gaps converged" : "The pandemic changed the pattern"}</h3><p>${k === 4 ? "Across the whole period" : "During the pandemic"}, ${describe(most)}, the largest narrowing. ${describe(least)}, the ${least.label.toLowerCase().replace("most widened", "largest widening").replace("least narrowed", "smallest narrowing")}.</p><p class="context-note">The pale band spans all 15 CMAs. The dashed grey line is Ontario.</p>`;
+    }
     return [
       `<h3>Start with Ontario</h3><p>In ${a.label}, ${fmt.pct(a.sow)} of OW cases and ${fmt.pct(a.sod)} of ODSP cases were single people without children.</p>`,
       `<h3>OW rose faster</h3><p>By ${z.label}, Ontario’s gap had narrowed from ${fmt.pp(g0)} to ${fmt.pp(g1)}.</p>`,
@@ -514,8 +537,8 @@
       `Ontario as a whole, every quarter ${a.label} – ${z.label}; hatched band = the gap`,
       "Every CMA, every year (first quarter): OW shares (blue) and ODSP shares (orange); thin lines = Ontario as a whole",
       "Every CMA, every year: the black lines join the median CMA's share in each year (solid = OW, dashed = ODSP)",
-      "Every CMA's gap (ODSP share − OW share), every quarter; dashed = Ontario; grey area = lowest to highest CMA gap",
-      "Every CMA's gap, every quarter, with the pandemic highlighted; dashed = Ontario",
+      "Gap in percentage points. Teal = most narrowed; purple = least narrowed over the full period. Pale band = CMA range; dashed grey = Ontario.",
+      "Gap in percentage points. Teal = most narrowed; purple = most widened during the pandemic. Pale band = CMA range; dashed grey = Ontario.",
       "Every CMA, every year (first quarter): OW shares (blue) and ODSP shares (orange)"][k];
   }
 
@@ -523,7 +546,7 @@
     const host = document.getElementById("scChart");
     d3.select(host).selectAll("*").remove();
     const w = host.clientWidth, h = Math.max(240, host.clientHeight), n = w < 560;
-    const m = { t: 24, r: n ? 90 : 132, b: 26, l: n ? 34 : 50 }, iw = w - m.l - m.r, ih = h - m.t - m.b;
+    const m = { t: 24, r: n ? 100 : 174, b: 26, l: n ? 34 : 50 }, iw = w - m.l - m.r, ih = h - m.t - m.b;
     const x = d3.scaleBand().domain(YEARS).range([0, iw]).paddingInner(0.04).paddingOuter(0.02);
     const xc = i => x(i) + x.bandwidth() / 2, f0 = Q2.QS[YEARS[0]].date;
     const xt = dt => xc(YEARS[0]) + (dt.getFullYear() - f0.getFullYear() + (dt.getMonth() - f0.getMonth()) / 12) * x.step();
@@ -621,14 +644,17 @@
     scLab(A[4], L.xt(Q2.QS[Q2.N - 1].date), L.yG(e1.lo) + 18, `${fmt.f1(e1.lo)}–${fmt.f1(e1.hi)} pp`, "b", "end");
     const endLabels = (grp, ents, second) => {
       const ys = dodge(ents.map(e => L.yG(e.rows[Q2.N - 1].gap)), 30, 8, L.ih - 24);
-      ents.forEach((e, j) => { const t = scLab(grp, L.iw + 10, ys[j] - 3, L.n ? e.short.split("–")[0] : e.short, "b"); t.append("tspan").attr("x", L.iw + 10).attr("dy", "1.2em").style("font-weight", 400).text(second(e)); });
+      ents.forEach((e, j) => { const t = scLab(grp, L.iw + 10, ys[j] - 3, L.n ? e.short.split("–")[0] : e.short, "b " + (j === 0 ? "best" : "worst")).attr("data-id", e.id); t.append("tspan").attr("x", L.iw + 10).attr("dy", "1.2em").style("font-weight", 400).text(second(e)); });
     };
     endLabels(A[4], [F.top.e, F.least.e], e => { const s = Q2.sum(e, 0, Q2.N - 1); return `${fmt.f1(s.g0)} → ${fmt.f1(s.g1)}`; });
     // scene 6: the pandemic, and the CMAs whose gap widened during it (markers at its first and last quarter)
     scLab(A[5], L.xt(Q2.COVID[0]) + 3, 12, "Pandemic", "b");
-    const dw = F.durWiden.map(p => p.e), s1 = F.segs[1];
-    endLabels(A[5], dw, e => `${fmt.spp(-F.durWiden.find(p => p.e === e).during)} pp${L.n ? "" : " (pandemic)"}`);
-    dw.forEach(e => [s1.a, s1.b].forEach(i => A[5].append("circle").attr("class", "sc-mark").attr("cx", L.xt(Q2.QS[i].date)).attr("cy", L.yG(e.rows[i].gap)).attr("r", 3.5)));
+    const pandemic = gapHighlights(5), s1 = F.segs[1];
+    endLabels(A[5], pandemic.map(p => p.e), e => {
+      const item = pandemic.find(p => p.e === e);
+      return `${item.narrowed < 0 ? "+" : "−"}${fmt.pp(Math.abs(item.narrowed))}`;
+    });
+    pandemic.forEach(({ e, tone }) => [s1.a, s1.b].forEach(i => A[5].append("circle").attr("class", "sc-mark " + tone).attr("cx", L.xt(Q2.QS[i].date)).attr("cy", L.yG(e.rows[i].gap)).attr("r", 3.5)));
     scGo(SC.k, true);
   }
 
@@ -673,8 +699,14 @@
     // medians
     tr(g.select(".sc-med")).style("opacity", k === 3 ? 1 : 0);
     // gap lines: after the dots have collapsed onto them
-    const hl = k === 4 ? [F.top.e.id, F.least.e.id] : k === 5 ? F.durWiden.map(p => p.e.id) : [];
-    g.selectAll("path.sc-gl.c").classed("hl", function () { return hl.includes(this.dataset.id); }).filter(function () { return hl.includes(this.dataset.id); }).raise();
+    const focus = gapK ? gapHighlights(k) : [];
+    g.selectAll("path.sc-gl.c")
+      .classed("hl", e => focus.some(p => p.e.id === e.id))
+      .classed("best", e => focus.some(p => p.e.id === e.id && p.tone === "best"))
+      .classed("worst", e => focus.some(p => p.e.id === e.id && p.tone === "worst"))
+      .filter(e => focus.some(p => p.e.id === e.id)).raise();
+    const context = document.querySelector(".story-context");
+    if (context) context.hidden = !gapK;
     tr(g.select(".sc-gaps")).delay(k === 4 && T ? Math.round(T * 0.9) : 0).style("opacity", gapK ? 1 : 0);
     tr(g.select(".sc-env")).style("opacity", k === 4 ? 1 : k === 5 ? 0.5 : 0);
     // annotations of this scene only

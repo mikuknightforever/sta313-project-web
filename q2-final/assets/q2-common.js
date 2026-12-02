@@ -260,14 +260,9 @@
     sync(); return sync;
   }
   function themeButton(onChange) {
+    document.documentElement.dataset.theme = "light";
     const tb = document.getElementById("themeBtn");
-    const dark = () => (document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark";
-    const lab = () => (tb.textContent = dark() ? "Light theme" : "Dark theme");
-    const t = new URLSearchParams(location.search).get("theme");
-    if (t) document.documentElement.dataset.theme = t;
-    if (!tb) return;
-    tb.onclick = () => { document.documentElement.dataset.theme = dark() ? "light" : "dark"; lab(); onChange && onChange(); };
-    lab();
+    if (tb) tb.hidden = true;
   }
   function onResize(fn) {
     let lastW = document.querySelector(".page").clientWidth, t;

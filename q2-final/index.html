@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -22,16 +22,11 @@
     </header>
 
     <section id="map" aria-label="Regional map">
-      <div class="time-panel" role="group" aria-label="Quarter">
-        <div class="toolbar tight">
-          <button type="button" class="ghost" id="playBtn">Play</button>
-          <div class="seg" id="momentSeg" role="group" aria-label="Key quarters"></div>
-        </div>
-        <div class="slider-row">
-          <input type="range" id="tSlider" min="0" value="0" step="1" aria-label="Quarter">
-          <div class="chart" id="tBar"></div>
-        </div>
-        <p class="now" id="tNow"></p>
+      <div class="map-year-controls" id="map-year-controls" role="group" aria-label="Map year">
+        <button type="button" class="ghost" id="previousYear">Previous year</button>
+        <p class="now" id="tNow" aria-live="polite"></p>
+        <button type="button" class="ghost" id="nextYear">Next year</button>
+        <p class="year-hint" id="yearHint">Scroll over the blocks to change year. Down moves forward, up moves back. Use the buttons or arrow keys too.</p>
       </div>
       <div class="toolbar" role="group" aria-label="Treemap view">
         <div class="seg" id="viewSeg"></div>
@@ -39,7 +34,7 @@
       </div>
       <div class="map-runway">
         <div class="map-slide">
-          <figure class="fig" id="fig1">
+          <figure class="fig" id="fig1" tabindex="0" aria-describedby="yearHint">
             <figcaption id="f1Title"></figcaption>
             <div class="key" id="f1Key"></div>
             <button type="button" class="ghost map-assembly-button" aria-controls="f1" hidden>Play map assembly</button>
@@ -59,6 +54,7 @@
     <section class="block story-slide" id="story-title" aria-label="Caseload gap over time" tabindex="-1">
       <div class="scrolly" id="story">
         <div class="sc-graphic" id="scG">
+          <label class="story-context" hidden><input type="checkbox" id="showContext"> Show other CMA lines</label>
           <div class="sc-chart chart" id="scChart"></div>
           <p class="sc-cap" id="scCap"></p>
         </div>
@@ -66,6 +62,11 @@
       </div>
     </section>
 
+    <section class="explore-section step" id="explore" data-scene="6" aria-labelledby="exploreTitle">
+      <p class="eyebrow">Scene 7 of 7</p>
+      <h2 id="exploreTitle">Explore every CMA and any period</h2>
+      <iframe id="explorerFrame" src="explorer/?inline=1#explore" title="Explore OW and ODSP single-person shares" data-chapter-child="q2"></iframe>
+    </section>
   </main>
   <div class="tip" id="tip" role="tooltip" hidden></div>
   <script src="assets/vendor/d3.v7.min.js"></script>
@@ -74,10 +75,11 @@
   <script src="assets/iso-blocks.js"></script>
   <script src="assets/q2-blocks.js?v=quarter-motion"></script>
   <script src="assets/e.js"></script>
+  <script src="assets/inline-explorer.js"></script>
   <script>
     const data = Q2.load("./");
     MapLab.start(Q2Blocks("treemap", { animateQuarters: true }), { data, chartOnly: true });
-    Q2Scroll.start({ data, explorerHref: "explorer/#explore" });
+    Q2Scroll.start({ data, inlineExplorer: true });
   </script>
 </body>
 </html>
