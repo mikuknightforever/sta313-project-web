@@ -104,7 +104,9 @@
     }
     if (!active.loaded || active.failed) load(active);
     showStatus(active);
-    if (!reduced.matches) transitionTimer = setTimeout(finishTransition, 350);
+    const paperEntry = active.id === "q2" && opener?.closest('.chapter-invitation[data-scene="map"]');
+    const animating = paperEntry && window.startQ2MapTransition?.(dialog, active.frame, finishTransition);
+    if (!reduced.matches && !animating) transitionTimer = setTimeout(finishTransition, 350);
     closeButton.focus({ preventScroll: true });
   }
 

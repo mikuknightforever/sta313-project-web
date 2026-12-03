@@ -51,7 +51,7 @@ async function playAssembly() {
 
 function checkAssemblyEntrance() {
   entranceFrame = 0;
-  if (!hasScrolled || !assemblyMotion.matches) return;
+  if (!hasScrolled || !assemblyMotion.matches || window.frameElement?.dataset.paperEntry === "true") return;
   const group = assemblyMap.querySelector(".blocks");
   if (!group || assemblyFigure.dataset.mapAssembly === "running") return;
   const bounds = group.getBoundingClientRect();
@@ -71,6 +71,8 @@ function scheduleAssemblyEntrance() {
 }
 
 function onAssemblyScroll() {
+  // The paper entrance positions the real figure while its overlay is active.
+  if (window.frameElement?.dataset.paperEntry === "true") return;
   hasScrolled = true;
   scheduleAssemblyEntrance();
 }
