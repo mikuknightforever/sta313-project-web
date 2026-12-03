@@ -27,7 +27,6 @@
   const mix = (a, b, value) => a + (b - a) * value;
   const phase = (value, from, to) => smooth(clamp((value - from) / (to - from)));
   const span = () => Math.max(1, (journey.offsetHeight - innerHeight) / (scenes.length - 1));
-  const palettes = [[16, 20, 23], [248, 244, 237], [247, 243, 234]];
   const hosted = parent !== window && window.frameElement?.id === "regional-frame";
   let parentActive = !hosted, bridgeActive = window.ChapterBridge?.active ?? true;
   let enabled = false, ready = false, active = 0, position = 0;
@@ -196,7 +195,6 @@
       });
       scenes[2].querySelectorAll(".rho-axis,.rho-note,.take-box").forEach(node => { node.style.opacity = phase(t, .79, 1); });
     }
-    stage.style.setProperty("--scene-bg", `rgb(${palettes[from].map((value, i) => Math.round(mix(value, palettes[to][i], t))).join(",")})`);
     Object.assign(stage.dataset, { transition: moving ? "moving" : "settled", position: position.toFixed(3), paused: String(!enabled) });
     document.getElementById("reading-progress").style.transform = `scaleX(${position / 2})`;
   }
