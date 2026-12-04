@@ -122,7 +122,7 @@
       story.finish();
       regions.showRegionalEnd();
     } else {
-      regions.showTime();
+      regions.showTime({resetPeriod:true});
       story.returnToWindow();
     }
     pendingEntry = null;

@@ -10,10 +10,14 @@ The unified film opens this chapter at the final window frame (14.96 seconds).
 Forward scroll entry starts at the window. Scrolling down plays the original
 sun-and-moon day-to-night sequence, followed by the research question. Another
 downward gesture continues to the charts. At the chart's lower edge, scrolling continues through
-the paper transition into the map. At the final regional view's lower edge,
-scrolling returns to the film. Scrolling upward reverses these reading stops:
-map → end of the time charts → question → window → film. Reverse entry from the film
-starts at the end of the unemployment comparison. Ordinary reopening retains
+the paper transition into the map for Latest quarter. The regional chapter
+visits five presets: Latest quarter → After pandemic → Pandemic → Before
+pandemic → All years. Each preset has its own map → ranking → unemployment
+comparison stops. Only the lower edge of All years' unemployment comparison
+returns to the film. Upward scrolling reverses the same sequence; above Latest
+quarter's map it returns to the end of the time charts → question → window →
+film. Reverse entry from the film starts at the bottom of All years' unemployment
+comparison. A fresh forward entry starts again at Latest quarter. Ordinary reopening retains
 the current view and filters. Escape and the optional navigation controls remain
 available. Both embedded and direct visits retain the opening sequence described
 below. Closing the reader during that sequence pauses it; ordinary reopening
@@ -45,7 +49,7 @@ its height and five difference colours use the original CMA calculations. The
 transition is explicitly narrative, not a mapping of quarterly values to
 regions. Reduced-motion users go directly to the completed map.
 
-`regions.html` hosts the bundled regional renderer in a same-origin frame, with a story-only stylesheet and API gated by `data-story="regions"`. The original prototype in the docs repository retains its controls. The map retains its period presets/range selection and CMA details. Selection smoothly makes room for the detail panel; on narrow screens the details appear below the map. Closing details restores the centered map. The same data state now carries the period, selected CMA, and sorting into the continuation.
+`regions.html` hosts the bundled regional renderer in a same-origin frame, with a story-only stylesheet and API gated by `data-story="regions"`. The original prototype in the docs repository retains its controls. The story uses five period presets in a side navigation, without the custom-quarter brush. Choosing a preset updates the current figure in place. The map retains CMA details; selection smoothly makes room for the detail panel, which appears below the map on narrow screens. Closing details restores the centered map. The same data state carries the period, selected CMA, and sorting into the continuation.
 
 The illustrative land partitions are not census boundaries. The 14 mainland areas and separate Thunder Bay inset retain the original labels and real CMA values. The retained map uses the filled illustrative regions. Its existing geometry and statistical encodings remain unchanged.
 
@@ -55,8 +59,12 @@ Continue downward from the regional map into the ranked dot-and-range chart,
 then into the unemployment comparison. The Kunjing transition follows each
 CMA by its code: a map shape becomes that CMA's ranking dot, and the dot moves
 into the scatterplot. Scrolling back reverses the correspondence. Longer scene
-content scrolls internally before moving to the next view. Reduced motion uses
-completed views without the animated morph.
+content, including the separately scrolling conclusion column, scrolls internally
+before moving to the next view. Continuing from a preset's unemployment comparison
+opens the next preset's map. Reversing above a map opens the previous preset's
+unemployment comparison at its bottom. The first and last preset boundaries
+connect to the time charts and film respectively. Reduced motion uses completed
+views without the animated morph.
 
 The outer Q3 page and its regional iframe declare
 `data-chapter-scroll-managed`: their local scroll controller consumes internal
@@ -90,9 +98,11 @@ python3 q3-final/tests/test_opening_scroll.py
 ```
 
 The focused suite checks actual CMA path correspondence and reverse movement,
-period/selection/sort retention, data against CSV calculations, the pre-2011
-empty unemployment view, responsive and reduced-motion layouts, and the film
-reader's pause/resume and return behavior. The existing unified-reader suite
+period/selection/sort retention, data against CSV calculations, all five preset
+sequences in both directions, preset changes within the current figure, and the
+common unemployment-data interval. It also checks responsive and reduced-motion
+layouts, the actual sun/moon opening, and the film reader's pause/resume and return
+behavior. The existing unified-reader suite
 also exercises the full film journey and Q3 entry/exit.
 
 ## Submission

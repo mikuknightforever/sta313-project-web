@@ -150,11 +150,16 @@
     frame.contentWindow.regionContinuation.setActive(true);
     document.body.classList.remove('regional-moving');sizeFrame();
     document.body.dataset.q3View = 'regions';
+    frame.contentWindow.regionContinuation.focusScene();
   }
   next.addEventListener('click',go);
-  function showTime({atEnd = false} = {}) {
+  function showTime({atEnd = false, resetPeriod = false} = {}) {
     generation++; busy = false;
     frame.contentWindow.regionContinuation?.setActive(false);
+    if (resetPeriod && frame.contentWindow.regionStory) {
+      const story = frame.contentWindow.regionStory;
+      story.setPeriod(story.periodIds[0]);
+    }
     regional.getAnimations().forEach(a=>a.cancel());
     regional.style.cssText='position:absolute;left:-200vw;top:0;width:100%;visibility:hidden';regional.inert=true;
     chapter.hidden=false;chapter.getAnimations().forEach(a=>a.cancel());
@@ -186,6 +191,8 @@
     scrollTo({top:0,behavior:'instant'}); sizeFrame();
     const continuation = frame.contentWindow.regionContinuation;
     continuation.setActive(true);
+    const story = frame.contentWindow.regionStory;
+    story.setPeriod(story.periodIds.at(-1));
     frame.contentWindow.regionStory.relief(1);
     continuation.showScene('context', {instant:true});
     const content = frame.contentDocument.querySelector('.regional-scene[data-scene="context"] > .scene-content');

@@ -2,8 +2,8 @@
 
 **[页面入口 / Entry point](index.html)** · [完整探索页 / Full explorer](explorer/index.html)
 
-先展示 15 个 CMA 的等轴测方块树图，再进入宽屏滚动故事，第七幕直接进入同页探索主体。Q2 固定使用浅色模式。<br>
-An isometric block treemap of 15 CMAs leads into a wide scroll story. Scene seven continues directly into the full explorer on the same page. Q2 always uses light mode.
+先展示 15 个 CMA 的等轴测方块树图，再进入宽屏滚动故事；第七幕沿用同一张故事图表，直接在图上探索。Q2 固定使用浅色模式。<br>
+An isometric block treemap of 15 CMAs leads into a wide scroll story. Scene seven keeps the same story chart and turns it into the explorer. Q2 always uses light mode.
 
 ## 运行 / Run
 
@@ -22,17 +22,18 @@ Serve the repository root so `shared/chapter-bridge.js` is available alongside t
 - 方块底面积表示 2003 Q1–2026 Q1 的平均单人无子女案件数（OW + ODSP），高度表示 ODSP 占比减 OW 占比的差距，顶面颜色表示差距相对一年前的变化。<br>Footprint shows average single-person cases without children across OW and ODSP. Height shows the ODSP share minus the OW share, in percentage points. Top colour shows the year-over-year change in that gap.
 - 在方块图上向下滚动增加一年，向上滚动减少一年；到达数据边界后继续滚动可离开地图。也可用年份按钮或聚焦图表后的方向键、Home、End。悬停或选择 CMA 查看数据，支持俯视和旋转。<br>Scroll down over the blocks to advance one year, or up to go back. At a data boundary, scrolling continues through the page. Year buttons and arrow keys, Home and End are also available. Hover or select a CMA to inspect it; top view and rotation remain available.
 - 桌面端滚动进入故事时，两层随加速覆盖产生约 12% 的纵向形变，落定后恢复。第 5 幕以青绿色、紫色分别显示全时期缩小最多和最少的 CMA；第 6 幕使用相同颜色区分疫情期间缩小最多和扩大最多的 CMA。其他城市以范围带概括，可勾选显示细线。<br>The desktop cover stretches both panels by up to about 12%. Scene five highlights the largest and smallest full-period narrowing in teal and purple. Scene six highlights the largest pandemic narrowing and widening. A pale range band summarizes the other CMAs, with an option to show their lines.
-- 第 7 幕直接展示可交互的点云、CMA 数据卡、时期筛选和表格，同页滚动。<br>Scene seven contains the interactive clouds, CMA details, period controls and table, within the same scrolling page.
+- 第 7 幕与前六幕使用同一张固定在右侧的图表（点云）：悬停或点按点可预览某个 CMA，并把它的两个占比用"拉链"连起来，点击即选中。左栏固定显示四个时期按钮（All years / Before / During / After）、地区下拉框和精简的 CMA 数据卡：差距、缩小幅度与排名、两个占比，以及跨多个阶段时的分阶段变化；小案件量时加一行提醒。不再显示原探索页的图 3、表 1 和结论卡片。<br>Scene seven uses the same pinned story chart as scenes one to six. Hover or tap a dot to preview a CMA and zip its two shares together; click to select it. The left column stays pinned with four period buttons, an area menu and a short CMA card: the gap, how much it narrowed and its rank, both shares, and the change by period when the period spans more than one. Figure 3, Table 1 and the takeaway cards are no longer shown in the chapter.
 - 手机和减少动态效果模式采用普通页面衔接。<br>Mobile and reduced-motion layouts use the normal page flow.
 
 ## 组装入口 / Integration
 
 The integrated site's tabletop map opens this chapter at 3.0 seconds. The
-shared reader preserves its map year, reading position and explorer selections when
-closed and reopened. The full explorer is embedded with an auto-sized height so
-the chapter has one scroll surface. Escape returns
-to the film, including from the explorer. Direct visits to `/q2-final/` still
-work independently. See the root README for the Range-capable film server.
+shared reader preserves its map year, reading position, period and selected area when
+closed and reopened. Scene seven is part of the chapter page itself (no embedded
+frame), so the chapter has one scroll surface. Escape returns to the film.
+Direct visits to `/q2-final/` still work independently. The standalone
+`explorer/` page is kept for reference but is no longer embedded. See the root
+README for the Range-capable film server.
 
 Keep `assets/`, `data/`, and `explorer/` together, with `shared/` beside
 `q2-final/`, when moving the integrated site.

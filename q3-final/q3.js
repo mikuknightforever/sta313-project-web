@@ -112,7 +112,7 @@
       { id: "pre", label: "Before pandemic", range: span("pre") },
       { id: "all", label: "All years", range: [DATES[0], last] },
     ];
-    S.period = PERIODS[1];
+    S.period = PERIODS[STORY ? 0 : 1];
     const topOf = range => periodStats(range).sort((a, b) => b.share - a.share)[0].code;
     S.cma = topOf(S.period.range);
     // Optional URL state (shareable views; also used for screenshots):
@@ -125,7 +125,7 @@
     const up = PERIODS.find(p => p.id === U.get("period")); if (up) S.period = up;
     const qOf = s => s && Q.get(s.replace(/^(\d{4})\s*Q(\d)$/i, "$1 Q$2"));
     const fq = qOf(U.get("from")), tq = qOf(U.get("to"));
-    if (fq && tq && fq.date <= tq.date) S.period = { id: "custom", label: "Custom", range: [fq.date, tq.date] };
+    if (!STORY && fq && tq && fq.date <= tq.date) S.period = { id: "custom", label: "Custom", range: [fq.date, tq.date] };
     if ((up || (fq && tq)) && !U.has("cma")) S.cma = topOf(S.period.range);
     if (BY_CMA.has(U.get("cma"))) S.cma = U.get("cma");
     if (["share", "cases", "name"].includes(U.get("sort"))) { S.sort = U.get("sort"); document.getElementById("sortSel").value = S.sort; }
@@ -137,6 +137,8 @@
     renderAll();
     if (STORY) {
       window.regionStory = {
+        periodIds: PERIODS.map(p => p.id),
+        setPeriod(id) { setPeriod(PERIODS.find(p => p.id === id)); },
         relief(value) { reliefProgress = Math.max(0, Math.min(1, value)); renderMap(); applyHighlight(); },
         reset() { S.cma = null; S.hover = null; document.body.classList.remove("has-selection"); hideTip(); applyHighlight(); storyChanged("selection"); },
         getState: storyState,
@@ -283,7 +285,10 @@
     S.steps = steps;
     seg("#stepSeg", steps, s => s.label, s => { S.step = s.id; renderStory(); renderF1(); });
     d3.selectAll("#modeSeg button").on("click", function () { S.mode = this.dataset.mode; renderF1(); syncPressed(); });
-    seg("#periodSeg", PERIODS, p => p.label, p => { S.period = p; renderRegions(true); });
+    seg("#periodSeg", PERIODS, p => p.label, p => {
+      if (STORY && window.regionContinuation) window.regionContinuation.selectPeriod(p.id);
+      else setPeriod(p);
+    });
     d3.select("#sortSel").on("change", function () { S.sort = this.value; renderF3(); applyHighlight(); storyChanged("sort"); });
     d3.select("#tableBtn").on("click", function () {
       const w = document.getElementById("tableWrap"); w.hidden = !w.hidden;
@@ -307,6 +312,13 @@
     d3.select(sel).selectAll("button").data(data).join("button").attr("type", "button").text(label)
       .on("click", (e, d) => { click(d); syncPressed(); });
     syncPressed();
+  }
+  function setPeriod(period) {
+    if (!period || S.period === period) return;
+    S.period = period;
+    S.hover = null;
+    hideTip();
+    renderRegions(true);
   }
   function syncPressed() {
     d3.selectAll("#stepSeg button").attr("aria-pressed", s => String(S.step === s.id));
@@ -336,7 +348,7 @@
   // Period changed (or first render): every Step 2 view follows S.period.
   function renderRegions(animate) {
     syncPressed();
-    renderPeriodStrip(); renderMap(animate); renderTakeaway(); renderCard();
+    document.getElementById("periodNow").textContent = periodText(S.period); renderMap(animate); renderTakeaway(); renderCard();
     if (!STORY || storyActive) renderContinuation();
     if (!STORY) renderCards();
     applyHighlight();
@@ -530,39 +542,6 @@
     const leave = () => { rule1.style("display", "none"); rule2.style("display", "none"); dot2.style("display", "none"); hideTip(); };
     [[g1, ih1], [g2, ih2]].forEach(([g, ih]) => g.append("rect").attr("width", iw).attr("height", ih)
       .style("fill", "transparent").on("pointermove", move).on("pointerleave", leave));
-  }
-
-  // ---------- Step 2 period selector (presets + brushable Ontario strip) ----------
-  function renderPeriodStrip() {
-    const n = S.period.range ? DATES.filter(d => d >= S.period.range[0] && d <= S.period.range[1]).length : 0;
-    document.getElementById("periodNow").textContent = `Selected: ${periodText(S.period)} · ${n} quarter${n === 1 ? "" : "s"}`;
-    const w = W("periodStrip"), m = { t: 14, r: 8, b: 20, l: 8 }, h = 70, ih = h - m.t - m.b, iw = w - m.l - m.r;
-    const x = d3.scaleBand().domain(DATES.map(d => +d)).range([0, iw]).paddingInner(0);
-    const xc = d => x(+d) + x.bandwidth() / 2;
-    const y = d3.scaleLinear().domain([0, 80]).range([ih, 0]);
-    const svg = svgIn("periodStrip", w, h, "Ontario long-term share timeline; drag to choose a period");
-    const g = svg.append("g").attr("transform", `translate(${m.l},${m.t})`);
-    const c0 = x(+DATES.find(d => d >= COVID[0])), c1 = x(+DATES.filter(d => d <= COVID[1]).pop()) + x.bandwidth();
-    g.append("rect").attr("x", c0).attr("width", c1 - c0).attr("height", ih).style("fill", "var(--covid)");
-    g.append("text").attr("class", "lbl").attr("x", c0 + 3).attr("y", -3).style("font-size", "11px").text("Pandemic");
-    g.append("path").datum(ONT).attr("d", d3.area().x(d => xc(d.date)).y0(y(0)).y1(d => y(d.share))).style("fill", "var(--d19)").style("opacity", .2);
-    g.append("path").datum(ONT).attr("d", d3.line().x(d => xc(d.date)).y(d => y(d.share))).style("fill", "none").style("stroke", "var(--d19)").style("stroke-width", 1.4);
-    const every = w < 520 ? 5 : 2;
-    g.append("g").attr("class", "axis").attr("transform", `translate(0,${ih})`)
-      .call(d3.axisBottom(x).tickValues(DATES.filter(d => d.getMonth() === 2 && (d.getFullYear() - 2003) % every === 0).map(d => +d))
-        .tickFormat(d => new Date(d).getFullYear()).tickSizeOuter(0));
-    const snap = ([p0, p1]) => { const c = DATES.filter(d => xc(d) >= p0 && xc(d) <= p1); return c.length ? [c[0], c[c.length - 1]] : null; };
-    const brush = d3.brushX().extent([[0, 0], [iw, ih]]).on("end", e => {
-      if (!e.sourceEvent || !e.selection) return;
-      const r = snap(e.selection);
-      if (!r) return;
-      const preset = PERIODS.find(p => +p.range[0] === +r[0] && +p.range[1] === +r[1]);
-      S.period = preset || { id: "custom", label: "Custom", range: r };
-      renderRegions(true);
-    });
-    const bg = g.append("g").attr("class", "brush").call(brush);
-    bg.call(brush.move, [x(+S.period.range[0]), x(+S.period.range[1]) + x.bandwidth()]);
-    bg.selectAll(".selection").style("fill", "var(--sel)").style("fill-opacity", .14).style("stroke", "var(--sel)");
   }
 
   // ---------- Figure 2a: isometric blocks (block versions; geometry in assets/iso-blocks.js) ----------

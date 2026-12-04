@@ -19,10 +19,17 @@ resumes the saved reading position; **Back to room** and **Escape** remain
 available. After Q3, a closing section lets the reader finish or scroll back
 into the last chart. No entry or exit button is required for the full journey.
 
+Q2's seventh scene now uses the story chart itself for CMA exploration, with
+period presets and a compact area card. Its standalone explorer remains available
+at `/q2-final/explorer/`.
+
 Q3 keeps the window, sun-to-moon opening, question, duration chart, paper transition, and regional
 map. From the map onward, the Kunjing design continues into regional dot-and-range
 rankings and an unemployment comparison with cross-period rank correlations.
-The same selected area and time range carry through these views. See
+Each preset runs through those three views: latest quarter, after the pandemic,
+during the pandemic, before the pandemic, then all years. Scrolling past the last
+view of all years exits Q3; reverse entry starts there. The selected area stays
+linked, and choosing a period preserves the current figure. See
 [Q3 continuation provenance](q3-final/CONTINUATION.md) for the source and
 integration boundary.
 
@@ -56,7 +63,7 @@ Q1 also has a self-contained `q1/standalone.html`.
 - `teddy-door/`: film, scene timing, and the common chapter reader.
 - `shared/chapter-bridge.js`: chapter activation, pause, and exit messages.
 - `q1/`: selected three-chart Q1 narrative; see [Q1 build/data notes](q1/README.md).
-- `q2-final/`: existing Q2 story and explorer.
+- `q2-final/`: Q2 story with exploration in scene 7, plus its standalone explorer.
 - `q3-final/`: existing Q3 chapter and embedded regional map.
 - `design-gallery.html`, `local.html`, and the older framework directories:
   [archived design experiments](LEGACY-DEMOS.md).

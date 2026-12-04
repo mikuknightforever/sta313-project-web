@@ -86,9 +86,8 @@ class ScrollJourneyTests(unittest.TestCase):
         else:
             frame.wait_for_function("v=>document.body.dataset.ready===v", arg='1' if chapter == 'q2' else 'true')
             if chapter == 'q2':
-                explorer = frame.locator('#explorerFrame').element_handle().content_frame()
-                explorer.wait_for_function("document.body?.dataset.ready==='1'")
-                explorer.wait_for_function('document.documentElement.scrollHeight-innerHeight<=2')
+                frame.wait_for_function("document.body.dataset.story==='1'")
+                frame.locator('#scSteps .step[data-scene="6"]').wait_for(state='attached')
         return frame
 
     def point(self, frame=None, x=.08, y=.55):
@@ -132,9 +131,11 @@ class ScrollJourneyTests(unittest.TestCase):
     def body_focus(self, frame):
         frame.evaluate('document.body.tabIndex=-1;document.body.focus({preventScroll:true})')
 
-    def local_scene(self, regions, name):
-        return regions.evaluate("""s=>{const n=document.querySelector('#regional-stage');
-          return n.dataset.scene===s&&n.dataset.transition==='settled'}""", name)
+    def local_scene(self, regions, name, period=None):
+        return regions.evaluate("""({name,period})=>{const n=document.querySelector('#regional-stage');
+          return n.dataset.scene===name&&n.dataset.transition==='settled'
+            &&(!period||window.regionStory.getState().period.id===period)}""",
+                                {'name':name, 'period':period})
 
     def to_q3_map(self, q3):
         self.wheel_until(lambda: q3.locator('#intro').get_attribute('data-stage') == 'charts',
@@ -164,10 +165,13 @@ class ScrollJourneyTests(unittest.TestCase):
         q3 = self.reader('q3')
         self.assert_focus_frame('q3')
         regions = self.to_q3_map(q3)
-        for scene in ['map', 'ranking', 'context']:
-            self.wheel_until(lambda s=scene: self.local_scene(regions, s), frame=regions,
-                             delta=600, label='Q3 ' + scene)
-            self.page.screenshot(path=str(SHOTS / f'forward-q3-{scene}.png'))
+        for period in ['latest', 'post', 'during', 'pre', 'all']:
+            for scene in ['map', 'ranking', 'context']:
+                self.wheel_until(lambda s=scene, p=period: self.local_scene(regions, s, p), frame=regions,
+                                 delta=600, label=f'Q3 {period} {scene}')
+                self.assertTrue(self.opened('q3'), 'Every period must be read before Q3 exits')
+                if period in ['latest', 'all']:
+                    self.page.screenshot(path=str(SHOTS / f'forward-q3-{period}-{scene}.png'))
         self.wheel_until(self.closed, frame=regions, delta=800, label='Q3 context exits to ending')
         self.page.wait_for_timeout(450)
         self.assertTrue(self.closed())
@@ -206,7 +210,8 @@ class ScrollJourneyTests(unittest.TestCase):
         self.wheel_until(lambda: self.page.evaluate('scrollY<2'), delta=-1200, label='Return to film opening')
         self.assertTrue(self.closed())
 
-    def test_03_q2_year_and_nested_explorer_own_their_scroll_and_messages(self):
+    def test_03_q2_year_and_scene7_own_their_scroll_and_messages(self):
+        self.page.set_viewport_size({'width':1024, 'height':768})
         self.open()
         q2 = self.reader('q2', manual=True)
         q2.locator('#fig1').scroll_into_view_if_needed()
@@ -215,17 +220,33 @@ class ScrollJourneyTests(unittest.TestCase):
         self.page.mouse.wheel(0, 120)
         q2.wait_for_function('before=>document.querySelector("#tNow").innerText!==before', arg=before)
         self.assertTrue(self.opened('q2'), 'Treemap year wheel must not exit the reader')
-        q2.locator('#explore').evaluate('n=>n.scrollIntoView({block:"start",behavior:"instant"})')
-        explorer = q2.locator('#explorerFrame').element_handle().content_frame()
-        explorer.wait_for_function("document.body.dataset.ready==='1'&&window.ChapterBridge.active")
-        explorer.locator('#startSel').select_option(label='2020 Q1')
-        explorer.wait_for_function("document.querySelector('#tbl thead').textContent.includes('2020 Q1')")
-        selected_period = explorer.locator('#startSel').input_value()
+        self.wheel_until(lambda: q2.evaluate('window.__scene===6'), delta=650, frame=q2,
+                         label='Q2 reaches its seventh scene with real wheel input')
+        self.assertEqual(q2.locator('#explorerFrame').count(), 0)
+        self.assertEqual(q2.locator('#story').get_attribute('data-explore'), 'true')
+        self.assertEqual(q2.locator('#cmaSel option').count(), 16)
+        q2.locator('#period').get_by_role('button', name='During', exact=True).click()
+        q2.locator('#cmaSel').select_option('532')
+        q2.wait_for_function("document.querySelector('#scCard h3').textContent==='Oshawa'")
+        self.assertEqual(q2.locator('#scCard .per').inner_text(), '2019 Q4 → 2023 Q1')
+        self.page.screenshot(path=str(SHOTS / 'q2-scene7-exploration.png'))
+        # A short window makes the real card overflow without changing its CSS.
+        self.page.set_viewport_size({'width':1024, 'height':400})
+        q2.wait_for_function('innerHeight<360')
+        q2.locator('.explore-step').evaluate('n=>n.scrollIntoView({block:"start",behavior:"instant"})')
+        q2.wait_for_function('window.__scene===6')
+        card = q2.locator('.explore-step .step-card')
+        self.assertGreater(card.evaluate('n=>n.scrollHeight-n.clientHeight'), 20)
+        card.evaluate('n=>n.scrollTop=0')
+        card_box = card.bounding_box()
         before_scroll = q2.evaluate('scrollY')
-        self.wheel(400, frame=explorer, x=.5, y=.35)
-        q2.wait_for_function('before=>scrollY>before+10', arg=before_scroll)
-        self.assertTrue(self.opened('q2'), 'Auto-height explorer wheel should scroll its Q2 parent')
-        # Wrong source, wrong origin, wrong chapter and nested direct bypass must be ignored.
+        self.page.mouse.move(card_box['x'] + 15, max(75, card_box['y']) + 40)
+        self.page.mouse.wheel(0, 40)
+        q2.wait_for_function("document.querySelector('.explore-step .step-card').scrollTop>20")
+        self.assertAlmostEqual(q2.evaluate('scrollY'), before_scroll, delta=2)
+        self.assertTrue(self.opened('q2'), 'The exploration card must consume its own scroll first')
+        self.page.screenshot(path=str(SHOTS / 'q2-scene7-inner-scroll.png'))
+        # Wrong source, wrong origin and wrong chapter must be ignored.
         self.page.evaluate("""()=>{
           const frame=document.querySelector('#chapter-frame-q2');
           postMessage({type:'chapter:boundary',chapter:'q2',direction:1},location.origin);
@@ -233,16 +254,20 @@ class ScrollJourneyTests(unittest.TestCase):
             data:{type:'chapter:boundary',chapter:'q2',direction:1}}));
         }""")
         q2.evaluate("parent.postMessage({type:'chapter:boundary',chapter:'q1',direction:1},location.origin)")
-        explorer.evaluate("top.postMessage({type:'chapter:boundary',chapter:'q2',direction:1},location.origin)")
         self.page.wait_for_timeout(350)
         self.assertTrue(self.opened('q2'), 'Only the registered matching chapter may request its boundary')
-        self.assertEqual(explorer.locator('#startSel').input_value(), selected_period)
+        self.assertEqual(q2.locator('#cmaSel').input_value(), '532')
+        self.assertEqual(q2.locator('#period').get_by_role('button', name='During', exact=True).get_attribute('aria-pressed'), 'true')
 
     def test_04_q3_local_scroll_and_reverse_preserve_selected_region(self):
         self.page.set_viewport_size({'width':390, 'height':844})
         self.open(reduced=True)
         q3 = self.reader('q3', manual=True)
         regions = self.to_q3_map(q3)
+        # A nested regional frame cannot bypass its registered Q3 parent.
+        regions.evaluate("top.postMessage({type:'chapter:boundary',chapter:'q3',direction:1},location.origin)")
+        self.page.wait_for_timeout(350)
+        self.assertTrue(self.opened('q3'), 'Nested direct boundary messages must be ignored')
         regions.locator('#periodSeg').get_by_role('button', name='Pandemic', exact=True).click()
         regions.locator('#f2map g.blk[data-code="535"]').focus()
         self.page.keyboard.press('Enter')
@@ -265,7 +290,7 @@ class ScrollJourneyTests(unittest.TestCase):
         self.assertEqual(regions.evaluate('regionStory.getState().cma'), '535')
         self.assertEqual(regions.evaluate('regionStory.getState().period.id'), 'during')
         self.wheel_until(lambda: not q3.locator('#analysis > .chapter').evaluate('n=>n.hidden'),
-                         delta=-650, frame=regions, label='Map to time charts')
+                         delta=-650, frame=regions, label='Return through earlier periods to time charts')
         self.wheel_until(lambda: q3.locator('#intro').get_attribute('data-stage') == 'question',
                          delta=-650, frame=q3, label='Time charts to question')
         self.wheel_until(self.closed, delta=-500, frame=q3, label='Question to film')
