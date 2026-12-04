@@ -49,8 +49,8 @@
     }
     return false;
   }
-  function scrollQ1(delta, target) {
-    if (chapter !== 'q1' || !active || !delta || editable(target)) return false;
+  function scrollContent(delta, target) {
+    if (!active || !delta || editable(target)) return false;
     const direction = Math.sign(delta);
     let container = target instanceof Element ? target : null;
     while (container && container !== document.body && container !== document.documentElement) {
@@ -62,8 +62,6 @@
       if (!canScrollDocument(direction)) return false;
       container = scrolling();
     }
-    // Q1 has no wheel-operated chart. Give its reader one scroll owner instead
-    // of relying on native scroll latching across a modal and a cached iframe.
     // Retain fractional trackpad pixels until they add up to a document pixel.
     if (wheelTarget !== container || Math.sign(wheelRemainder) !== direction) wheelRemainder = 0;
     wheelTarget = container;
@@ -72,11 +70,30 @@
     if (pixels) (container === scrolling() ? window : container).scrollBy({top: pixels, behavior: 'instant'});
     return true;
   }
-  function receiveQ1Wheel(data) {
-    if (chapter !== 'q1' || !active || ![data.delta, data.x, data.y].every(Number.isFinite) ||
+  function scrollQ1(delta, target) {
+    // Q1 has no wheel-operated chart. Its real wheel input has one scroll
+    // owner; Q2/Q3 keep their native chart and document routing.
+    return chapter === 'q1' && scrollContent(delta, target);
+  }
+  function receiveWheel(data) {
+    if (!active || ![data.delta, data.x, data.y].every(Number.isFinite) ||
         data.x < 0 || data.x >= innerWidth || data.y < 0 || data.y >= innerHeight) return;
     const target = document.elementFromPoint(data.x, data.y);
-    if (!boundaryInput(data.delta, target)) scrollQ1(data.delta, target);
+    if (!target || editable(target)) return;
+    // Q3's registered regional frame owns its chart transitions and inner
+    // reading panels. Forward to that document at the actual pointer location.
+    if (childFrames().includes(target)) {
+      const bounds = target.getBoundingClientRect();
+      target.contentWindow.postMessage({type:'chapter:wheel', chapter, delta:data.delta,
+        x:data.x - bounds.left - target.clientLeft, y:data.y - bounds.top - target.clientTop}, origin);
+      return;
+    }
+    // A wheel latched to the parent never reached this document. Let its
+    // regular chart handlers consume it first, exactly once. Synthetic wheel
+    // events have no native scrolling default, so supply that only if unused.
+    const event = new WheelEvent('wheel', {bubbles:true, cancelable:true,
+      deltaY:data.delta, deltaMode:0, clientX:data.x, clientY:data.y});
+    if (target.dispatchEvent(event)) scrollContent(data.delta, target);
   }
   function releasePin() { pinEnd = false; clearTimeout(pinTimer); }
   function rememberEntryInput(delta) {
@@ -113,7 +130,7 @@
     if (!managed() && data.edge !== 'resume') {
       scrollTo({top: data.edge === 'end' ? maxScroll() : 0, behavior: 'instant'});
       if (cached) entryRecovery = {edge: scrollY, position: scrollY, maximum: maxScroll(), direction: 0, until: performance.now() + 1000};
-      // An inline explorer can finish measuring after its parent's DOM is ready.
+      // Async chart layout can finish measuring after the document is ready.
       pinEnd = data.edge === 'end';
       if (pinEnd) { requestAnimationFrame(placeAtEdge); pinTimer = setTimeout(releasePin, 5000); }
     }
@@ -125,7 +142,7 @@
     if (!embedded || !active || ![1, -1].includes(direction)) return false;
     const event = new CustomEvent('chapter:boundary', {cancelable: true, detail: {direction, delta, frame: child}});
     if (!document.dispatchEvent(event)) return true;
-    // A full-height Q2 explorer has no inner scroll range. Its input belongs
+    // A content-sized child can have no inner scroll range. Its input belongs
     // to the containing chapter until that chapter itself reaches an edge.
     if (child && canScrollInside(child, direction)) {
       distance = 0;
@@ -158,8 +175,13 @@
     const direction = Math.sign(delta);
     if (canScrollInside(target, direction) || canScrollDocument(direction)) { distance = 0; return false; }
     // Transfer every small trackpad delta out of a content-sized nested frame.
-    // Only the final chapter edge accumulates intent before leaving the film.
+    // Only the final chapter's bottom accumulates intent before returning to
+    // the film; a deliberate reversal at its top continues immediately.
     if (nested) { requestBoundary(direction, delta); return true; }
+    // The reader is already at its top. An outward scroll should continue to
+    // the preceding film, even when a trackpad sends several small gestures.
+    // Requiring 48px within 220ms could swallow those gestures indefinitely.
+    if (direction < 0) { requestBoundary(direction, delta); return true; }
     const now = performance.now();
     if (now - lastInput > 220 || Math.sign(distance) !== direction) distance = 0;
     lastInput = now; distance += delta;
@@ -232,7 +254,7 @@
     if (event.origin !== origin || !event.data || event.data.chapter !== chapter) return;
     if (event.source === parent) {
       if (event.data.type === 'chapter:scroll-entry') { receiveEntry(event.data); return; }
-      if (event.data.type === 'chapter:wheel') { receiveQ1Wheel(event.data); return; }
+      if (event.data.type === 'chapter:wheel') { receiveWheel(event.data); return; }
       if (!['chapter:activate', 'chapter:deactivate'].includes(event.data.type)) return;
       parentActive = event.data.type === 'chapter:activate';
       applyActive();
@@ -249,6 +271,19 @@
       requestBoundary(event.data.direction, Math.abs(delta) * event.data.direction, child);
     }
   });
+  // At the chapter's top, returning to the film takes precedence over a
+  // chart's wheel shortcut (notably Q2's year control). Inner scroll panels
+  // and editable controls still consume their own input first.
+  window.addEventListener('wheel', event => {
+    if (!active || managed() || event.defaultPrevented || event.ctrlKey || event.shiftKey ||
+        event.deltaY >= 0 || Math.abs(event.deltaX) > Math.abs(event.deltaY) ||
+        editable(event.target) || canScrollInside(event.target, -1) || canScrollDocument(-1)) return;
+    const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1);
+    if (boundaryInput(delta, event.target)) {
+      if (event.cancelable) event.preventDefault();
+      event.stopPropagation();
+    }
+  }, {capture:true, passive:false});
   window.addEventListener('wheel', event => {
     if (event.defaultPrevented || event.ctrlKey || (chapter === 'q1' && event.shiftKey) || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
     const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1);

@@ -193,15 +193,16 @@
 
   // Some trackpad gestures stay targeted at the outer document after a reader
   // appears. Child wheel events do not bubble here, so handing these back does
-  // not duplicate normal iframe input. Keep Q2/Q3's own chart routing intact.
+  // not duplicate normal iframe input. The receiving bridge dispatches to the
+  // real chart target before supplying any missing document scroll.
   addEventListener("wheel", event => {
-    if (!dialog.open || active?.id !== "q1" || !active.ready || active.frame.inert ||
+    if (!dialog.open || !active?.ready || active.frame.inert ||
         dialog.dataset.transition !== "ready" || !event.cancelable || event.defaultPrevented || event.ctrlKey || event.shiftKey ||
         !event.deltaY || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
     if (document.elementFromPoint(event.clientX, event.clientY) !== active.frame) return;
     const bounds = active.frame.getBoundingClientRect();
     const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? bounds.height : 1);
-    active.frame.contentWindow.postMessage({type: "chapter:wheel", chapter: "q1", delta,
+    active.frame.contentWindow.postMessage({type: "chapter:wheel", chapter: active.id, delta,
       x: event.clientX - bounds.left, y: event.clientY - bounds.top}, location.origin);
     event.preventDefault();
   }, {passive: false});
@@ -269,7 +270,8 @@
     }
     if (event.data.type === "chapter:close" && dialog.open && active === chapter) close();
     if (event.data.type === "chapter:boundary" && dialog.open && active === chapter &&
-        [1, -1].includes(event.data.direction) && performance.now() - enteredAt > 350 &&
+        [1, -1].includes(event.data.direction) &&
+        (event.data.direction !== chapter.direction || performance.now() - enteredAt > 350) &&
         dialog.dataset.transition === "ready") close(event.data.direction);
   });
 })();

@@ -9,11 +9,13 @@
   const active = () => !bridge?.embedded || bridge.active;
   const controls = 'input,select,textarea,[contenteditable=true],.brush';
   let lastInput = 0, inputTotal = 0, gestureUsed = false, cooldownUntil = 0;
+  let reverseUntil = 0;
   let touch = null, pendingEntry = null;
 
   function resetGesture(cooldown = 0) {
     lastInput = 0; inputTotal = 0; gestureUsed = false;
     cooldownUntil = performance.now() + cooldown;
+    reverseUntil = 0;
   }
   function consumeGesture(delta, action) {
     const now = performance.now();
@@ -24,6 +26,16 @@
     if (now < cooldownUntil || gestureUsed) return;
     inputTotal += delta;
     if (Math.abs(inputTotal) >= 32) { gestureUsed = true; action(); }
+  }
+  function consumeReverse(action) {
+    const now = performance.now();
+    if (now < reverseUntil) return;
+    // Returning through the opening should not require lifting a trackpad
+    // between each stop, or accumulating 32 px at the chapter's first edge.
+    // Keep a brief visible stop, then let continued upward input proceed.
+    reverseUntil = now + 260;
+    lastInput = now; inputTotal = 0; gestureUsed = false;
+    action();
   }
   function exit(direction) {
     if (active()) bridge?.requestBoundary?.(direction);
@@ -39,7 +51,7 @@
   function route(delta, target, immediate = false) {
     if (!active() || !delta) return false;
     const direction = Math.sign(delta), state = story.getState(), regional = regions.getState();
-    const use = action => immediate ? action() : consumeGesture(delta, action);
+    const use = action => immediate ? action() : direction < 0 ? consumeReverse(action) : consumeGesture(delta, action);
     if (state.stage === 'opening' && direction < 0 && !regional.busy) {
       use(() => story.returnToWindow());
       return true;
@@ -48,6 +60,7 @@
       // Inertia from one gesture must not cross another scene once its
       // transition has completed.
       lastInput = performance.now(); gestureUsed = true;
+      if (direction < 0) reverseUntil = lastInput + 260;
       return true;
     }
     if (regional.view === 'regions') {
@@ -110,7 +123,10 @@
         !active() || regions.getState().view !== 'regions' || regions.getState().busy) return;
     if (performance.now() < cooldownUntil) return;
     resetGesture(280);
-    if (event.data.direction < 0) regions.back();
+    if (event.data.direction < 0) {
+      reverseUntil = performance.now() + 280;
+      regions.back();
+    }
     else exit(1);
   });
 
