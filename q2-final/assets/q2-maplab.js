@@ -240,22 +240,27 @@
     next.addEventListener("click", () => change(1));
     const slide = host.closest(".map-slide") || host;
     const story = document.querySelector(".story-slide");
+    const coverStartY = () => story ? Math.max(0, story.getBoundingClientRect().top + scrollY - innerHeight) : Infinity;
     // Where the map rests on screen: the sticky slide's pinned position, or the figure's top without the slide motion.
     const restY = () => {
       const sticky = getComputedStyle(slide).position === "sticky" ? parseFloat(getComputedStyle(slide).top) || 0 : 0;
       const el = sticky ? slide.parentElement : host;
-      return Math.max(0, el.getBoundingClientRect().top + scrollY - sticky);
+      // A short map fits before reaching the top. Do not align it so far that
+      // its own year gesture starts the story cover and loses map ownership.
+      return Math.min(coverStartY(), Math.max(0, el.getBoundingClientRect().top + scrollY - sticky));
     };
-    // The map is the current panel while the story has not started to cover it and the figure is on screen.
+    // A tall viewport may show the story's edge even at scroll zero. Keep the
+    // map's years available until scrolling beyond the cover's entry position.
     const mapActive = () => {
       const box = host.getBoundingClientRect();
-      return box.bottom > 0 && box.top < innerHeight && (!story || story.getBoundingClientRect().top >= innerHeight - 2);
+      return box.bottom > 0 && box.top < innerHeight && scrollY <= coverStartY() + 2;
     };
     let distance = 0, lastWheel = 0, lastChange = 0;
     // A wheel gesture anywhere on the page changes the year while the map is showing; at either end the page scrolls on.
     // Capture on window so this runs before fullscreen.js, which handles the passage to the story.
     window.addEventListener("wheel", event => {
-      if (event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+      // The embedded reader may already own an outward gesture at its top.
+      if (event.defaultPrevented || event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
       if (event.target.closest?.("input, select, textarea, [contenteditable=true], .story-slide")) return;
       const direction = Math.sign(event.deltaY);
       if (!direction || (direction < 0 && S.t === 0) || (direction > 0 && S.t === NQ - 1) || !mapActive()) return;

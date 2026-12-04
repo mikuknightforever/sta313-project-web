@@ -229,6 +229,14 @@ class ContinuationTests(unittest.TestCase):
         self.page.locator('header [data-open-chapter=q3]').click()
         self.page.wait_for_function("document.querySelector('#chapter-dialog').dataset.transition==='ready'")
         q3=self.page.locator('#chapter-frame-q3').element_handle().content_frame()
+        q3.wait_for_function("document.querySelector('#intro').dataset.stage==='window'&&ChapterBridge.active")
+        self.page.wait_for_timeout(350)  # Let the chapter-entry gesture guard settle.
+        bounds=self.page.locator('#chapter-frame-q3').bounding_box()
+        self.page.mouse.move(bounds['x']+bounds['width']*.12,bounds['y']+bounds['height']*.55)
+        self.page.mouse.wheel(0,350)
+        q3.wait_for_function("document.querySelector('#intro').dataset.stage==='opening'")
+        for body in ['.sun','.moon']:
+            q3.wait_for_function("s=>Number(getComputedStyle(document.querySelector(s)).opacity)>.15",arg=body)
         q3.wait_for_function("document.querySelector('#intro').dataset.stage==='question'")
         q3.locator('#continue').click()
         q3.wait_for_function("!document.querySelector('#explore-regions').disabled")
@@ -269,6 +277,26 @@ class ContinuationTests(unittest.TestCase):
         self.page.wait_for_function("!document.querySelector('#chapter-dialog').open")
         self.assertAlmostEqual(self.page.locator('video').evaluate('v=>v.currentTime'),14.96,delta=.045)
 
+    def test_07_wheel_tail_keeps_the_new_view_readable_and_allows_reversal(self):
+        self.open_regions()
+        self.page.mouse.move(115,550)
+        # Continue a physical wheel cadence through the first transition.
+        # Its last forward tick must not immediately start another scene.
+        for _ in range(8):
+            self.page.mouse.wheel(0,600)
+            self.page.wait_for_timeout(260)
+            if self.view.locator('#regional-stage').get_attribute('data-transition')=='moving':
+                break
+        self.scene('ranking')
+        self.page.mouse.wheel(0,600)
+        self.page.wait_for_timeout(40)
+        self.assertEqual(self.view.locator('#regional-stage').get_attribute('data-scene'),'ranking')
+        self.assertEqual(self.view.locator('#regional-stage').get_attribute('data-transition'),'settled')
+        # Reversing the wheel is a new intent, rather than the previous tail.
+        self.page.mouse.wheel(0,-600)
+        self.view.wait_for_function("document.querySelector('#regional-stage').dataset.transition==='moving'")
+        self.scene('map')
+
 
     def test_05_scroll_all_presets_and_reverse_from_figure_five(self):
         self.open_regions(reduced=True)
@@ -286,7 +314,10 @@ class ContinuationTests(unittest.TestCase):
             self.page.mouse.wheel(0,direction*800)
 
         def edge(scene, bottom):
-            panel(scene).evaluate('(el,bottom)=>el.scrollTop=bottom?el.scrollHeight:0',bottom)
+            panel(scene).evaluate('''(el,bottom)=>{
+                el.scrollTop=bottom?el.scrollHeight:0;
+                el.querySelectorAll('.stab-panel').forEach(node=>node.scrollTop=bottom?node.scrollHeight:0);
+            }''',bottom)
 
         for i,period in enumerate(periods):
             self.assertEqual(self.state()['period']['id'],period)

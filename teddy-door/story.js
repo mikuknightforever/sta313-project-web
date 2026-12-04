@@ -26,6 +26,7 @@
   let queued = 0;
   let shown = 0;
   let desired = 0;
+  let endingOffset = 0;
 
   const clamp = value => Math.max(0, Math.min(1, value));
   const smooth = (a, b, value) => {
@@ -155,6 +156,7 @@
   function update() {
     queued = 0;
     if (document.querySelector("#chapter-dialog")?.open) return;
+    endingOffset = Math.max(0, (scrollY - journey.offsetTop - range()) / innerHeight);
     desired = progress();
     if (mode === "video") player.seek(desired);
     else showStill(desired);
@@ -194,7 +196,7 @@
     const retained = desired;
     layout();
     if (document.querySelector("#chapter-dialog")?.open) return;
-    window.scrollTo({ top: journey.offsetTop + range() * retained, behavior: "instant" });
+    window.scrollTo({ top: journey.offsetTop + range() * retained + endingOffset * innerHeight, behavior: "instant" });
     requestUpdate();
   });
   portrait.addEventListener("change", connect);

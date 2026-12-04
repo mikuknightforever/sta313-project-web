@@ -41,6 +41,7 @@
   let dirty = true, cache = [[], []], glyphBoundary = -1, glyphs = [];
   let periodChanging = false;
   let wheelAt = 0, wheelTotal = 0, gestureUsed = false, readDuringGesture = false, touch = null;
+  let settledUntil = 0, settledDirection = 0;
   const animated = ".ranking-topline,.rho-row,.rho-axis,.rho-note,.take-box,#f2map g.blk,#f3 .f3dot,#f5a .f5dot";
 
   function resetTransforms() {
@@ -174,7 +175,8 @@
       : lastPeriod ? "Back to the map" : "Next period";
     previous.disabled = moving || periodChanging || (index === 0 && periodIndex === 0 && !hosted);
     next.disabled = !ready || moving || periodChanging;
-    hint.textContent = index === 2 && lastPeriod ? "Scroll back to compare" : "Scroll to continue";
+    hint.textContent = index === 2 && lastPeriod && window.ChapterBridge?.embedded
+      ? "Scroll down to return to the room" : index === 2 && lastPeriod ? "Scroll back to compare" : "Scroll to continue";
     const sameHeading = headings[from] === headings[to];
     heading.style.opacity = !moving || sameHeading ? 1 : t < .5 ? 1 - phase(t, .08, .43) : phase(t, .55, .92);
     resetTransforms();
@@ -215,6 +217,12 @@
     clearTimeout(settleTimer);
     if (discard) transition = null;
   }
+  function markSettled(direction) {
+    // Give each newly arrived view a reading stop without locking reversal.
+    settledDirection = direction;
+    wheelAt = performance.now(); settledUntil = wheelAt + 220;
+    wheelTotal = direction * 24; gestureUsed = true; readDuringGesture = false;
+  }
   function animate() {
     if (!enabled || !transition || navAnimation) return;
     const initial = transition.t, started = performance.now(), duration = Math.max(180, 1450 * (1 - initial));
@@ -226,7 +234,9 @@
       scrollTo({ top: journey.offsetTop + mix(transition.from, transition.to, transition.t) * span(), behavior: "instant" });
       update();
       if (value < 1) navAnimation = requestAnimationFrame(tick);
-      else { navAnimation = 0; transition = null; dirty = true; requestUpdate();
+      else {
+        markSettled(Math.sign(transition.to - transition.from));
+        navAnimation = 0; transition = null; dirty = true; requestUpdate();
         if (document.activeElement === document.body) focusScene(); }
     }
     navAnimation = requestAnimationFrame(tick);
@@ -272,6 +282,7 @@
   function placeScene(index, bottom = false) {
     const hadSceneFocus = stack.contains(document.activeElement);
     contents[index].scrollTop = bottom ? contents[index].scrollHeight : 0;
+    contents[index].querySelectorAll('.stab-panel').forEach(node => { node.scrollTop = bottom ? node.scrollHeight : 0; });
     showScene(names[index], { instant: true });
     if (hadSceneFocus || document.activeElement === document.body) focusScene();
   }
@@ -301,49 +312,69 @@
     } finally {
       fade?.cancel();
       periodChanging = false;
-      if (enabled) update();
+      if (enabled) {
+        if (!instant && animatePeriod) markSettled(bottom ? -1 : 1);
+        update();
+      }
     }
   }
   function step(direction) {
-    if (transition || periodChanging) return;
+    if (!enabled || !ready || transition || periodChanging) return;
     const story = window.regionStory;
     const index = story.periodIds.indexOf(story.getState().period.id);
     if (direction > 0 && active === 2 && index < story.periodIds.length - 1) {
       changePeriod(story.periodIds[index + 1]);
     } else if (direction < 0 && active === 0) {
       if (index > 0) changePeriod(story.periodIds[index - 1], 2, true);
-      else if (hosted) window.frameElement.dispatchEvent(new Event("q3:back-to-time"));
+      else if (hosted) parent.postMessage({type:"q3:regional-boundary", direction}, location.origin);
     } else {
       const target = active + direction;
-      if (!names[target]) return;
+      if (!names[target]) {
+        // Only the last preset's context exits Q3; earlier contexts advance
+        // to the next preset, keeping every map/ranking/context stop intact.
+        if (hosted) parent.postMessage({type:"q3:regional-boundary", direction}, location.origin);
+        return;
+      }
       contents[target].scrollTop = direction < 0 ? contents[target].scrollHeight : 0;
+      contents[target].querySelectorAll('.stab-panel').forEach(node => { node.scrollTop = direction < 0 ? node.scrollHeight : 0; });
       showScene(names[target]);
     }
   }
   function scrollRoom(target, delta) {
-    return canScroll(target, delta) || canScroll(contents[active], delta);
+    return canScroll(target, delta) || Boolean(readingPanel(delta));
+  }
+  function readingPanel(delta) {
+    // Short desktop windows can overflow the conclusion independently of
+    // the scatterplot. Read that column before advancing a scene or preset.
+    return [contents[active], contents[active].querySelector('.stab-panel')]
+      .find(node => node && canScroll(node, delta));
   }
   const nativeControls = "input,select,textarea,button,summary,a";
   const interactive = nativeControls + ",[role=button]";
-  addEventListener("wheel", event => {
-    if (!enabled || !ready || event.ctrlKey || !event.deltaY || Math.abs(event.deltaX) > Math.abs(event.deltaY) || event.target.closest("input,select,textarea")) return;
-    const now = performance.now();
-    if (now - wheelAt > 190) { wheelTotal = 0; gestureUsed = false; readDuringGesture = false; }
-    wheelAt = now;
-    const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1);
-    if (!transition && !periodChanging && !gestureUsed && scrollRoom(event.target, delta)) {
-      if (!canScroll(event.target, delta)) {
-        if (event.cancelable) event.preventDefault();
-        contents[active].scrollTop += delta;
-      }
-      readDuringGesture = true;
-      return;
+  function scrollIntent(delta, target = null) {
+    if (!enabled || !ready || !delta) return false;
+    const now = performance.now(), direction = Math.sign(delta);
+    if (now - wheelAt > 190 || (wheelTotal && Math.sign(wheelTotal) !== direction)) {
+      wheelTotal = 0; gestureUsed = false; readDuringGesture = false;
     }
-    if (event.cancelable) event.preventDefault();
-    if (transition || periodChanging || gestureUsed || readDuringGesture) return;
+    wheelAt = now;
+    if (!transition && !periodChanging && !gestureUsed && scrollRoom(target, delta)) {
+      readDuringGesture = true;
+      if (target && canScroll(target, delta)) return false;
+      readingPanel(delta).scrollBy({top:delta, behavior:'instant'});
+      return true;
+    }
+    if (direction === settledDirection && now < settledUntil) { gestureUsed = true; return true; }
+    if (transition || periodChanging || gestureUsed || readDuringGesture) return true;
     if (Math.sign(delta) !== Math.sign(wheelTotal)) wheelTotal = 0;
     wheelTotal += delta;
     if (Math.abs(wheelTotal) >= 24) { gestureUsed = true; step(Math.sign(wheelTotal)); }
+    return true;
+  }
+  addEventListener("wheel", event => {
+    if (!enabled || !ready || event.ctrlKey || !event.deltaY || Math.abs(event.deltaX) > Math.abs(event.deltaY) || event.target.closest("input,select,textarea,.brush")) return;
+    const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1);
+    if (scrollIntent(delta, event.target) && event.cancelable) event.preventDefault();
   }, { passive: false });
   addEventListener("touchstart", event => {
     if (!enabled || !ready || event.touches.length !== 1 || transition || periodChanging || event.target.closest(nativeControls)) { touch = null; return; }
@@ -356,8 +387,9 @@
     if (Math.abs(delta) <= 8 || Math.abs(value.clientX - touch.x) >= Math.abs(delta)) return;
     if (touch.inner || canScroll(touch.target, delta)) { touch.inner = true; return; }
     if (event.cancelable) event.preventDefault();
-    if (canScroll(contents[active], delta)) {
-      contents[active].scrollTop += delta;
+    const panel = readingPanel(delta);
+    if (panel) {
+      panel.scrollTop += delta;
       touch.inner = true;
     }
   }, { passive: false });
@@ -376,9 +408,10 @@
     if (!transition && !periodChanging && canScroll(event.target, direction) && !["ArrowLeft", "ArrowRight"].includes(event.key)) return;
     event.preventDefault();
     if (transition || periodChanging) return;
-    if (canScroll(contents[active], direction)) {
-      const distance = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key) ? 48 : contents[active].clientHeight * .9;
-      contents[active].scrollTop += direction * distance;
+    const panel = readingPanel(direction);
+    if (panel) {
+      const distance = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key) ? 48 : panel.clientHeight * .9;
+      panel.scrollTop += direction * distance;
     } else if (!event.repeat) step(direction);
   });
   previous.addEventListener("click", () => step(-1));
@@ -437,7 +470,7 @@
   document.addEventListener("visibilitychange", applyActive);
   window.ChapterBridge?.onActiveChange(value => { bridgeActive = value; applyActive(); });
   window.regionContinuation = {
-    showScene,
+    showScene, scrollIntent,
     focusScene,
     selectPeriod(id) {
       if (!enabled || !ready || periodChanging) return;
@@ -445,7 +478,7 @@
       changePeriod(id, active, false, true);
     },
     setActive(value) { parentActive = Boolean(value); applyActive(); },
-    getState() { return { ...window.regionStory?.getState(), position, transition: transition ? { ...transition } : null, enabled }; },
+    getState() { return { ...window.regionStory?.getState(), position, transition: transition ? { ...transition } : null, periodChanging, enabled }; },
   };
   function onReady() {
     ready = true;

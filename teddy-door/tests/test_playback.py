@@ -7,7 +7,7 @@ Optional: TEDDY_BASE_URL, CHROMIUM_PATH, TEDDY_SCREENSHOTS.
 Requires Python Playwright and Chromium. The real replacement-video test
 also uses ffmpeg (skipped if unavailable); it writes its fixture only to /tmp.
 This suite isolates the video/still player. The real map/Q2, portrait/Q1 and window/Q3
-handoffs, closing, rearming and rapid-scroll behavior run in q1/tests/test_integration.py.
+handoffs, reversible gates and rapid-scroll behavior run in q1/tests/test_integration.py.
 """
 import base64
 import json
@@ -96,9 +96,8 @@ class PlaybackTests(unittest.TestCase):
     def scroll(self, fraction, wait=True, start=0, end=None):
         self.page.evaluate("""p => {
           const story = document.querySelector('#journey');
-          const stage = document.querySelector('#stage');
-          const end = document.documentElement.scrollHeight - innerHeight;
-          window.scrollTo({top: story.offsetTop + p * (end - story.offsetTop), behavior: 'instant'});
+          // The closing section is outside the film's own scroll range.
+          window.scrollTo({top: story.offsetTop + p * (story.offsetHeight - innerHeight), behavior: 'instant'});
         }""", fraction)
         if wait:
             end = self.last_frame() if end is None else end
@@ -155,7 +154,7 @@ class PlaybackTests(unittest.TestCase):
         self.full_landscape_frame()
         self.page.screenshot(path=str(SHOTS / "desktop-start.png"))
 
-    def test_02_complete_forward_reverse_journey_and_buttons(self):
+    def test_02_complete_forward_reverse_journey_and_scroll_opening(self):
         self.open()
         for seconds, label, image in JOURNEY + list(reversed(JOURNEY[:-1])):
             fraction = seconds / LAST_FRAME
@@ -165,11 +164,14 @@ class PlaybackTests(unittest.TestCase):
             if image in ("map", "portrait", "window"):
                 name = image
                 self.page.screenshot(path=str(SHOTS / f"desktop-{name}.png"))
-        self.page.get_by_role("button", name="Start exploring", exact=True).click()
+        self.page.mouse.move(720, 450)
+        distance = self.page.evaluate("(document.querySelector('#journey').offsetHeight-innerHeight)/14.96")
+        self.page.mouse.wheel(0, distance)
         self.at_time(1)
         self.page.get_by_role("button", name="Restart the story", exact=True).click()
         self.at_time(0)
-        self.assertTrue(self.page.get_by_role("button", name="Start exploring", exact=True).is_visible())
+        self.assertTrue(self.page.locator('.entry-hint').is_visible())
+        self.assertTrue(self.page.locator('#enter').is_hidden())
         self.page.keyboard.press("End")
         self.at_time(self.last_frame())
         self.chapter("Window")
@@ -178,6 +180,8 @@ class PlaybackTests(unittest.TestCase):
         self.page.wait_for_timeout(100)
         self.at_time(self.last_frame())
         self.assertTrue(self.page.evaluate("scrollY + innerHeight >= document.documentElement.scrollHeight - 2"))
+        self.assertTrue(self.page.locator('.journey-ending').evaluate(
+            'n=>n.getBoundingClientRect().top<innerHeight&&n.getBoundingClientRect().bottom>0'))
         self.page.keyboard.press("Home")
         self.at_time(0)
         self.overlays()
@@ -237,7 +241,8 @@ class PlaybackTests(unittest.TestCase):
         self.page.wait_for_function("document.querySelector('#stage').dataset.mediaState === 'static'")
         self.assertFalse(any(urlparse(url).path.endswith(".mp4") for url in self.requests))
         self.assertIsNone(self.page.locator("video").get_attribute("src"))
-        self.page.get_by_role("button", name="Start exploring", exact=True).click()
+        self.page.mouse.move(195, 420)
+        self.page.mouse.wheel(0, 200)
         self.page.wait_for_function("scrollY > 0")
         for seconds, label, image in JOURNEY:
             self.scroll(seconds / LAST_FRAME, wait=False)
