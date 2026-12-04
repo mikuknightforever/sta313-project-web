@@ -11,11 +11,13 @@ after the matching frame has been displayed. The interface is in English.
 | Window, final frame at 14.96 s | Q3: time on assistance | `q3-final/` |
 
 Each chapter has an independent scrolling page within the same full-screen
-reader. The film pauses while reading. **Back to room** or **Escape** returns
-to that frame; scrolling continues to the next stop. Chapter navigation goes
-directly to the selected object. Reopening a chapter retains its current page,
-reading position, and selections during the visit. At Q3, closing returns to
-the final window frame.
+reader. The film pauses while reading. Scroll beyond the end of a chapter to
+continue through the room; scroll above its beginning to return in the reverse
+direction. Crossing an object backwards opens that chapter at its end. Values
+and selections remain cached. Top navigation is an optional shortcut that
+resumes the saved reading position; **Back to room** and **Escape** remain
+available. After Q3, a closing section lets the reader finish or scroll back
+into the last chart. No entry or exit button is required for the full journey.
 
 Q3 keeps the existing question, duration chart, paper transition, and regional
 map. From the map onward, the Kunjing design continues into regional dot-and-range
@@ -79,6 +81,7 @@ python3 q1/tests/test_story.py
 python3 q1/tests/test_integration.py
 python3 teddy-door/tests/test_playback.py
 python3 q3-final/tests/test_continuation.py
+python3 teddy-door/tests/test_scroll_journey.py
 ```
 
 The chapter tests exercise the real film/reader boundary. The film-only suite

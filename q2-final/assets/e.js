@@ -36,7 +36,9 @@
         window.addEventListener("resize", scResize);
       }
       if (!explorerHref && !inlineExplorer) {
-        if (location.hash === "#explore") document.getElementById("explore").scrollIntoView();
+        // The inline explorer belongs to its parent's scroll journey. A fragment
+        // jump here would also move the containing chapter when it loads/reopens.
+        if (new URLSearchParams(location.search).get("inline") !== "1" && location.hash === "#explore") document.getElementById("explore").scrollIntoView();
         document.body.dataset.ready = "1";
       }
     }).catch(Q2.fail);

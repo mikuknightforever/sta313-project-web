@@ -40,20 +40,21 @@
       <section class="intro" aria-labelledby="title">
         <p class="eyebrow" id="placeholder-label" hidden>Placeholder film preview</p>
         <h1 id="title">Teddy's Map</h1>
-        <button class="enter" id="enter" type="button">Start exploring</button>
+        <p class="entry-hint">Scroll to explore</p>
+        <button class="enter" id="enter" type="button" hidden>Start exploring</button>
       </section>
 
       <aside class="chapter-invitation" data-scene="map" aria-label="Continue to Q2">
         <p>How did the share of single-person cases change across Ontario?</p>
-        <a href="../q2-final/" data-open-chapter="q2">Explore Q2</a>
+        <span class="invitation-hint">Scroll into Q2</span>
       </aside>
       <aside class="chapter-invitation" data-scene="portrait" aria-label="Continue to Q1">
         <p>Did support keep pace with the crisis?</p>
-        <a href="../q1/" data-open-chapter="q1">Explore Q1</a>
+        <span class="invitation-hint">Scroll into Q1</span>
       </aside>
       <aside class="chapter-invitation" data-scene="window" aria-label="Continue to Q3">
         <p>How long have Ontario Works cases been open?</p>
-        <a href="../q3-final/" data-open-chapter="q3">Explore Q3</a>
+        <span class="invitation-hint">Scroll into Q3</span>
       </aside>
 
       <div class="media-status" id="media-status" hidden>
@@ -71,8 +72,13 @@
       <noscript><p class="notice">Enable JavaScript to explore the scroll-controlled film.</p></noscript>
     </div>
   </main>
+  <section class="journey-ending" aria-label="End of the story">
+    <p class="eyebrow">The Woodland Trail</p>
+    <h2>You have reached the end.</h2>
+    <p>Scroll up to revisit the questions and return through the room.</p>
+  </section>
   <dialog id="chapter-dialog" aria-labelledby="chapter-reader-title" aria-hidden="true" inert>
-    <header class="chapter-reader-header"><h2 id="chapter-reader-title">Explore the evidence</h2><button type="button" id="close-chapter">Back to room</button></header>
+    <header class="chapter-reader-header"><h2 id="chapter-reader-title">Explore the evidence</h2><span class="reader-scroll-hint">Scroll to read · continue past either end to return</span><button type="button" id="close-chapter">Back to room</button></header>
     <div class="chapter-frames">
       <iframe id="chapter-frame-q2" class="chapter-frame" data-reader-chapter="q2" title="Q2: Regional caseloads" aria-hidden="true" inert></iframe>
       <iframe id="chapter-frame-q1" class="chapter-frame" data-reader-chapter="q1" title="Q1: Crisis and support" aria-hidden="true" inert></iframe>

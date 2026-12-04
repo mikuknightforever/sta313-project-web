@@ -36,6 +36,7 @@
 
       render();
       document.body.dataset.ready = "true";
+      document.dispatchEvent(new Event("q3:storyready"));
     } catch (error) {
       $("#load-error").hidden = false;
 
@@ -257,6 +258,17 @@
     if (options.focus !== false && (!embedded || bridge.active)) $("#continue").focus({preventScroll: true});
   }
 
+  function returnToQuestion() {
+    cancelAnimationFrame(animation); generation++;
+    scrollTo({top: 0, behavior: "instant"});
+    document.body.classList.remove("entered");
+    $("#readout").hidden = true;
+    $("#analysis").inert = true; $("#analysis").style.opacity = "0";
+    $("#intro").hidden = false; $("#intro").removeAttribute("style");
+    ["#scene", ".room", ".city", ".sky", ".sun", ".moon", ".question", ".sky-track"].forEach(selector => $(selector).removeAttribute("style"));
+    showQuestion({focus: false});
+  }
+
   function play() {
     if (embedded && !bridge.active) return;
     if (stage !== "window") return;
@@ -335,6 +347,13 @@
   $("#continue").addEventListener("click", continueToCharts);
   $("#skip").addEventListener("click", finish);
   $("#replay").addEventListener("click", replay);
+  // The whole-chapter scroll controller uses the same opening and chart
+  // transitions as the optional keyboard/click controls.
+  window.q3StoryFlow = {
+    play, replay, continueToCharts, returnToQuestion,
+    finish: () => finish({focus: false}),
+    getState: () => ({stage, ready: rows.length > 0}),
+  };
   reduced.addEventListener("change", () => {
     if (!reduced.matches) return;
     if (stage === "opening") showQuestion();

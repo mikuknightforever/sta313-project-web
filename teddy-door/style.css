@@ -211,6 +211,14 @@ h1 {
 .stage[data-chapter="portrait"] .chapter-invitation[data-scene="portrait"],
 .stage[data-chapter="window"] .chapter-invitation[data-scene="window"]{display:block}
 .chapter-invitation p{margin:0 0 10px;font-size:15px}.chapter-invitation a{display:inline-block;color:var(--ink);font-size:14px;padding-block:8px;text-underline-offset:5px}
+.invitation-hint,.entry-hint{font-size:14px;letter-spacing:.04em}
+.entry-hint{margin-top:24px}
+.enter[hidden]{display:none}
+.journey-ending{min-height:65svh;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:64px 24px;text-align:center;background:var(--page);color:var(--ink)}
+.journey-ending h2{font-size:clamp(30px,4vw,56px);font-weight:400;margin:12px 0 16px}
+.journey-ending>p:last-child{max-width:42ch;line-height:1.7}
+.reader-scroll-hint{margin-left:auto;color:#bac7cc;font:12px/1.4 system-ui,sans-serif}
+@media(max-width:800px){.reader-scroll-hint{display:none}}
 html.chapter-reader-open{overflow:hidden}
 /* Keep cached documents at their real viewport size, including while closed.
    Visibility and inert remove them from interaction without a zero-width layout. */

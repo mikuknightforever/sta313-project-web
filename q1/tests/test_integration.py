@@ -79,7 +79,7 @@ class IntegrationTests(unittest.TestCase):
         return self.page.evaluate("""()=>{
           const journey=document.querySelector('#journey'),stage=document.querySelector('#stage');
           return {time:document.querySelector('video').currentTime,scroll:scrollY,
-            progress:(scrollY-journey.offsetTop)/(document.documentElement.scrollHeight-innerHeight-journey.offsetTop)};
+            progress:(scrollY-journey.offsetTop)/(journey.offsetHeight-innerHeight)};
         }""")
 
     def at_time(self, seconds):
@@ -92,8 +92,7 @@ class IntegrationTests(unittest.TestCase):
     def seek(self, seconds, reduced=False, wait=True):
         self.page.evaluate("""p=>{
           const journey=document.querySelector('#journey'),stage=document.querySelector('#stage');
-          const end=document.documentElement.scrollHeight-innerHeight;
-          scrollTo({top:journey.offsetTop+p*(end-journey.offsetTop),behavior:'instant'});
+          scrollTo({top:journey.offsetTop+p*(journey.offsetHeight-innerHeight),behavior:'instant'});
         }""", seconds/LAST_FRAME)
         if not reduced and wait:
             self.at_time(seconds)
@@ -159,7 +158,7 @@ class IntegrationTests(unittest.TestCase):
         leftovers=[item for item in evidence['strings'] if re.search(r'[\u3400-\u9fff\uf900-\ufaff]',item['text'])]
         self.assertEqual(leftovers,[],label+' untranslated text')
 
-    def test_01_full_journey_fast_scroll_presents_each_focus_and_rearms(self):
+    def test_01_full_journey_fast_scroll_presents_each_focus_in_both_directions(self):
         self.open()
         self.assert_closed()
         self.page.evaluate("""()=>{
@@ -175,7 +174,7 @@ class IntegrationTests(unittest.TestCase):
         self.seek(1.68)
         self.assert_closed()
         for chapter in ['q2','q1','q3']:
-            # Each fast end-scroll is intercepted at the earliest unread chapter.
+            # A fast jump is intercepted at the first crossed chapter.
             self.seek(LAST_FRAME,wait=False)
             frame=self.reader(chapter,automatic=True)
             opened=self.page.evaluate('window.__qaOpenFrames.at(-1)')
@@ -194,15 +193,24 @@ class IntegrationTests(unittest.TestCase):
                 for t in [5.4,6.4,7.4]:self.seek(t);self.assert_closed()
             elif chapter=='q1':
                 self.seek(8.2);self.assert_closed()
-        self.seek(LAST_FRAME)
         self.assert_closed()
-        # Actual reverse frames rearm only the corresponding later gates.
-        for rewind,chapter in [(10.4,'q3'),(5.4,'q1'),(0,'q2')]:
-            self.seek(rewind)
-            self.seek(LAST_FRAME,wait=False)
+        # Reverse crossing immediately re-enters each cached chapter from its
+        # end. The pure-wheel suite separately traverses all internal content.
+        for chapter in ['q3','q1','q2']:
+            self.seek(0,wait=False)
             frame=self.reader(chapter,automatic=True)
-            self.close_escape(frame)
+            opened=self.page.evaluate('window.__qaOpenFrames.at(-1)')
+            self.assertEqual(opened['chapter'],chapter)
+            self.assertAlmostEqual(opened['presented'],READER_FOCUS[chapter],delta=.045)
+            self.assertFalse(opened['seeking'])
+            if chapter in ('q1','q2'):
+                frame.wait_for_function('Math.abs(scrollY-(document.documentElement.scrollHeight-innerHeight))<3')
+            frame.evaluate('window.ChapterBridge.requestBoundary(-1)')
+            self.page.wait_for_function("!document.querySelector('#chapter-dialog').open")
             self.at_time(READER_FOCUS[chapter])
+            self.assertLess(self.film_position()['progress'],READER_FOCUS[chapter]/LAST_FRAME)
+        self.seek(0)
+        self.assert_closed()
 
     def test_02_inner_scroll_isolated_and_reopen_retains_year_and_position(self):
         self.open()
@@ -217,9 +225,12 @@ class IntegrationTests(unittest.TestCase):
         self.at_time(7.8)
         self.assertAlmostEqual(self.film_position()['progress'], before['progress'], delta=.001)
         frame.locator('#q1-adequacy button[data-year="2020"]').click()
-        frame.evaluate('scrollTo({top:document.documentElement.scrollHeight,behavior:"instant"})')
-        self.page.mouse.wheel(0, 1500)
-        self.page.wait_for_timeout(100)
+        # Scroll within the final screen; crossing the chapter bottom now
+        # intentionally exits, and is covered by the continuous-wheel suite.
+        frame.evaluate('scrollTo({top:document.documentElement.scrollHeight-innerHeight-400,behavior:"instant"})')
+        self.page.mouse.wheel(0, 160)
+        self.page.wait_for_timeout(350)
+        self.assertTrue(self.page.locator('#chapter-dialog').evaluate('n=>n.open'))
         bottom = frame.evaluate('scrollY')
         self.at_time(7.8)
         self.assertAlmostEqual(self.film_position()['progress'], before['progress'], delta=.001)
@@ -491,7 +502,9 @@ class IntegrationTests(unittest.TestCase):
         self.assertEqual(regions.locator('#f2map g.blk[data-code="535"]').get_attribute('aria-pressed'),'true')
         self.page.screenshot(path=str(SHOTS/'q3-regions-reopened.png'))
         self.close_escape(regions)
-        self.seek(LAST_FRAME)
+        self.page.mouse.wheel(0,200)
+        self.page.wait_for_timeout(150)
+        self.at_time(LAST_FRAME)
         self.assert_closed()
 
     def test_10_root_redirect_and_static_fallback_keep_all_three_readers(self):

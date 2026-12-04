@@ -280,6 +280,26 @@ class ContinuationTests(unittest.TestCase):
         self.page.wait_for_function("!document.querySelector('#chapter-dialog').open")
         self.assertAlmostEqual(self.page.locator('video').evaluate('v=>v.currentTime'),14.96,delta=.045)
 
+    def test_05_wheel_tail_keeps_the_new_view_readable_and_allows_reversal(self):
+        self.open_regions()
+        self.page.mouse.move(115,550)
+        # Continue a physical wheel cadence through the first transition.
+        # Its last forward tick must not immediately start another scene.
+        for _ in range(8):
+            self.page.mouse.wheel(0,600)
+            self.page.wait_for_timeout(260)
+            if self.view.locator('#regional-stage').get_attribute('data-transition')=='moving':
+                break
+        self.scene('ranking')
+        self.page.mouse.wheel(0,600)
+        self.page.wait_for_timeout(40)
+        self.assertEqual(self.view.locator('#regional-stage').get_attribute('data-scene'),'ranking')
+        self.assertEqual(self.view.locator('#regional-stage').get_attribute('data-transition'),'settled')
+        # Reversing the wheel is a new intent, rather than the previous tail.
+        self.page.mouse.wheel(0,-600)
+        self.view.wait_for_function("document.querySelector('#regional-stage').dataset.transition==='moving'")
+        self.scene('map')
+
 
 if __name__=='__main__':
     result=unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromTestCase(ContinuationTests))

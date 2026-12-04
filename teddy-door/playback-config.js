@@ -38,10 +38,10 @@
       chapters: [
         { at: 0, id: "room", label: "Living room", hint: "Scroll to explore" },
         { at: progress(1), id: "map-approach", label: "Approaching map", hint: "Scroll toward the map" },
-        { at: progress(2.16), id: "map", label: "Tabletop map", hint: "Scroll back to the room" },
+        { at: progress(2.16), id: "map", label: "Tabletop map", hint: "Scroll into Q2" },
         { at: progress(3.84), id: "return-map", label: "Back in room", hint: "Scroll to the portrait" },
         { at: progress(5.84), id: "portrait-approach", label: "Approaching portrait", hint: "Scroll to continue" },
-        { at: progress(7.04), id: "portrait", label: "Family portrait", hint: "Scroll back to the room" },
+        { at: progress(7.04), id: "portrait", label: "Family portrait", hint: "Scroll into Q1" },
         { at: progress(8.80), id: "return-portrait", label: "Back in room", hint: "Scroll toward the window" },
         { at: progress(10.96), id: "window-approach", label: "Approaching window", hint: "Scroll to continue" },
         { at: progress(12.72), id: "window", label: "Window", complete: true, completion: "At the window" },

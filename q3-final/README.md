@@ -7,11 +7,15 @@ From the web repository root, run `python3 -m http.server 8766 --bind 127.0.0.1`
 ## Integrated entry
 
 The unified film opens this chapter at the final window frame (14.96 seconds).
-Embedded entry starts at the research question and waits for Continue; the film
-has already provided the window approach. Escape or Back to room returns to
-that final frame. The reader keeps this chapter's state, including the regional
-view and filters, when reopened. Direct visits retain the original opening
-sequence described below.
+Forward scroll entry starts at the research question; another downward gesture
+continues to the charts. At the chart's lower edge, scrolling continues through
+the paper transition into the map. At the final regional view's lower edge,
+scrolling returns to the film. Scrolling upward reverses these reading stops:
+map → end of the time charts → question → film. Reverse entry from the film
+starts at the end of the unemployment comparison. Ordinary reopening retains
+the current view and filters. Escape and the optional navigation controls remain
+available. The film has already provided the window approach; direct visits
+retain the opening sequence described below.
 
 The integration boundary is the transition out of the map. The original
 opening, time charts, paper transition, and map remain the foundation; the
@@ -20,7 +24,11 @@ See [continuation provenance and definitions](CONTINUATION.md).
 
 ## Standalone opening
 
-The first click starts the window-to-night sequence. The research question then remains on screen until a second click or keyboard activation. Only then does the arc straighten into the chart time axis. Skip intro and Replay opening are available. Reduced motion preserves the separate question stop without animation.
+Scrolling down starts the window-to-night sequence. The research question remains
+on screen until the next downward gesture, when the arc straightens into the
+chart time axis. The opening and Continue controls remain optional keyboard
+and click alternatives. Skip intro and Replay opening are available. Reduced
+motion preserves the separate question stop without animation.
 
 The room artwork comes from the supplied document. `window-mask.svg` removes its original window view. The separate transparent skyline is derived with image-assisted background removal from `design/toronto picture/toronto-soft-blush-sunset-sharp-4k.png` on main (3840 × 3149 source; 1385 × 1136 transparent output). This replaces the previous rough polygon cutout.
 
@@ -28,7 +36,12 @@ The compact chart panel reads the existing Ontario OW CSV directly. It includes 
 
 ## Regional chapter
 
-“Explore regional differences” continues Figure 1 into Figure 2. The four actual SVG bands split into paper strips, rotate and regroup into the filled-map silhouettes. The planar map then interpolates to the existing relief projection; its height and five difference colours use the original CMA calculations. The transition is explicitly narrative, not a mapping of quarterly values to regions. Reduced-motion users go directly to the completed map.
+Continuing to scroll at the end of Figure 1 leads into Figure 2. The four actual
+SVG bands split into paper strips, rotate and regroup into the filled-map
+silhouettes. The planar map then interpolates to the existing relief projection;
+its height and five difference colours use the original CMA calculations. The
+transition is explicitly narrative, not a mapping of quarterly values to
+regions. Reduced-motion users go directly to the completed map.
 
 `regions.html` hosts the bundled regional renderer in a same-origin frame, with a story-only stylesheet and API gated by `data-story="regions"`. The original prototype in the docs repository retains its controls. The map retains its period presets/range selection and CMA details. Selection smoothly makes room for the detail panel; on narrow screens the details appear below the map. Closing details restores the centered map. The same data state now carries the period, selected CMA, and sorting into the continuation.
 
@@ -42,6 +55,16 @@ CMA by its code: a map shape becomes that CMA's ranking dot, and the dot moves
 into the scatterplot. Scrolling back reverses the correspondence. Longer scene
 content scrolls internally before moving to the next view. Reduced motion uses
 completed views without the animated morph.
+
+The outer Q3 page and its regional iframe declare
+`data-chapter-scroll-managed`: their local scroll controller consumes internal
+boundaries before asking the shared reader to exit. The regional frame sends
+same-origin `q3:regional-boundary` messages only to its direct parent; Q3 validates
+the window identity and active state before returning to the time charts or
+calling `ChapterBridge.requestBoundary`. Entry instructions use
+`ChapterBridge.onScrollEntry` and wait for the real data before restoring the
+end view. The current gesture is consumed at a boundary so inertia does not
+skip the next reading stop.
 
 The ranking dot represents the pooled long-term share over the selected period;
 its horizontal line shows the lowest and highest quarterly shares. It is not a

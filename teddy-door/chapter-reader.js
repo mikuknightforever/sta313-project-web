@@ -10,13 +10,16 @@
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const chapters = window.storyPlayback.readers.map(config => ({
     ...config, frame: document.getElementById(`chapter-frame-${config.id}`),
-    consumed: false, loaded: false, ready: false, failed: false, timer: 0,
+    loaded: false, ready: false, failed: false, timer: 0,
   })).sort((a, b) => a.focus - b.focus);
   // Match story.js: the final gate must be reachable even when svh < viewport.
   const range = () => Math.max(1, journey.offsetHeight - innerHeight);
-  const currentProgress = () => Math.max(0, Math.min(1, (scrollY - journey.offsetTop) / range()));
+  // The closing section lives after the film's final frame. Keep that extra
+  // range here so scrolling back can enter Q3 from the end of its reading.
+  const currentProgress = () => Math.max(0, (scrollY - journey.offsetTop) / range());
   let active = null, pending = null, opener = null, restarting = false;
   let savedProgress = 0, lastScroll = 0, lastFrame = 0, transitionTimer = 0;
+  let enteredAt = 0, exitDirection = 1;
   dialog.dataset.entryState = "armed";
   dialog.dataset.transition = "closed";
 
@@ -25,6 +28,13 @@
     chapter.frame.contentWindow.postMessage({
       type: enabled ? "chapter:activate" : "chapter:deactivate", chapter: chapter.id,
     }, location.origin);
+  }
+
+  function sendEntry(chapter) {
+    if (!chapter.ready || !chapter.entryPending) return;
+    chapter.entryPending = false;
+    chapter.frame.contentWindow.postMessage({type: "chapter:scroll-entry", chapter: chapter.id,
+      direction: chapter.direction, edge: chapter.entryEdge}, location.origin);
   }
 
   function showStatus(chapter) {
@@ -55,21 +65,21 @@
     showStatus(chapter);
   }
 
-  function positionAtFocus() {
-    if (!pending) return;
+  function positionAtFocus(chapter = pending) {
+    if (!chapter) return;
     // Scroll offsets round to CSS pixels. Round forward, including the last frame.
-    const top = Math.ceil(journey.offsetTop + range() * pending.focus);
+    const top = Math.ceil(journey.offsetTop + range() * chapter.focus);
     if (Math.abs(scrollY - top) > 0.5) scrollTo({ top, behavior: "instant" });
   }
 
-  function requestChapter(chapter, source = null) {
+  function requestChapter(chapter, source = null, direction = 1) {
     if (dialog.open || typeof dialog.showModal !== "function") return;
     restarting = false;
     opener = source;
-    // Explicit navigation goes straight to its destination. Earlier gates are
-    // available again after the user actually rewinds before their approaches.
-    if (source) chapters.filter(item => item.focus <= chapter.focus).forEach(item => { item.consumed = true; });
-    chapter.consumed = true;
+    // Navigation shortcuts resume; crossing a film gate enters from that edge.
+    chapter.direction = direction;
+    chapter.entryEdge = source ? "resume" : direction > 0 ? "start" : "end";
+    chapter.entryPending = true;
     pending = chapter;
     dialog.dataset.chapter = chapter.id;
     dialog.dataset.entryState = "focusing";
@@ -79,13 +89,19 @@
 
   function finishTransition() {
     clearTimeout(transitionTimer);
-    if (dialog.open) dialog.dataset.transition = "ready";
+    if (dialog.open) {
+      dialog.dataset.transition = "ready";
+      // Q2's paper handoff temporarily makes its iframe inert. Restore keyboard
+      // reading when that handoff ends, without taking focus from chart controls.
+      if ([closeButton, dialog, document.body].includes(document.activeElement)) active?.frame.focus({preventScroll: true});
+    }
   }
 
   function openReader(progress) {
     active = pending;
     pending = null;
     savedProgress = progress;
+    enteredAt = performance.now();
     lastScroll = progress;
     dialog.dataset.filmProgress = String(progress);
     dialog.dataset.entryState = "reading";
@@ -95,6 +111,7 @@
     dialog.inert = false;
     dialog.removeAttribute("aria-hidden");
     dialog.showModal();
+    positionAtFocus(active);
     for (const chapter of chapters) {
       const enabled = chapter === active;
       chapter.frame.dataset.active = String(enabled);
@@ -103,11 +120,12 @@
       send(chapter, enabled);
     }
     if (!active.loaded || active.failed) load(active);
+    sendEntry(active);
     showStatus(active);
-    const paperEntry = active.id === "q2" && opener?.closest('.chapter-invitation[data-scene="map"]');
+    const paperEntry = active.id === "q2" && active.entryEdge === "start";
     const animating = paperEntry && window.startQ2MapTransition?.(dialog, active.frame, finishTransition);
     if (!reduced.matches && !animating) transitionTimer = setTimeout(finishTransition, 350);
-    closeButton.focus({ preventScroll: true });
+    active.frame.focus({ preventScroll: true });
   }
 
   function restoreFilm() {
@@ -128,43 +146,53 @@
     }
     document.documentElement.classList.remove("chapter-reader-open");
     // Recalculate pixels after a viewport change while retaining the film frame.
-    scrollTo({ top: journey.offsetTop + range() * savedProgress, behavior: "instant" });
-    lastScroll = savedProgress;
-    (opener || document.querySelector(`.chapter-invitation [data-open-chapter="${closing.id}"]`))?.focus({ preventScroll: true });
+    const focusTop = journey.offsetTop + range() * closing.focus;
+    // Land on the side of the gate we just left. The next wheel gesture can
+    // continue the film or reverse directly into the same cached chapter.
+    const top = exitDirection < 0 ? Math.floor(focusTop) - 2 : Math.ceil(focusTop) + 2;
+    scrollTo({ top, behavior: "instant" });
+    lastScroll = currentProgress();
+    dialog.dataset.exitDirection = String(exitDirection);
+    (opener || document.querySelector(`.chapter-entry[data-open-chapter="${closing.id}"]`))?.focus({ preventScroll: true });
+    dispatchEvent(new Event("scroll"));
   }
 
-  function close() {
+  function close(direction = 1) {
     if (!dialog.open) return;
+    exitDirection = direction === -1 ? -1 : 1;
     dialog.close();
     restoreFilm();
   }
 
-  const crossed = (from, to) => chapters.find(chapter => !chapter.consumed && from < chapter.focus && to >= chapter.focus);
+  const crossed = (from, to) => to >= from
+    ? chapters.find(chapter => from < chapter.focus && to >= chapter.focus)
+    : [...chapters].reverse().find(chapter => from > chapter.focus && to <= chapter.focus);
   document.querySelectorAll("[data-open-chapter]").forEach(link => link.addEventListener("click", event => {
     const chapter = chapters.find(item => item.id === link.dataset.openChapter);
     if (!chapter || typeof dialog.showModal !== "function") return;
     event.preventDefault();
     requestChapter(chapter, link);
   }));
-  closeButton.addEventListener("click", close);
+  closeButton.addEventListener("click", () => close());
   retry.addEventListener("click", () => { if (active) load(active); });
   // Native close events are queued; an old event must not reset a new opening.
   dialog.addEventListener("close", () => { if (!dialog.open) restoreFilm(); });
   dialog.addEventListener("cancel", event => { event.preventDefault(); close(); });
 
   addEventListener("scroll", () => {
-    if (dialog.open) return;
+    // Native PageDown/touch momentum can outlive the frame that opened the
+    // reader. Keep that film scroll at its gate while the iframe owns input.
+    if (dialog.open) { positionAtFocus(active); return; }
     if (restarting) { lastScroll = currentProgress(); return; }
     if (pending) { positionAtFocus(); return; }
     // Catch large forward jumps before the film's queued RAF reads scrollY.
     const chapter = crossed(lastScroll, currentProgress());
-    if (chapter) requestChapter(chapter);
+    if (chapter) requestChapter(chapter, null, currentProgress() >= lastScroll ? 1 : -1);
     lastScroll = currentProgress();
   }, { passive: true });
 
   addEventListener("story:frame", event => {
     const { progress, chapter: scene } = event.detail;
-    const previous = lastFrame;
     lastFrame = progress;
     if (dialog.open) return;
     if (restarting) {
@@ -173,16 +201,8 @@
       if (progress < chapters[0].rearmBefore && currentProgress() < chapters[0].rearmBefore) restarting = false;
       return;
     }
-    if (!pending) {
-      for (const chapter of chapters) {
-        if (chapter.consumed && progress < chapter.rearmBefore) {
-          chapter.consumed = false;
-          dialog.dataset.entryState = "armed";
-        }
-      }
-      const chapter = crossed(previous, progress);
-      if (chapter) requestChapter(chapter);
-    }
+    // Gate crossing follows scroll direction; decoded frames only confirm the
+    // requested camera focus. Late frames must never reopen a closed chapter.
     const tolerance = Math.max(0.00001, 1.5 / range());
     if (pending && scene === pending.scene && progress >= pending.focus - 0.00001 && progress <= pending.focus + tolerance) {
       openReader(progress);
@@ -191,6 +211,10 @@
 
   addEventListener("resize", () => {
     if (pending) { positionAtFocus(); dispatchEvent(new Event("scroll")); }
+    else if (dialog.open) positionAtFocus(active);
+    // story.js has already retained the film/end-section position. A layout
+    // correction is not a new reading gesture and must not cross a gate.
+    else lastScroll = currentProgress();
   });
   addEventListener("story:restart", () => {
     if (dialog.open) close();
@@ -199,7 +223,6 @@
     // Restart at an already displayed opening emits no scroll/frame event.
     // Leave its gates armed immediately rather than waiting for such an event.
     restarting = Boolean(waitingForOpening);
-    chapters.forEach(chapter => { chapter.consumed = false; });
     dialog.dataset.entryState = "armed";
   });
   reduced.addEventListener("change", () => { if (reduced.matches) finishTransition(); });
@@ -227,7 +250,11 @@
       chapter.frame.dataset.ready = "true";
       showStatus(chapter);
       send(chapter, dialog.open && active === chapter);
+      if (dialog.open && active === chapter) sendEntry(chapter);
     }
     if (event.data.type === "chapter:close" && dialog.open && active === chapter) close();
+    if (event.data.type === "chapter:boundary" && dialog.open && active === chapter &&
+        [1, -1].includes(event.data.direction) && performance.now() - enteredAt > 350 &&
+        dialog.dataset.transition === "ready") close(event.data.direction);
   });
 })();

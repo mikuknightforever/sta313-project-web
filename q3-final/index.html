@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-chapter-scroll-managed>
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ontario Works · Time on assistance</title>
 <link rel="stylesheet" href="story.css">
 <script src="../shared/chapter-bridge.js"></script>
-<script defer src="assets/d3.v7.min.js"></script><script defer src="story.js"></script><script defer src="regions.js"></script>
+<script defer src="assets/d3.v7.min.js"></script><script defer src="story.js"></script><script defer src="regions.js"></script><script defer src="scroll-flow.js"></script>
 </head>
 <body>
 <div class="intro" id="intro" data-stage="window">
@@ -16,9 +16,9 @@
   </div>
   <div class="orb sun" aria-hidden="true"></div><div class="orb moon" aria-hidden="true"></div>
   <svg class="sky-track" aria-hidden="true"><path id="orbit"></path></svg>
-  <button id="enter" class="window-target" aria-label="Explore Ontario Works duration data"><span>Click to explore</span></button>
+  <button id="enter" class="window-target" aria-label="Explore Ontario Works duration data"><span>Scroll to explore</span></button>
   <h1 class="question">How long have Ontario Works cases been open, and where is the long-term share highest?</h1>
-  <button id="continue" class="continue-target" aria-label="Continue to Figure 1" hidden><span>Click to continue</span></button>
+  <button id="continue" class="continue-target" aria-label="Continue to Figure 1" hidden><span>Scroll to continue</span></button>
   <button id="skip" class="skip">Skip intro</button>
 </div>
 <main id="analysis" inert>
