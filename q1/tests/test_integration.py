@@ -414,6 +414,10 @@ class IntegrationTests(unittest.TestCase):
         frame.locator('#f1').hover()
         frame.evaluate("document.querySelector('#fig1').dispatchEvent(new WheelEvent('wheel',{deltaY:120,bubbles:true,cancelable:true}))")
         frame.wait_for_function("document.querySelector('#tNow').textContent.includes('2004 Q1')")
+        # A wheel gesture outside the blocks also changes the year while the map is showing.
+        frame.wait_for_timeout(200)
+        frame.evaluate("document.querySelector('.q-head').dispatchEvent(new WheelEvent('wheel',{deltaY:120,bubbles:true,cancelable:true}))")
+        frame.wait_for_function("document.querySelector('#tNow').textContent.includes('2005 Q1')")
         selected_year = frame.locator('#tNow').inner_text()
         self.close_escape(frame)
         q1 = self.q1()
