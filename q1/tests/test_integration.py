@@ -471,7 +471,15 @@ class IntegrationTests(unittest.TestCase):
         frame=self.reader('q3')
         for name in ['q2','q1']:
             self.assertIsNone(self.page.locator(f'#chapter-frame-{name}').get_attribute('src'))
-        # The film already focused the window; the embedded chapter starts at its question.
+        # The film's window focus leads into Q3's own sun-and-moon opening.
+        frame.wait_for_function("document.querySelector('#intro').dataset.stage==='window'&&ChapterBridge.active")
+        self.page.wait_for_timeout(350)  # Let the chapter-entry gesture guard settle.
+        bounds=self.page.locator('#chapter-frame-q3').bounding_box()
+        self.page.mouse.move(bounds['x']+bounds['width']*.12,bounds['y']+bounds['height']*.55)
+        self.page.mouse.wheel(0,350)
+        frame.wait_for_function("document.querySelector('#intro').dataset.stage==='opening'")
+        for body in ['.sun','.moon']:
+            frame.wait_for_function("s=>Number(getComputedStyle(document.querySelector(s)).opacity)>.15",arg=body)
         frame.wait_for_function("document.querySelector('#intro').dataset.stage==='question'")
         self.assertTrue(frame.locator('#continue').is_visible())
         self.assertTrue(frame.locator('#analysis').evaluate('n=>n.inert'))

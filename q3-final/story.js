@@ -16,6 +16,7 @@
   const chrome = ".chapter-heading, .chart-tools, .chart-figure figcaption, .reading-note";
   let rows = [], charts = [], animation = 0, generation = 0;
   let stage = "window";
+  let openingTime = 0, openingTick = 0;
   const clamp = value => Math.max(0, Math.min(1, value));
   const ease = value => { const t = clamp(value); return t * t * (3 - 2 * t); };
   const date = (year, month) => new Date(Date.UTC(year, month - 1, 1));
@@ -242,6 +243,7 @@
 
   function showQuestion(options = {}) {
     cancelAnimationFrame(animation);
+    openingTime = 4400; openingTick = 0;
     setStage("question");
     $(".room").style.opacity = "0";
     $(".sky").style.background = "#101417";
@@ -259,26 +261,18 @@
   }
 
   function returnToQuestion() {
-    cancelAnimationFrame(animation); generation++;
-    scrollTo({top: 0, behavior: "instant"});
-    document.body.classList.remove("entered");
-    $("#readout").hidden = true;
-    $("#analysis").inert = true; $("#analysis").style.opacity = "0";
-    $("#intro").hidden = false; $("#intro").removeAttribute("style");
-    ["#scene", ".room", ".city", ".sky", ".sun", ".moon", ".question", ".sky-track"].forEach(selector => $(selector).removeAttribute("style"));
+    returnToWindow();
     showQuestion({focus: false});
   }
 
-  function play() {
-    if (embedded && !bridge.active) return;
-    if (stage !== "window") return;
-    $("#enter").hidden = true;
-    if (reduced.matches) { showQuestion(); return; }
-    setStage("opening");
-    const start = performance.now(), token = ++generation;
+  function animateOpening() {
+    const token = ++generation;
+    openingTick = performance.now();
     function frame(now) {
-      if (token !== generation) return;
-      const t = (now - start) / 1000, entry = ease(t / 1.2);
+      if (token !== generation || stage !== "opening" || (embedded && !bridge.active)) return;
+      openingTime = Math.min(4400, openingTime + Math.max(0, now - openingTick));
+      openingTick = now;
+      const t = openingTime / 1000, entry = ease(t / 1.2);
       $(".room").style.opacity = 1 - entry;
       $("#scene").style.transform = "translate(-50%,-50%) scale(" + (1 + entry * .45) + ")";
       const dusk = ease((t - 2.1) / 1.1), night = ease((t - 3) / .6);
@@ -296,10 +290,20 @@
       $(".question").style.transform = "translateY(" + (20 * (1 - ease((t - 3.1) / .7))) + "px)";
       drawOrbit();
       $(".sky-track").style.opacity = ease((t - 3.6) / .6);
-      if (t >= 4.4) showQuestion();
+      if (t >= 4.4) showQuestion({focus: false});
       else animation = requestAnimationFrame(frame);
     }
     animation = requestAnimationFrame(frame);
+  }
+
+  function play() {
+    if (embedded && !bridge.active) return;
+    if (stage !== "window") return;
+    $("#enter").hidden = true;
+    if (reduced.matches) { showQuestion({focus: false}); return; }
+    setStage("opening");
+    openingTime = 0;
+    animateOpening();
   }
 
   function continueToCharts() {
@@ -328,8 +332,9 @@
     animation = requestAnimationFrame(frame);
   }
 
-  function replay() {
+  function returnToWindow({focus = false} = {}) {
     cancelAnimationFrame(animation); generation++;
+    openingTime = 0; openingTick = 0;
     setStage("window");
     scrollTo({top: 0, behavior: "instant"});
     document.body.classList.remove("entered");
@@ -340,9 +345,9 @@
     $("#orbit").setAttribute("d", "");
     $("#continue").hidden = true;
     $("#enter").hidden = false;
-    if (embedded) showQuestion();
-    else $("#enter").focus({preventScroll: true});
+    if (focus && (!embedded || bridge.active)) $("#enter").focus({preventScroll: true});
   }
+  function replay() { returnToWindow({focus: true}); }
   $("#enter").addEventListener("click", play);
   $("#continue").addEventListener("click", continueToCharts);
   $("#skip").addEventListener("click", finish);
@@ -350,9 +355,9 @@
   // The whole-chapter scroll controller uses the same opening and chart
   // transitions as the optional keyboard/click controls.
   window.q3StoryFlow = {
-    play, replay, continueToCharts, returnToQuestion,
+    play, replay, continueToCharts, returnToQuestion, returnToWindow,
     finish: () => finish({focus: false}),
-    getState: () => ({stage, ready: rows.length > 0}),
+    getState: () => ({stage, ready: rows.length > 0, openingTime}),
   };
   reduced.addEventListener("change", () => {
     if (!reduced.matches) return;
@@ -361,18 +366,20 @@
   });
   addEventListener("resize", () => { if (stage === "question") drawOrbit(); });
   if (embedded) {
-    // The film has already arrived at the window. Start this reading chapter
-    // with its research question, retaining the reader-controlled pause.
-    $("#replay").textContent = "Revisit the question";
-    $("#replay").setAttribute("aria-label", "Revisit the research question");
-    showQuestion({focus: false});
+    // Arrival at the film's window starts this chapter's own day-to-night
+    // sequence; it is not a substitute for that sequence's sun and moon.
+    $("#replay").textContent = "Revisit opening";
+    $("#replay").setAttribute("aria-label", "Revisit the opening scene");
     bridge.onActiveChange(active => {
       if (!active) {
-        if (stage === "opening") showQuestion({focus: false});
+        if (stage === "opening") {
+          cancelAnimationFrame(animation); animation = 0; openingTick = 0;
+        }
         else if (stage === "transition") finish({focus: false, resetScroll: false});
         d3.selectAll("#area *").interrupt();
         $("#readout").hidden = true;
-      } else if (rows.length && stage === "charts" && !$("#analysis > .chapter").hidden && $("#area").clientWidth > 0) render();
+      } else if (stage === "opening") animateOpening();
+      else if (rows.length && stage === "charts" && !$("#analysis > .chapter").hidden && $("#area").clientWidth > 0) render();
     });
   }
   load();

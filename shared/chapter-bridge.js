@@ -35,6 +35,7 @@
   let scrollEntry = null, pinEnd = false, pinTimer = 0;
   let entryRecovery = null;
   let distance = 0, lastInput = 0, touchY = null;
+  let wheelTarget = null, wheelRemainder = 0;
 
   const managed = () => document.documentElement.hasAttribute('data-chapter-scroll-managed');
   const scrolling = () => document.scrollingElement || document.documentElement;
@@ -47,6 +48,35 @@
       if (direction < 0 ? node.scrollTop > 2 : node.scrollTop + node.clientHeight < node.scrollHeight - 2) return true;
     }
     return false;
+  }
+  function scrollQ1(delta, target) {
+    if (chapter !== 'q1' || !active || !delta || editable(target)) return false;
+    const direction = Math.sign(delta);
+    let container = target instanceof Element ? target : null;
+    while (container && container !== document.body && container !== document.documentElement) {
+      if (/(auto|scroll)/.test(getComputedStyle(container).overflowY) &&
+          (direction < 0 ? container.scrollTop > 2 : container.scrollTop + container.clientHeight < container.scrollHeight - 2)) break;
+      container = container.parentElement;
+    }
+    if (!container || container === document.body || container === document.documentElement) {
+      if (!canScrollDocument(direction)) return false;
+      container = scrolling();
+    }
+    // Q1 has no wheel-operated chart. Give its reader one scroll owner instead
+    // of relying on native scroll latching across a modal and a cached iframe.
+    // Retain fractional trackpad pixels until they add up to a document pixel.
+    if (wheelTarget !== container || Math.sign(wheelRemainder) !== direction) wheelRemainder = 0;
+    wheelTarget = container;
+    const total = delta + wheelRemainder, pixels = Math.trunc(total);
+    wheelRemainder = total - pixels;
+    if (pixels) (container === scrolling() ? window : container).scrollBy({top: pixels, behavior: 'instant'});
+    return true;
+  }
+  function receiveQ1Wheel(data) {
+    if (chapter !== 'q1' || !active || ![data.delta, data.x, data.y].every(Number.isFinite) ||
+        data.x < 0 || data.x >= innerWidth || data.y < 0 || data.y >= innerHeight) return;
+    const target = document.elementFromPoint(data.x, data.y);
+    if (!boundaryInput(data.delta, target)) scrollQ1(data.delta, target);
   }
   function releasePin() { pinEnd = false; clearTimeout(pinTimer); }
   function rememberEntryInput(delta) {
@@ -79,7 +109,7 @@
     if (!['start', 'end', 'resume'].includes(data.edge) || ![1, -1].includes(data.direction)) return;
     const cached = scrollEntry !== null;
     scrollEntry = {edge: data.edge, direction: data.direction};
-    releasePin(); distance = 0; entryRecovery = null;
+    releasePin(); distance = 0; entryRecovery = null; wheelTarget = null; wheelRemainder = 0;
     if (!managed() && data.edge !== 'resume') {
       scrollTo({top: data.edge === 'end' ? maxScroll() : 0, behavior: 'instant'});
       if (cached) entryRecovery = {edge: scrollY, position: scrollY, maximum: maxScroll(), direction: 0, until: performance.now() + 1000};
@@ -151,7 +181,7 @@
     if (document.body) document.body.dataset.chapterActive = String(next);
     if (next !== active) {
       active = next;
-      if (!active) { releasePin(); entryRecovery = null; }
+      if (!active) { releasePin(); entryRecovery = null; wheelTarget = null; wheelRemainder = 0; }
       callbacks.forEach(callback => callback(active));
       document.dispatchEvent(new CustomEvent(active ? 'chapter:activate' : 'chapter:deactivate', {
         bubbles: true, detail: {chapter, active},
@@ -202,6 +232,7 @@
     if (event.origin !== origin || !event.data || event.data.chapter !== chapter) return;
     if (event.source === parent) {
       if (event.data.type === 'chapter:scroll-entry') { receiveEntry(event.data); return; }
+      if (event.data.type === 'chapter:wheel') { receiveQ1Wheel(event.data); return; }
       if (!['chapter:activate', 'chapter:deactivate'].includes(event.data.type)) return;
       parentActive = event.data.type === 'chapter:activate';
       applyActive();
@@ -219,9 +250,9 @@
     }
   });
   window.addEventListener('wheel', event => {
-    if (event.defaultPrevented || event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+    if (event.defaultPrevented || event.ctrlKey || (chapter === 'q1' && event.shiftKey) || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
     const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1);
-    if (boundaryInput(delta, event.target)) event.preventDefault();
+    if (boundaryInput(delta, event.target) || (event.cancelable && scrollQ1(delta, event.target))) event.preventDefault();
   }, {passive: false});
   window.addEventListener('touchstart', event => { touchY = event.touches.length === 1 ? event.touches[0].clientY : null; }, {passive: true});
   window.addEventListener('touchmove', event => {

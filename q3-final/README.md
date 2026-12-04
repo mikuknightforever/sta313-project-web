@@ -7,15 +7,17 @@ From the web repository root, run `python3 -m http.server 8766 --bind 127.0.0.1`
 ## Integrated entry
 
 The unified film opens this chapter at the final window frame (14.96 seconds).
-Forward scroll entry starts at the research question; another downward gesture
-continues to the charts. At the chart's lower edge, scrolling continues through
+Forward scroll entry starts at the window. Scrolling down plays the original
+sun-and-moon day-to-night sequence, followed by the research question. Another
+downward gesture continues to the charts. At the chart's lower edge, scrolling continues through
 the paper transition into the map. At the final regional view's lower edge,
 scrolling returns to the film. Scrolling upward reverses these reading stops:
-map → end of the time charts → question → film. Reverse entry from the film
+map → end of the time charts → question → window → film. Reverse entry from the film
 starts at the end of the unemployment comparison. Ordinary reopening retains
 the current view and filters. Escape and the optional navigation controls remain
-available. The film has already provided the window approach; direct visits
-retain the opening sequence described below.
+available. Both embedded and direct visits retain the opening sequence described
+below. Closing the reader during that sequence pauses it; ordinary reopening
+resumes from the same sun/moon position rather than jumping to the question.
 
 The integration boundary is the transition out of the map. The original
 opening, time charts, paper transition, and map remain the foundation; the
@@ -84,6 +86,7 @@ plus Chromium installed:
 
 ```sh
 python3 q3-final/tests/test_continuation.py
+python3 q3-final/tests/test_opening_scroll.py
 ```
 
 The focused suite checks actual CMA path correspondence and reverse movement,

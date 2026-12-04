@@ -40,6 +40,10 @@
     if (!active() || !delta) return false;
     const direction = Math.sign(delta), state = story.getState(), regional = regions.getState();
     const use = action => immediate ? action() : consumeGesture(delta, action);
+    if (state.stage === 'opening' && direction < 0 && !regional.busy) {
+      use(() => story.returnToWindow());
+      return true;
+    }
     if (regional.busy || ['opening', 'transition'].includes(state.stage)) {
       // Inertia from one gesture must not cross another scene once its
       // transition has completed.
@@ -52,10 +56,11 @@
     }
     if (state.stage === 'window') {
       if (direction > 0) use(() => story.play());
+      else use(() => exit(-1));
       return true;
     }
     if (state.stage === 'question') {
-      use(() => direction > 0 ? story.continueToCharts() : bridge?.embedded ? exit(-1) : story.replay());
+      use(() => direction > 0 ? story.continueToCharts() : story.returnToWindow());
       return true;
     }
     if (canScroll(target, delta)) return false;
@@ -118,7 +123,7 @@
       regions.showRegionalEnd();
     } else {
       regions.showTime();
-      story.returnToQuestion();
+      story.returnToWindow();
     }
     pendingEntry = null;
     resetGesture(320);

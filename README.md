@@ -19,7 +19,7 @@ resumes the saved reading position; **Back to room** and **Escape** remain
 available. After Q3, a closing section lets the reader finish or scroll back
 into the last chart. No entry or exit button is required for the full journey.
 
-Q3 keeps the existing question, duration chart, paper transition, and regional
+Q3 keeps the window, sun-to-moon opening, question, duration chart, paper transition, and regional
 map. From the map onward, the Kunjing design continues into regional dot-and-range
 rankings and an unemployment comparison with cross-period rank correlations.
 The same selected area and time range carry through these views. See
@@ -82,6 +82,8 @@ python3 q1/tests/test_integration.py
 python3 teddy-door/tests/test_playback.py
 python3 q3-final/tests/test_continuation.py
 python3 teddy-door/tests/test_scroll_journey.py
+python3 teddy-door/tests/test_q1_wheel_routing.py
+python3 q3-final/tests/test_opening_scroll.py
 ```
 
 The chapter tests exercise the real film/reader boundary. The film-only suite

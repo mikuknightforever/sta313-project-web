@@ -240,6 +240,14 @@ class ContinuationTests(unittest.TestCase):
         self.page.locator('header [data-open-chapter=q3]').click()
         self.page.wait_for_function("document.querySelector('#chapter-dialog').dataset.transition==='ready'")
         q3=self.page.locator('#chapter-frame-q3').element_handle().content_frame()
+        q3.wait_for_function("document.querySelector('#intro').dataset.stage==='window'&&ChapterBridge.active")
+        self.page.wait_for_timeout(350)  # Let the chapter-entry gesture guard settle.
+        bounds=self.page.locator('#chapter-frame-q3').bounding_box()
+        self.page.mouse.move(bounds['x']+bounds['width']*.12,bounds['y']+bounds['height']*.55)
+        self.page.mouse.wheel(0,350)
+        q3.wait_for_function("document.querySelector('#intro').dataset.stage==='opening'")
+        for body in ['.sun','.moon']:
+            q3.wait_for_function("s=>Number(getComputedStyle(document.querySelector(s)).opacity)>.15",arg=body)
         q3.wait_for_function("document.querySelector('#intro').dataset.stage==='question'")
         q3.locator('#continue').click()
         q3.wait_for_function("!document.querySelector('#explore-regions').disabled")

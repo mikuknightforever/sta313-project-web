@@ -191,6 +191,21 @@
     lastScroll = currentProgress();
   }, { passive: true });
 
+  // Some trackpad gestures stay targeted at the outer document after a reader
+  // appears. Child wheel events do not bubble here, so handing these back does
+  // not duplicate normal iframe input. Keep Q2/Q3's own chart routing intact.
+  addEventListener("wheel", event => {
+    if (!dialog.open || active?.id !== "q1" || !active.ready || active.frame.inert ||
+        dialog.dataset.transition !== "ready" || !event.cancelable || event.defaultPrevented || event.ctrlKey || event.shiftKey ||
+        !event.deltaY || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+    if (document.elementFromPoint(event.clientX, event.clientY) !== active.frame) return;
+    const bounds = active.frame.getBoundingClientRect();
+    const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? bounds.height : 1);
+    active.frame.contentWindow.postMessage({type: "chapter:wheel", chapter: "q1", delta,
+      x: event.clientX - bounds.left, y: event.clientY - bounds.top}, location.origin);
+    event.preventDefault();
+  }, {passive: false});
+
   addEventListener("story:frame", event => {
     const { progress, chapter: scene } = event.detail;
     lastFrame = progress;
