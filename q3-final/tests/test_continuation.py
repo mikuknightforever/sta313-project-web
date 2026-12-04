@@ -73,11 +73,9 @@ class ContinuationTests(unittest.TestCase):
 
     def next(self,name):
         if name == 'context':
-            # Exercise Figure 5 rendering for individual periods independently
-            # of the reader's normal entry after All years.
-            self.view.evaluate("window.regionContinuation.showScene('context')")
-        else:
-            self.view.locator('#next-scene').click()
+            self.view.locator('section[data-scene=ranking] > .scene-content').evaluate(
+                'el=>el.scrollTop=el.scrollHeight')
+        self.view.locator('#next-scene').click()
         self.scene(name)
 
     def previous(self,name):
@@ -298,16 +296,22 @@ class ContinuationTests(unittest.TestCase):
             self.assertTrue(panel('ranking').evaluate('el=>el.scrollHeight>el.clientHeight+2'))
             wheel('ranking',1)
             self.assertEqual(self.state()['period']['id'],period)
-            edge('ranking',True);wheel('ranking',1)
-            self.scene('map' if i<len(periods)-1 else 'context')
+            edge('ranking',True);wheel('ranking',1);self.scene('context')
+            self.assertEqual(self.state()['period']['id'],period)
+            self.assertEqual(self.view.locator('#f5a .f5dot').count(),15)
+            self.assertEqual(self.view.locator('#f5a .f5dot.sel').get_attribute('data-code'),'535')
+            self.assertEqual(self.view.locator('.rho-val').all_text_contents(),['+0.44','+0.14','−0.44'])
+            if period=='pre':
+                self.assertIn('2011 Q1',self.view.locator('#f5aNote').inner_text())
+            if i<len(periods)-1:
+                edge('context',True);wheel('context',1);self.scene('map')
 
-        self.assertEqual(self.view.locator('#f5a .f5dot').count(),15)
-        edge('context',False);wheel('context',-1);self.scene('ranking')
         for i in range(len(periods)-1,0,-1):
             self.assertEqual(self.state()['period']['id'],periods[i])
-            self.assertTrue(panel('ranking').evaluate('el=>el.scrollHeight-el.clientHeight-el.scrollTop<3'))
+            edge('context',False);wheel('context',-1);self.scene('ranking')
             edge('ranking',False);wheel('ranking',-1);self.scene('map')
-            edge('map',False);wheel('map',-1);self.scene('ranking')
+            edge('map',False);wheel('map',-1);self.scene('context')
+            self.assertTrue(panel('context').evaluate('el=>el.scrollHeight-el.clientHeight-el.scrollTop<3'))
         self.assertEqual(self.state()['period']['id'],'latest')
 
 

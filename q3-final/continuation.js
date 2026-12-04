@@ -164,11 +164,11 @@
     const periods = window.regionStory?.periodIds;
     const periodIndex = periods?.indexOf(window.regionStory.getState().period.id) ?? 0;
     const lastPeriod = periodIndex === periods?.length - 1;
-    next.textContent = index === 0 ? "Compare regional ranks" : index === 2 ? "Back to the map"
-      : lastPeriod ? "Explore unemployment context" : "Next period";
+    next.textContent = index === 0 ? "Compare regional ranks" : index === 1 ? "Explore unemployment context"
+      : lastPeriod ? "Back to the map" : "Next period";
     previous.disabled = moving || periodChanging || (index === 0 && periodIndex === 0 && !hosted);
     next.disabled = !ready || moving || periodChanging;
-    hint.textContent = index === 2 ? "Scroll back to compare" : "Scroll to continue";
+    hint.textContent = index === 2 && lastPeriod ? "Scroll back to compare" : "Scroll to continue";
     dock.inert = moving;
     const sameHeading = headings[from] === headings[to];
     heading.style.opacity = !moving || sameHeading ? 1 : t < .5 ? 1 - phase(t, .08, .43) : phase(t, .55, .92);
@@ -303,10 +303,10 @@
     if (transition || periodChanging) return;
     const story = window.regionStory;
     const index = story.periodIds.indexOf(story.getState().period.id);
-    if (direction > 0 && active === 1 && index < story.periodIds.length - 1) {
+    if (direction > 0 && active === 2 && index < story.periodIds.length - 1) {
       changePeriod(story.periodIds[index + 1]);
     } else if (direction < 0 && active === 0) {
-      if (index > 0) changePeriod(story.periodIds[index - 1], 1, true);
+      if (index > 0) changePeriod(story.periodIds[index - 1], 2, true);
       else if (hosted) window.frameElement.dispatchEvent(new Event("q3:back-to-time"));
     } else {
       const target = active + direction;
@@ -378,8 +378,11 @@
   });
   previous.addEventListener("click", () => step(-1));
   next.addEventListener("click", () => {
-    if (active === 2) placeScene(0);
-    else if (active === 1 && canScroll(contents[active], 1)) contents[active].scrollTo({ top: contents[active].scrollHeight, behavior: reduced.matches ? "instant" : "smooth" });
+    const story = window.regionStory;
+    if (active === 2 && story.getState().period.id === story.periodIds.at(-1)) placeScene(0);
+    else if (active > 0 && canScroll(contents[active], 1)) {
+      contents[active].scrollTo({ top: contents[active].scrollHeight, behavior: reduced.matches ? "instant" : "smooth" });
+    }
     else step(1);
   });
   addEventListener("scroll", () => {
