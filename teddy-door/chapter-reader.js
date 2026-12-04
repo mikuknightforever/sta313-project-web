@@ -10,7 +10,7 @@
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const chapters = window.storyPlayback.readers.map(config => ({
     ...config, frame: document.getElementById(`chapter-frame-${config.id}`),
-    loaded: false, ready: false, failed: false, timer: 0,
+    loaded: false, ready: false, failed: false, timer: 0, entryFrame: 0,
   })).sort((a, b) => a.focus - b.focus);
   // Match story.js: the final gate must be reachable even when svh < viewport.
   const range = () => Math.max(1, journey.offsetHeight - innerHeight);
@@ -31,10 +31,25 @@
   }
 
   function sendEntry(chapter) {
-    if (!chapter.ready || !chapter.entryPending) return;
-    chapter.entryPending = false;
-    chapter.frame.contentWindow.postMessage({type: "chapter:scroll-entry", chapter: chapter.id,
-      direction: chapter.direction, edge: chapter.entryEdge}, location.origin);
+    if (!chapter.ready || !chapter.entryPending || chapter.entryFrame ||
+        !dialog.open || active !== chapter) return;
+    // A cached document must have its visible viewport back before its end
+    // position and sticky charts are measured. Do not restore scroll in the
+    // same task that exposes the modal and swaps its iframe surfaces.
+    chapter.entryFrame = requestAnimationFrame(() => {
+      chapter.entryFrame = 0;
+      if (!dialog.open || active !== chapter || !chapter.ready || !chapter.entryPending) return;
+      // Flush the iframe's new position without polling its dimensions: the
+      // slot retains its viewport size even while parked outside the clip.
+      chapter.frame.getBoundingClientRect();
+      chapter.entryPending = false;
+      chapter.frame.contentWindow.postMessage({type: "chapter:scroll-entry", chapter: chapter.id,
+        direction: chapter.direction, edge: chapter.entryEdge}, location.origin);
+      // The paper handoff releases its own input lock after the animation.
+      if (chapter.frame.dataset.paperEntry !== "true") chapter.frame.inert = false;
+      if (dialog.dataset.transition === "ready" &&
+          [closeButton, dialog, document.body].includes(document.activeElement)) chapter.frame.focus({preventScroll:true});
+    });
   }
 
   function showStatus(chapter) {
@@ -110,13 +125,16 @@
     document.documentElement.classList.add("chapter-reader-open");
     dialog.inert = false;
     dialog.removeAttribute("aria-hidden");
+    for (const chapter of chapters) {
+      const enabled = chapter === active;
+      chapter.frame.dataset.active = String(enabled);
+      chapter.frame.inert = true;
+      chapter.frame.setAttribute("aria-hidden", String(!enabled));
+    }
     dialog.showModal();
     positionAtFocus(active);
     for (const chapter of chapters) {
       const enabled = chapter === active;
-      chapter.frame.dataset.active = String(enabled);
-      chapter.frame.inert = !enabled;
-      chapter.frame.setAttribute("aria-hidden", String(!enabled));
       send(chapter, enabled);
     }
     if (!active.loaded || active.failed) load(active);
@@ -139,6 +157,8 @@
     dialog.inert = true;
     dialog.setAttribute("aria-hidden", "true");
     for (const chapter of chapters) {
+      cancelAnimationFrame(chapter.entryFrame);
+      chapter.entryFrame = 0;
       chapter.frame.dataset.active = "false";
       chapter.frame.inert = true;
       chapter.frame.setAttribute("aria-hidden", "true");

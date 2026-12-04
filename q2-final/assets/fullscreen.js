@@ -3,6 +3,8 @@
 const mapSlide = document.querySelector(".map-slide");
 const storySlide = document.querySelector(".story-slide");
 const slideMotion = matchMedia("(min-width: 821px) and (prefers-reduced-motion: no-preference)");
+const slideBridge = window.ChapterBridge;
+let slideActive = (slideBridge?.active ?? true) && !document.hidden;
 let frame = 0;
 let displayedProgress;
 let lastTime;
@@ -23,6 +25,7 @@ function stopPassage() {
 }
 
 function coverStory(direction) {
+  if (!slideActive || !slideMotion.matches) return;
   const from = window.scrollY;
   const storyTop = storySlide.getBoundingClientRect().top + from;
   const to = Math.max(0, storyTop - (direction > 0 ? 0 : window.innerHeight));
@@ -34,7 +37,7 @@ function coverStory(direction) {
 
 function drawSlide(time) {
   frame = 0;
-  if (!slideMotion.matches) return;
+  if (!slideActive || !slideMotion.matches) return;
   if (passage) {
     const phase = clamp((time - passage.start - 85) / passage.duration);
     window.scrollTo({ top: passage.from + (passage.to - passage.from) * ease(phase), behavior: "instant" });
@@ -52,7 +55,11 @@ function drawSlide(time) {
     displayedProgress = target;
     lastTime = undefined;
   }
-  const position = displayedProgress;
+  paintSlide(displayedProgress, viewport);
+  if (!settled || passage) queueSlide();
+}
+
+function paintSlide(position, viewport) {
   const eased = ease(position);
   // Outgoing content elongates while incoming content relaxes to its natural height.
   // Both directions use the same states, so reversing a gesture stays continuous.
@@ -65,14 +72,41 @@ function drawSlide(time) {
   mapSlide.style.setProperty("--map-stretch", 1 + .12 * eased);
   mapSlide.style.setProperty("--map-width", 1 - .012 * eased);
   mapSlide.style.setProperty("--map-visibility", 1 - .65 * eased);
-  if (!settled || passage) queueSlide();
 }
 
 function queueSlide() {
-  if (!frame && slideMotion.matches) frame = requestAnimationFrame(drawSlide);
+  if (!frame && slideActive && slideMotion.matches) frame = requestAnimationFrame(drawSlide);
+}
+
+function resetSlide() {
+  cancelAnimationFrame(frame);
+  frame = 0;
+  stopPassage();
+  lastWheel = 0;
+  lastTime = undefined;
+  displayedProgress = undefined;
+}
+
+function syncSlide() {
+  resetSlide();
+  if (!slideActive) return;
+  mapSlide.style.setProperty("--map-slide-height", mapSlide.offsetHeight + "px");
+  const viewport = window.innerHeight;
+  displayedProgress = progress();
+  storySlide.dataset.covered = slideMotion.matches && displayedProgress <= 1 / viewport ? "true" : "false";
+  // Entry can restore the same scrollY, so it may emit no scroll event. Paint
+  // the complete current pose now, without easing from a cached hidden pose.
+  paintSlide(displayedProgress, viewport);
+}
+
+function updateSlideActive() {
+  slideActive = (slideBridge?.active ?? true) && !document.hidden;
+  if (slideActive) syncSlide();
+  else resetSlide();
 }
 
 new ResizeObserver(() => {
+  if (!slideActive) return;
   mapSlide.style.setProperty("--map-slide-height", mapSlide.offsetHeight + "px");
   queueSlide();
 }).observe(mapSlide);
@@ -80,7 +114,7 @@ window.addEventListener("scroll", queueSlide, { passive: true });
 window.addEventListener("resize", queueSlide);
 // Only the passage between panels takes one wheel gesture. Both charts scroll normally.
 window.addEventListener("wheel", event => {
-  if (!slideMotion.matches || event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+  if (!slideActive || !slideMotion.matches || event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
   if (event.target.closest("input, select, textarea, [contenteditable=true], .tbl-wrap")) return;
   const position = progress();
   const direction = Math.sign(event.deltaY);
@@ -98,17 +132,16 @@ window.addEventListener("wheel", event => {
 }, { passive: false });
 
 document.querySelector(".fullscreen-passage a").addEventListener("click", event => {
-  if (!slideMotion.matches || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  if (!slideActive || !slideMotion.matches || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
   event.preventDefault();
   coverStory(1);
 });
 window.addEventListener("pointerdown", stopPassage);
 window.addEventListener("keydown", stopPassage);
 window.addEventListener("resize", stopPassage);
-slideMotion.addEventListener("change", () => {
-  stopPassage();
-  displayedProgress = undefined;
-  lastTime = undefined;
-  queueSlide();
-});
-queueSlide();
+slideMotion.addEventListener("change", syncSlide);
+document.addEventListener("visibilitychange", updateSlideActive);
+if (slideBridge) {
+  slideBridge.onActiveChange(updateSlideActive);
+  slideBridge.onScrollEntry(syncSlide);
+} else updateSlideActive();
