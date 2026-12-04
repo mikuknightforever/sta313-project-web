@@ -105,7 +105,9 @@
     if (!active.loaded || active.failed) load(active);
     showStatus(active);
     const paperEntry = active.id === "q2" && opener?.closest('.chapter-invitation[data-scene="map"]');
-    const animating = paperEntry && window.startQ2MapTransition?.(dialog, active.frame, finishTransition);
+    const portraitEntry = active.id === "q1" && opener?.closest('.chapter-invitation[data-scene="portrait"]');
+    const animating = (paperEntry && window.startQ2MapTransition?.(dialog, active.frame, finishTransition))
+      || (portraitEntry && window.startQ1PortraitTransition?.(dialog, active.frame, finishTransition));
     if (!reduced.matches && !animating) transitionTimer = setTimeout(finishTransition, 350);
     closeButton.focus({ preventScroll: true });
   }
