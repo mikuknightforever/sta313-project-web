@@ -316,7 +316,10 @@ class ContinuationTests(unittest.TestCase):
 
 
     def test_06_period_buttons_update_the_current_figure_in_place(self):
-        self.open_regions(reduced=True)
+        self.open_regions()
+        # Force a half-pixel target between the first and last scenes.
+        self.view.locator('#regional-journey').evaluate(
+            'el=>el.style.height=(el.offsetHeight+1)+"px"')
         self.select_toronto()
         self.next('ranking')
         self.pandemic()

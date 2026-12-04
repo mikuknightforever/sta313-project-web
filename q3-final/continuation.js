@@ -15,7 +15,6 @@
     "Where is the long-term share higher, and does it last?",
     "Does unemployment align with long-term OW patterns?",
   ];
-  const dock = stage.querySelector(".period-nav");
   const next = document.getElementById("next-scene");
   const previous = document.getElementById("previous-scene");
   const hint = document.getElementById("regional-scroll-hint");
@@ -28,6 +27,13 @@
   const mix = (a, b, value) => a + (b - a) * value;
   const phase = (value, from, to) => smooth(clamp((value - from) / (to - from)));
   const span = () => Math.max(1, (journey.offsetHeight - innerHeight) / (scenes.length - 1));
+  function scrollPosition() {
+    const distance = span();
+    const value = clamp((scrollY - journey.offsetTop) / distance, 0, names.length - 1);
+    const nearest = Math.round(value);
+    // Browsers can round scrollTo() to a nearby pixel on fractional scene boundaries.
+    return Math.abs(value - nearest) * distance <= 1 ? nearest : value;
+  }
   const hosted = parent !== window && window.frameElement?.id === "regional-frame";
   let parentActive = !hosted, bridgeActive = window.ChapterBridge?.active ?? true;
   let enabled = false, ready = false, active = 0, position = 0;
@@ -148,7 +154,7 @@
   }
   function update() {
     raf = 0;
-    position = transition ? mix(transition.from, transition.to, transition.t) : clamp((scrollY - journey.offsetTop) / span(), 0, 2);
+    position = transition ? mix(transition.from, transition.to, transition.t) : scrollPosition();
     const from = transition ? transition.from : Math.min(1, Math.floor(position));
     const to = transition ? transition.to : from + 1;
     const raw = transition ? transition.t : position >= 2 ? 1 : position - from;
@@ -169,7 +175,6 @@
     previous.disabled = moving || periodChanging || (index === 0 && periodIndex === 0 && !hosted);
     next.disabled = !ready || moving || periodChanging;
     hint.textContent = index === 2 && lastPeriod ? "Scroll back to compare" : "Scroll to continue";
-    dock.inert = moving;
     const sameHeading = headings[from] === headings[to];
     heading.style.opacity = !moving || sameHeading ? 1 : t < .5 ? 1 - phase(t, .08, .43) : phase(t, .55, .92);
     resetTransforms();
@@ -389,8 +394,8 @@
     if (!enabled || transition) return;
     requestUpdate(); clearTimeout(settleTimer);
     settleTimer = setTimeout(() => {
-      const value = clamp((scrollY - journey.offsetTop) / span(), 0, 2), target = Math.round(value);
-      if (!enabled || Math.abs(value - target) < .003) return;
+      const value = scrollPosition(), target = Math.round(value);
+      if (!enabled || value === target) return;
       const from = value < target ? Math.floor(value) : Math.ceil(value);
       transition = { from, to: target, t: clamp((value - from) / (target - from)) };
       dirty = true; animate();
@@ -434,7 +439,11 @@
   window.regionContinuation = {
     showScene,
     focusScene,
-    selectPeriod(id) { changePeriod(id, active, false, true); },
+    selectPeriod(id) {
+      if (!enabled || !ready || periodChanging) return;
+      if (transition || stage.dataset.transition === "moving") showScene(names[active], { instant: true });
+      changePeriod(id, active, false, true);
+    },
     setActive(value) { parentActive = Boolean(value); applyActive(); },
     getState() { return { ...window.regionStory?.getState(), position, transition: transition ? { ...transition } : null, enabled }; },
   };
