@@ -271,6 +271,7 @@
     const pre = INLINE ? "" : "Figure 2b · ";
     el.append("p").attr("class", "mode").text(pre + (preview ? "Preview · click to select" : e.ont ? "Ontario as a whole (reference)" : "Selected CMA"));
     el.append("h3").text(e.name);
+    if (INLINE) { compactCard(el, e, s, rank, R.length); return; }
     el.append("p").attr("class", "per").text(`${s.a.label} → ${s.z.label} · ${s.steps} quarterly changes`);
     el.append("dl").attr("class", "stats").html(
       `<dt>Gap</dt><dd>${fmt.f1(s.g0)} → ${fmt.f1(s.g1)} pp</dd>` +
@@ -291,6 +292,23 @@
     if (INLINE && !small) return; // the pinned scene-7 card scrolls on its own, so no reserved space is needed
     el.append("p").attr("class", "warn").style("visibility", small ? null : "hidden").attr("aria-hidden", small ? null : "true")
       .text(`Small caseload (${fmt.int(s.z.owC)} OW cases in ${s.z.label}): its shares move more from quarter to quarter, so single quarters are less reliable.`);
+  }
+  // scene 7 card on the chapter page: only what the chart cannot show at a glance (the chart already shows the
+  // CMA's shares every year, so no sparkline, case counts or count of widening quarters)
+  function compactCard(el, e, s, rank, n) {
+    el.append("p").attr("class", "per").text(`${s.a.label} → ${s.z.label}`);
+    el.append("dl").attr("class", "stats").html(
+      `<dt>Gap</dt><dd>${fmt.f1(s.g0)} → ${fmt.f1(s.g1)} pp</dd>` +
+      `<dt>${s.nar >= 0 ? "Narrowed" : "Widened"}</dt><dd>${fmt.pp(Math.abs(s.nar))}${e.ont ? "" : ` · rank ${rank} of ${n}`}</dd>` +
+      `<dt><i style="background:var(--ow)"></i>OW share</dt><dd>${fmt.f1(s.a.sow)} → ${fmt.pct(s.z.sow)}</dd>` +
+      `<dt><i style="background:var(--odsp)"></i>ODSP share</dt><dd>${fmt.f1(s.a.sod)} → ${fmt.pct(s.z.sod)}</dd>`);
+    if (Q2.segments(S.i0, S.i1).length > 1) {
+      el.append("h4").text("Change in the gap by period (pp)");
+      phaseBars(el.append("div").attr("class", "chart"), e);
+    }
+    const mostlyOW = s.nar > 0 && s.dOW > 0 && Math.abs(s.dOD) < s.dOW / 4;
+    if (mostlyOW) el.append("p").attr("class", "sum").text(`Mostly from the OW share (${fmt.spp(s.dOW)} pp vs ${fmt.spp(s.dOD)} pp for ODSP).`);
+    if (!e.ont && s.z.owC < 3000) el.append("p").attr("class", "warn").text(`Small caseload (${fmt.int(s.z.owC)} OW cases): single quarters move more.`);
   }
   function spark(host, e) {
     const w = host.node().clientWidth || 300, h = 104, m = { t: 6, r: 8, b: 18, l: 26 }, iw = w - m.l - m.r, ih = h - m.t - m.b;
@@ -460,7 +478,12 @@
       .html((d, k) => `<div class="step-card"><p class="snum">Scene ${k + 1} of ${SCN.length}</p>${inlineExplorer && k === 6 ? exploreStep() : SC.compact ? shortStep(k, explorerHref) : stepText(k)}</div>`);
     if (inlineExplorer) {
       document.getElementById("scSteps").classList.add("has-explore");
-      syncs.push(Q2.periodControl(S, () => { explore(); S.hover = null; render(); }));
+      // four presets only (no quarter pickers): short labels so they fit on one row
+      const SHORTP = { all: "All years", pre: "Before", during: "During", post: "After" };
+      const pb = d3.select("#period").append("div").attr("class", "seg").selectAll("button").data(Q2.PRESETS).join("button").attr("type", "button")
+        .text(p => SHORTP[p.id] || p.label).attr("title", p => `${p.label}: ${Q2.QS[p.i0].label} – ${Q2.QS[p.i1].label}`)
+        .on("click", (ev, p) => { S.i0 = p.i0; S.i1 = p.i1; explore(); S.hover = null; render(); });
+      syncs.push(() => pb.attr("aria-pressed", p => String(S.i0 === p.i0 && S.i1 === p.i1)));
       const sel = d3.select("#cmaSel");
       sel.selectAll("option").data([DATA.ONT, ...DATA.CMAS.slice().sort((p, q) => d3.ascending(p.name, q.name))]).join("option")
         .attr("value", e => e.id).text(e => (e.ont ? "Ontario as a whole" : e.name));
@@ -502,8 +525,8 @@
 
   // scene 7 on the chapter page: the controls and the CMA card, pinned in the left column while the chart stays put
   function exploreStep() {
-    return `<h3>Explore every CMA and any period</h3>` +
-      `<p class="explore-hint">Hover or tap a dot to preview a CMA; click it to select. The period sets the thick start and end teeth.</p>` +
+    return `<h3>Explore every CMA</h3>` +
+      `<p class="explore-hint">Hover or tap a dot to preview; click to select.</p>` +
       `<div class="period sc-period" id="period" role="group" aria-label="Period"></div>` +
       `<label class="sc-pick">Area <select id="cmaSel"></select></label>` +
       `<aside class="card-panel sc-card" id="scCard" aria-live="polite" aria-label="Selected area"></aside>`;
