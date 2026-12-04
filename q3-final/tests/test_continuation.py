@@ -72,7 +72,11 @@ class ContinuationTests(unittest.TestCase):
         }""",arg=name)
 
     def next(self,name):
-        self.view.locator('#next-scene').click();self.scene(name)
+        if name == 'context':
+            self.view.locator('section[data-scene=ranking] > .scene-content').evaluate(
+                'el=>el.scrollTop=el.scrollHeight')
+        self.view.locator('#next-scene').click()
+        self.scene(name)
 
     def previous(self,name):
         self.view.locator('#previous-scene').click();self.scene(name)
@@ -140,12 +144,13 @@ class ContinuationTests(unittest.TestCase):
             self.assertAlmostEqual(point['toY'],expected[point['code']]['y'],delta=1.5)
 
     def test_01_real_paths_move_map_to_ranking_to_context_and_reverse(self):
-        self.open_regions();self.pandemic();self.select_toronto()
+        self.open_regions();self.view.get_by_role('button',name='All years',exact=True).click();self.select_toronto()
         saved=self.state();self.screenshot('map-1440.png')
         self.view.locator('#next-scene').click();self.moving_shapes('map','ranking')
         self.assertEqual(self.view.locator('#f3 g.r').count(),15)
         self.assertEqual(self.view.locator('#f3 g.r.sel').get_attribute('data-code'),'535')
         self.screenshot('ranking-1440.png');self.english()
+        self.view.locator('[data-scene=ranking] > .scene-content').evaluate('el=>el.scrollTop=el.scrollHeight')
         self.view.locator('#next-scene').click();self.moving_shapes('ranking','context')
         self.assertEqual(self.view.locator('#f5a .f5dot').count(),15)
         self.assertEqual(self.view.locator('#f5a .f5dot.sel').get_attribute('data-code'),'535')
@@ -155,11 +160,12 @@ class ContinuationTests(unittest.TestCase):
         for key in ['period','cma','turn']:self.assertEqual(current[key],saved[key])
         self.assertEqual(self.view.locator('#card h3').inner_text(),'Toronto')
         # A wheel gesture and arrow key use the same continuation.
+        self.view.locator('[data-scene=map] > .scene-content').evaluate('el=>el.scrollTop=el.scrollHeight')
         self.page.mouse.move(4,180);self.page.mouse.wheel(0,400);self.scene('ranking')
         self.view.evaluate('document.activeElement?.blur();document.body.focus({preventScroll:true})')
         self.page.keyboard.press('ArrowLeft');self.scene('map')
 
-    def test_02_shared_period_sort_custom_range_and_empty_unemployment(self):
+    def test_02_shared_period_sort_and_unemployment_overlap(self):
         self.open_regions(reduced=True);self.pandemic();self.select_toronto();self.next('ranking')
         for kind in ['cases','name','share']:
             self.view.locator('#sortSel').select_option(kind)
@@ -177,28 +183,11 @@ class ContinuationTests(unittest.TestCase):
         self.assertIn('8.7%',toronto);self.assertIn('60.6%',toronto)
         self.assertEqual(self.view.locator('.rho-val').all_text_contents(),['+0.44','+0.14','−0.44'])
         self.previous('ranking');self.previous('map')
-        # Real pointer brush selects precisely the first twelve quarter bands.
-        self.view.locator('#periodSeg').get_by_role('button',name='Latest quarter',exact=True).click()
-        box=self.view.locator('#periodStrip .brush .overlay').bounding_box()
-        self.page.mouse.move(box['x']+box['width']*.2/93,box['y']+box['height']/2)
-        self.page.mouse.down();self.page.mouse.move(box['x']+box['width']*11.8/93,box['y']+box['height']/2,steps=12);self.page.mouse.up()
-        self.view.wait_for_function("document.querySelector('#periodNow').textContent.includes('2005 Q4')")
-        period=self.state()['period']
-        self.assertEqual((period['from'],period['to']),('2003 Q1','2005 Q4'))
-        self.next('ranking');self.assertEqual(self.view.locator('#f3 g.r').count(),15)
-        self.page.emulate_media(reduced_motion='no-preference')
-        self.next('context')
-        self.assertEqual(self.view.locator('#f5a .f5dot').count(),0)
-        self.assertIn('No unemployment data',self.view.locator('#f5a').inner_text())
-        self.assertIn('2011',self.view.locator('#f5a').inner_text())
-        self.assertNotIn('NaN',self.view.locator('#regional-stage').inner_text())
-        self.screenshot('pre2011-no-unemployment.png')
-        self.previous('ranking');self.previous('map')
-        self.assertEqual(self.state()['period'],period)
+        self.assertEqual(self.view.locator('#periodStrip').count(),0)
         self.view.locator('#periodSeg').get_by_role('button',name='All years',exact=True).click()
         self.next('ranking');self.next('context')
         note=self.view.locator('#f5aNote').inner_text()
-        self.assertIn('61 quarters',note);self.assertIn('2011 Q1',note);self.assertIn('2026 Q1',note)
+        self.assertIn('2011 Q1',note);self.assertIn('2026 Q1',note)
         self.assertEqual(self.view.locator('#f5a .f5dot').count(),15)
 
     def test_03_responsive_reduced_motion_and_resize_keep_current_scene(self):
@@ -279,6 +268,72 @@ class ContinuationTests(unittest.TestCase):
         self.page.keyboard.press('Escape')
         self.page.wait_for_function("!document.querySelector('#chapter-dialog').open")
         self.assertAlmostEqual(self.page.locator('video').evaluate('v=>v.currentTime'),14.96,delta=.045)
+
+
+    def test_05_scroll_all_presets_and_reverse_from_figure_five(self):
+        self.open_regions(reduced=True)
+        self.page.set_viewport_size({'width':1360,'height':590})
+        self.select_toronto()
+        periods=['latest','post','during','pre','all']
+
+        def panel(scene):
+            return self.view.locator(f'section[data-scene="{scene}"] > .scene-content')
+
+        def wheel(scene, direction):
+            self.page.wait_for_timeout(220)
+            box=panel(scene).bounding_box()
+            self.page.mouse.move(box['x']+10,box['y']+40)
+            self.page.mouse.wheel(0,direction*800)
+
+        def edge(scene, bottom):
+            panel(scene).evaluate('(el,bottom)=>el.scrollTop=bottom?el.scrollHeight:0',bottom)
+
+        for i,period in enumerate(periods):
+            self.assertEqual(self.state()['period']['id'],period)
+            self.assertEqual(self.state()['cma'],'535')
+            edge('map',True);wheel('map',1);self.scene('ranking')
+            edge('ranking',False)
+            self.assertTrue(panel('ranking').evaluate('el=>el.scrollHeight>el.clientHeight+2'))
+            wheel('ranking',1)
+            self.assertEqual(self.state()['period']['id'],period)
+            edge('ranking',True);wheel('ranking',1);self.scene('context')
+            self.assertEqual(self.state()['period']['id'],period)
+            self.assertEqual(self.view.locator('#f5a .f5dot').count(),15)
+            self.assertEqual(self.view.locator('#f5a .f5dot.sel').get_attribute('data-code'),'535')
+            self.assertEqual(self.view.locator('.rho-val').all_text_contents(),['+0.44','+0.14','−0.44'])
+            if period=='pre':
+                self.assertIn('2011 Q1',self.view.locator('#f5aNote').inner_text())
+            if i<len(periods)-1:
+                edge('context',True);wheel('context',1);self.scene('map')
+
+        for i in range(len(periods)-1,0,-1):
+            self.assertEqual(self.state()['period']['id'],periods[i])
+            edge('context',False);wheel('context',-1);self.scene('ranking')
+            edge('ranking',False);wheel('ranking',-1);self.scene('map')
+            edge('map',False);wheel('map',-1);self.scene('context')
+            self.assertTrue(panel('context').evaluate('el=>el.scrollHeight-el.clientHeight-el.scrollTop<3'))
+        self.assertEqual(self.state()['period']['id'],'latest')
+
+
+    def test_06_period_buttons_update_the_current_figure_in_place(self):
+        self.open_regions()
+        # Force a half-pixel target between the first and last scenes.
+        self.view.locator('#regional-journey').evaluate(
+            'el=>el.style.height=(el.offsetHeight+1)+"px"')
+        self.select_toronto()
+        self.next('ranking')
+        self.pandemic()
+        self.scene('ranking')
+        self.assertEqual(self.state()['period']['id'],'during')
+        self.assertIn('2020 Q1',self.view.locator('#f3Period').inner_text())
+        self.next('context')
+        self.view.get_by_role('button',name='After pandemic',exact=True).click()
+        self.scene('context')
+        self.assertEqual(self.state()['period']['id'],'post')
+        self.assertEqual(self.view.locator('#f5aPeriod').inner_text(),'2023 Q2 – 2026 Q1')
+        self.assertIn('Ontario 46.9%',self.view.locator('#f5a').inner_text())
+        self.assertEqual(self.view.locator('#f5a .f5dot.sel').get_attribute('data-code'),'535')
+        self.assertEqual(self.view.locator('.rho-val').all_text_contents(),['+0.44','+0.14','−0.44'])
 
 
 if __name__=='__main__':

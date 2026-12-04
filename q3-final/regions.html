@@ -78,18 +78,14 @@
 <main class="page" id="regional-journey">
   <section class="regional-stage" id="regional-stage" data-scene="map" aria-label="Regional evidence">
     <header class="regional-heading"><h2 id="regional-scene-title" aria-live="polite">Where is the long-term share higher, and does it last?</h2></header>
-    <div class="period-panel" role="group" aria-label="Period for all regional views">
-      <div class="toolbar tight">
-        <div class="seg" id="periodSeg" role="group" aria-label="Period"></div>
-        <span class="hint" id="periodNow"></span>
-      </div>
-      <p class="strip-label">Drag to select quarters.<span class="linked-views-hint"> All linked views update.</span></p>
-      <div class="chart" id="periodStrip"></div>
-    </div>
+    <nav class="period-nav" aria-label="Period for all regional views">
+      <div class="seg" id="periodSeg" role="group" aria-label="Period"></div>
+      <p class="hint" id="periodNow" aria-live="polite"></p>
+    </nav>
 
     <div class="regional-scene-stack" id="regional-scene-stack">
       <section class="regional-scene" data-scene="map" aria-label="Regional map">
-        <div class="scene-content">
+        <div class="scene-content" tabindex="0">
     <figure class="fig" id="fig2">
       <figcaption><b>Figure 2a.</b> Long-term share vs. Ontario</figcaption>
       <div class="toolbar tight block-tools"><span class="lab-t">View</span><div class="seg" id="viewSeg" role="group" aria-label="View"></div><button type="button" class="ghost" id="turnBtn" aria-label="Turn the blocks 90 degrees">Turn 90°</button><span class="lab-t">Shape</span><div class="seg" id="shapeSeg" role="group" aria-label="Shape"></div></div>
@@ -108,7 +104,7 @@
         </div>
       </section>
       <section class="regional-scene" data-scene="ranking" aria-label="Regional ranking" aria-hidden="true" inert>
-        <div class="scene-content">
+        <div class="scene-content" tabindex="0">
     <figure class="fig ranking-figure">
         <figcaption><b>Figure 3.</b> Long-term share <span id="f3Period">in the selected period</span></figcaption>
         <div class="toolbar tight ranking-topline">
@@ -129,7 +125,7 @@
         </div>
       </section>
       <section class="regional-scene" data-scene="context" aria-label="Unemployment comparison" aria-hidden="true" inert>
-        <div class="scene-content">
+        <div class="scene-content" tabindex="0">
     <div class="two-col f5-grid">
       <figure class="fig scatter-figure">
         <figcaption><b>Figure 5.</b> Unemployment vs. long-term OW share (<span id="f5aPeriod">selected period</span>)</figcaption>
