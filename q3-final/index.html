@@ -25,7 +25,7 @@
   <section class="chapter" aria-labelledby="chapter-title">
     <header class="chapter-heading">
       <span class="chapter-number" aria-hidden="true">1</span>
-      <div><h2 id="chapter-title" tabindex="-1">Ontario: what changed in the duration mix?</h2><p>Follow the highlighted period, then hover anywhere for exact values.</p></div>
+      <div><h2 id="chapter-title" tabindex="-1">What changed in Ontario's duration mix?</h2><p>Hover for exact values.</p></div>
       <button id="replay" aria-label="Replay opening">Replay opening</button>
     </header>
     <div id="load-error" role="alert" hidden><p>The data could not be loaded. Please try again.</p><button id="retry">Retry data</button></div>
@@ -34,15 +34,14 @@
       <div id="legend" class="legend" role="group" aria-label="Duration bands"></div><button id="show-all">Show all</button>
     </div>
     <div class="charts-panel">
-      <figure class="chart-figure"><figcaption><b>Figure 1a.</b> <span id="area-title">Number of OW cases by time on assistance, Ontario</span></figcaption><div id="area" class="chart"></div></figure>
-      <figure class="chart-figure"><figcaption><b>Figure 1b.</b> Long-term share (19+ months), Ontario <span class="axis-note">— same time axis</span></figcaption><div id="line" class="chart"></div></figure>
-      <p class="reading-note">Grey band: pandemic period (Mar 2020–May 2023; the last quarterly observation inside it is 2023 Q1). Click a duration band to compare it on the baseline. Focus a chart and use arrow keys for quarterly values.</p>
+      <figure class="chart-figure"><figcaption><b>Figure 1a.</b> <span id="area-title">OW cases by duration</span></figcaption><div id="area" class="chart"></div></figure>
+      <figure class="chart-figure"><figcaption><b>Figure 1b.</b> Long-term share (19+ months)</figcaption><div id="line" class="chart"></div></figure>
+      <p class="reading-note">Shaded: pandemic (2020 Q1–2023 Q1). Click a band to compare on the baseline. Use arrow keys for quarterly values.</p>
     </div>
     <button id="explore-regions" class="next-chapter" disabled>Loading regional map…</button>
   </section>
   <section id="regional-chapter" hidden aria-label="Regional analysis">
     <div class="regional-nav"><button id="back-to-time">← Ontario over time</button><span>02 / Regional differences</span></div>
-    <p class="encoding-note">Follow each CMA from the map to its regional rank and unemployment context. Comparisons are descriptive; the paper fragments introduce the map rather than encode values.</p>
     <iframe id="regional-frame" data-chapter-child="q3" title="Regional map, CMA ranking and unemployment comparison" src="regions.html?theme=dark&amp;shape=filled&amp;step=2"></iframe>
   </section>
 </main>

@@ -133,7 +133,7 @@
         }
       });
     }
-    $("#area-title").textContent = share ? "Share of OW cases by time on assistance, Ontario" : "Number of OW cases by time on assistance, Ontario";
+    $("#area-title").textContent = share ? "Share of OW cases by duration" : "OW cases by duration";
     const line = draw($("#line"), innerWidth < 700 ? 175 : 185, [0, 80], v => v + "%", "Share of Ontario OW cases open for 19 months or more");
     line.marks.append("path").datum(rows).attr("class", "share-line").attr("fill", "none").attr("stroke", "#bed7f1").attr("stroke-width", 2.5)
       .attr("d", d3.line().x(r => line.x(r.date)).y(r => line.y(r.share)));

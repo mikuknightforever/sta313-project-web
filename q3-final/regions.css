@@ -16,8 +16,7 @@ body{background:#101417!important}
 .map-column{min-width:0}
 .map-column .note{font-size:14px}
 #mapLegend{font-size:12px}
-#mapLegend span:last-child{font-size:0}
-#mapLegend span:last-child:after{content:'Illustrative regions, not census boundaries. Values describe the named CMAs only; Thunder Bay is an inset.';font-size:12px}
+#mapLegend .map-boundary-note{flex-basis:100%}
 #f2map .blk{opacity:1}
 @media(max-width:700px){.page{padding:8px}.has-selection #fig2 .map-grid{grid-template-columns:minmax(0,1fr)}#card{display:none}.has-selection #card{display:block}.block-head h2{font-size:22px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}

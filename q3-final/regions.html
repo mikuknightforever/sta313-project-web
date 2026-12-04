@@ -77,13 +77,13 @@
 </div>
 <main class="page" id="regional-journey">
   <section class="regional-stage" id="regional-stage" data-scene="map" aria-label="Regional evidence">
-    <header class="regional-heading"><h2 id="regional-scene-title" aria-live="polite">Regions: where is the long-term share higher than Ontario's, and does that last?</h2></header>
+    <header class="regional-heading"><h2 id="regional-scene-title" aria-live="polite">Where is the long-term share higher, and does it last?</h2></header>
     <div class="period-panel" role="group" aria-label="Period for all regional views">
       <div class="toolbar tight">
         <div class="seg" id="periodSeg" role="group" aria-label="Period"></div>
         <span class="hint" id="periodNow"></span>
       </div>
-      <p class="strip-label">Ontario long-term share, 2003–2026. Drag across the strip to choose any range of quarters; The map, ranking and unemployment comparison follow it.</p>
+      <p class="strip-label">Drag to select quarters.<span class="linked-views-hint"> All linked views update.</span></p>
       <div class="chart" id="periodStrip"></div>
     </div>
 
@@ -91,10 +91,10 @@
       <section class="regional-scene" data-scene="map" aria-label="Regional map">
         <div class="scene-content">
     <figure class="fig" id="fig2">
-      <figcaption><b>Figure 2a.</b> Long-term share compared with Ontario, <span id="f2Period">selected period</span></figcaption>
+      <figcaption><b>Figure 2a.</b> Long-term share vs. Ontario</figcaption>
       <div class="toolbar tight block-tools"><span class="lab-t">View</span><div class="seg" id="viewSeg" role="group" aria-label="View"></div><button type="button" class="ghost" id="turnBtn" aria-label="Turn the blocks 90 degrees">Turn 90°</button><span class="lab-t">Shape</span><div class="seg" id="shapeSeg" role="group" aria-label="Shape"></div></div>
       <div class="map-legend" id="mapLegend"></div>
-      <button id="close-region" type="button">Close CMA details ×</button>
+      <button id="close-region" type="button" aria-label="Close CMA details">×</button>
       <div class="map-grid">
         <div class="map-column">
           <div class="chart" id="f2map"></div>
@@ -132,13 +132,13 @@
         <div class="scene-content">
     <div class="two-col f5-grid">
       <figure class="fig scatter-figure">
-        <figcaption><b>Figure 5.</b> Unemployment rate and long-term OW case share by CMA, <span id="f5aPeriod">selected period</span></figcaption>
+        <figcaption><b>Figure 5.</b> Unemployment vs. long-term OW share (<span id="f5aPeriod">selected period</span>)</figcaption>
         <div class="chart" id="f5a"></div>
         <p class="note" id="f5aNote"></p>
       </figure>
       <div class="fig stab-panel">
         <h3 class="stab-h stability-title">How stable is the relationship?</h3>
-        <p class="stab-sub">Spearman rank correlation across the 15 CMAs</p>
+        <p class="stab-sub">Spearman's ρ (15 CMAs)</p>
         <div id="f5stab"></div>
         <div class="take-box" role="note"><h4><span class="take-i" aria-hidden="true">i</span>Takeaway</h4><p id="f5take"></p></div>
       </div>

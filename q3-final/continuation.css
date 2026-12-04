@@ -171,3 +171,5 @@
   .regional-scene, .regional-scene > .scene-content { will-change: auto; }
   .entity-transition { display: none; }
 }
+
+.regional-stage[data-scene="context"] .linked-views-hint{display:none}

@@ -11,17 +11,14 @@
   function sizeFrame() {
     // The child owns its three-scene scroll range. Never size this viewport
     // from that range: doing so would expand vh content in a feedback loop.
-    const style = getComputedStyle(regional), note = $('.encoding-note');
-    const noteStyle = getComputedStyle(note);
-    const chrome = $('.regional-nav').offsetHeight + note.offsetHeight +
-      parseFloat(noteStyle.marginTop) + parseFloat(noteStyle.marginBottom) +
+    const style = getComputedStyle(regional);
+    const chrome = $('.regional-nav').offsetHeight +
       parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
     frame.style.height = Math.max(240, Math.floor(innerHeight - chrome)) + 'px';
   }
   sizeFrame();
   addEventListener('resize', sizeFrame);
   new ResizeObserver(sizeFrame).observe($('.regional-nav'));
-  new ResizeObserver(sizeFrame).observe($('.encoding-note'));
   const timer = setInterval(() => {
     if (!frame.contentWindow.regionStory || !frame.contentWindow.regionContinuation) return;
     clearInterval(timer); ready = true;

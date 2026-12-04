@@ -703,7 +703,6 @@
     lab.append("tspan").attr("class", "v").attr("x", d => d.lx[0]).attr("dy", "1.15em").text(d => (REL ? pp(d.diff) : pct(d.share)));
     declutter([...svg.selectAll(".ruler text, .northa text").nodes(), ...lab.nodes()], 1); // scale and arrow labels win
     wire(gb, per);
-    document.getElementById("f2Period").textContent = per;
     renderMapLegend();
   }
   // interaction (as v2's circles): hover / focus previews in Figure 2b, click / Enter selects
@@ -907,7 +906,6 @@
       });
     }
     wire(svg, per);
-    document.getElementById("f2Period").textContent = per;
     renderMapLegend();
   }
 
@@ -915,11 +913,11 @@
     const lg = d3.select("#mapLegend"); lg.selectAll("*").remove();
     lg.append("span").attr("class", "ttl").text("Top colour: long-term share minus Ontario's");
     DIV_VARS.forEach((v, i) => lg.append("span").attr("class", "k").html(`<i style="background:var(${v})"></i>${DIV_LABELS[i]}`));
-    lg.append("span").text(S.view === "top" ? "· Top view: heights not drawn" : REL ? "· Height: the same difference (raised = higher, sunk = lower than Ontario)"
+    lg.append("span").text(S.view === "top" ? "· Top view: heights not drawn" : REL ? "· Height: difference from Ontario (pp). Raised = higher; sunk = lower."
       : "· Height: long-term share · dashed line: Ontario's share");
     if (!REL && S.view !== "top" && S.shape !== "filled") lg.append("span").text(S.shape === "map"
       ? "· Shapes: CMA boundaries (location only)" : "· Footprint: average OW cases in the period");
-    if (S.shape === "filled") lg.append("span").text("· Illustrative regions; values describe the named CMAs only. Use Map for census boundaries.");
+    if (S.shape === "filled") lg.append("span").attr("class", "map-boundary-note").text("Illustrative regions, not CMA boundaries. Thunder Bay shown as an inset.");
   }
 
   // Greedy label placement: 12 directions × 6 distances; the closest position that collides with
@@ -976,25 +974,25 @@
     const p3 = PERIOD3.map(([id, lab]) => { const s = rankedStats(periodById(id).range).find(x => x.code === code); return { id, lab, diff: s.diff, rank: s.rank }; });
     const above = quartersAbove(code), sw = `background:${divColor(d.diff)}`;
     const el = d3.select("#card"); el.selectAll("*").remove();
-    el.append("p").attr("class", "mode").text(preview ? "Figure 2b · Preview · click the block to select" : "Figure 2b · Selected CMA");
+    el.append("p").attr("class", "mode").text(preview ? "Figure 2b · Preview · click the block to select" : "Figure 2b");
     el.append("h3").text(d.name);
-    el.append("p").attr("class", "per").text(`Long-term share ${periodPhrase(S.period)}`);
+    el.append("p").attr("class", "per").text(periodText(S.period));
     el.append("dl").attr("class", "stats").html(
       `<dt>Long-term share</dt><dd>${pct(d.share)}</dd>` +
-      `<dt>Ontario, same period</dt><dd>${pct(d.ont)}</dd>` +
+      `<dt>Ontario</dt><dd>${pct(d.ont)}</dd>` +
       `<dt>Difference</dt><dd><i style="${sw}"></i>${pp(d.diff)}</dd>` +
-      `<dt>Rank among 15 CMAs</dt><dd>${d.rank} of 15</dd>` +
+      `<dt>Rank</dt><dd>${d.rank} of 15</dd>` +
       `<dt>Average OW cases</dt><dd>${int(d.avgCases)}</dd>`);
     // V3: wording from the group review
     if (d.avgCases < 3000) el.append("p").attr("class", "warn").text("Smaller CMAs may experience greater quarter-to-quarter fluctuations, so single-quarter rankings should be interpreted with caution.");
-    el.append("h4").text("Difference from Ontario, every quarter (pp)");
+    el.append("h4").text("Quarterly difference (pp)");
     cardSpark(el.append("div").attr("class", "chart spark"), code);
-    el.append("h4").text("Difference by pandemic period (pp) and rank · grey = within 2 pp");
+    el.append("h4").text("Difference and rank by period");
     cardPeriods(el.append("div").attr("class", "chart"), p3);
-    el.append("p").attr("class", "sum").html(`<b>${summary(d, p3)}</b> Above Ontario in ${above} of ${DATES.length} quarters.`);
+    el.append("p").attr("class", "sum").text(`Above Ontario in ${above} of ${DATES.length} quarters.`);
     // UR: background block for the same CMA and period
     const U = urStats(S.period.range), ub = el.append("div").attr("class", "ur");
-    ub.append("h4").text("Local unemployment rate · background");
+    ub.append("h4").text("Unemployment context");
     if (!U.st) {
       ub.append("p").attr("class", "hint2").text(`No unemployment data for ${periodText(S.period)}: the series starts in ${monthFmt(UR_DATES[0])}.`);
       return;
@@ -1002,26 +1000,13 @@
     const u = U.st.find(x => x.code === code), partial = U.ov.n < U.ov.total;
     ub.append("dl").attr("class", "stats").html(
       `<dt>Average unemployment rate${partial ? `, ${ovText(U.ov)}` : ""}</dt><dd>${pct(u.ur)}</dd>` +
-      `<dt>Rank among 15 CMAs (1 = highest)</dt><dd>${u.urRank}${u.urTie ? " (tied)" : ""} of 15</dd>` +
+      `<dt>Unemployment rank</dt><dd>${u.urRank}${u.urTie ? " (tied)" : ""} of 15</dd>` +
       (partial ? `<dt>Long-term share, same quarters</dt><dd>${pct(u.share)}</dd>` : ""));
     ub.append("p").attr("class", "hint2").text(
       (partial ? `Unemployment data start in ${monthFmt(UR_DATES[0])}, so this uses ${U.ov.n} of the period's ${U.ov.total} quarters. ` : "") +
       `People unemployed ÷ labour force; not OW cases. Figure 5 compares all 15 CMAs.${ottawaNote(code)}`);
   }
   const joinP = arr => arr.length === 1 ? arr[0] : arr.length === 2 ? `${arr[0]} and ${arr[1]}` : `${arr.slice(0, -1).join(", ")} and ${arr[arr.length - 1]}`;
-  // Same three groups as the colour scale (classes 0–1 below, 2 close, 3–4 above) so words match colours.
-  function summary(d, p3) {
-    const w = { pre: "before", during: "during", post: "after" };
-    const cat = v => { const i = divIdx(v); return i < 2 ? "below" : i > 2 ? "above" : "close to"; };
-    const groups = [];
-    p3.forEach(p => { const c = cat(p.diff), g = groups.find(x => x.c === c); g ? g.p.push(w[p.id]) : groups.push({ c, p: [w[p.id]] }); });
-    const a = groups.length === 1 ? `${groups[0].c[0].toUpperCase() + groups[0].c.slice(1)} Ontario before, during and after the pandemic`
-      : groups.map((g, i) => (i === 0 ? `${g.c[0].toUpperCase() + g.c.slice(1)} Ontario ${joinP(g.p)} the pandemic` : `${g.c} it ${joinP(g.p)}`)).join(", ");
-    const ph = PHRASE[S.period.id];
-    const r = d.rank === 1 ? `highest of the 15 CMAs ${ph}` : d.rank === 15 ? `lowest of the 15 CMAs ${ph}`
-      : d.rank <= 3 ? `among the three highest ${ph}` : d.rank >= 13 ? `among the three lowest ${ph}` : `ranked ${d.rank} of 15 ${ph}`;
-    return `${a}; ${r}.`;
-  }
   const SPARK_MAX = () => Math.ceil(d3.max(CMA, d => Math.abs(d.dev)) / 5) * 5; // shared scale across CMAs
   function cardSpark(host, code) {
     const rows = BY_CMA.get(code), w = host.node().clientWidth || 300, h = 112, m = { t: 6, r: 8, b: 18, l: 30 };
@@ -1140,7 +1125,7 @@
   // ---------- UR: Figure 5, unemployment rate × long-term share (same hover / select logic as the blocks) ----------
   function renderF5() {
     if (W("f5a") <= 0) return;
-    document.getElementById("f5aPeriod").textContent = periodPhrase(S.period);
+    document.getElementById("f5aPeriod").textContent = periodText(S.period);
     const U = urStats(S.period.range), host = d3.select("#f5a");
     const note = document.getElementById("f5aNote");
     if (!U.st) {
@@ -1152,8 +1137,8 @@
     const per = ovText(U.ov);
     if (STORY) {
       // Set the Kunjing caption before measuring the remaining chart space.
-      note.textContent = `Each dot is one CMA, using the same ${U.ov.n} quarter${U.ov.n === 1 ? "" : "s"} (${per}) for both measures. Line: Ontario’s long-term share (${pct(U.ont)}). Axes rescale; association is not causation.` +
-        (partial ? ` Earlier quarters are excluded: unemployment data start in ${monthFmt(UR_DATES[0])}.` : "");
+      note.textContent = `Each dot is one CMA. Both measures use the same quarters. Line: Ontario's long-term share. Axes rescale. Association is not causation.` +
+        (partial ? ` Both measures use only ${per}, when unemployment data are available.` : "");
     }
     const m = { t: 28, r: 14, b: 40, l: 46 }, h = n ? 300 : STORY ? Math.max(210, Math.round(host.node().clientHeight)) : 340, iw = w - m.l - m.r, ih = h - m.t - m.b;
     const xe = d3.extent(st, d => d.ur), xp = Math.max(0.3, (xe[1] - xe[0]) * 0.08);
@@ -1235,7 +1220,7 @@
       const on = p.id === S.period.id, v = p.U.rho;
       const row = rows.append("div").attr("class", "rho-row" + (on ? " on" : "")).attr("role", "listitem")
         .attr("aria-label", `${p.lab} the pandemic, ${ovText(p.U.ov)}: Spearman ${sgn2(v)}`);
-      row.append("div").attr("class", "rho-lab").html(`${p.lab} the pandemic<span>${ovText(p.U.ov)}</span>`);
+      row.append("div").attr("class", "rho-lab").html(`${p.lab} pandemic<span>${ovText(p.U.ov)}</span>`);
       row.append("div").attr("class", "rho-val").text(sgn2(v));
             // The bar starts at zero. Position and colour indicate the sign.
       const bar = row.append("div").attr("class", "rho-track").attr("aria-hidden", "true");
@@ -1249,13 +1234,13 @@
     const ax = host.append("div").attr("class", "rho-axis").attr("aria-hidden", "true");
     ["−1", "0", "+1"].forEach(t => ax.append("span").text(t));
         host.append("p").attr("class", "rho-note").text(
-      "+1 = matching ranks; 0 = no rank correlation; −1 = reversed ranks. The three periods are fixed, independent of the selected period above. Unemployment data begin in 2011 Q1."
+      "+1 = matching ranks; 0 = no rank correlation; −1 = reversed ranks. Periods are fixed."
     );
     const sel = urStats(S.period.range);
     if (!PERIOD3.some(([id]) => id === S.period.id) && sel.st)
       host.append("p").attr("class", "rho-note").html(`Selected period (${ovText(sel.ov)}): <b>${sgn2(sel.rho)}</b>.`);
     document.getElementById("f5take").innerHTML = urDirectionChanges(p3)
-      ? "The association changes across periods, so local unemployment alone is not a consistent indicator of which CMAs have higher long-term OW case shares."
+      ? "Unemployment alone does not consistently identify CMAs with higher long-term OW case shares."
       : "The direction is the same in all three periods, but with 15 CMAs this is a loose pattern, not an explanation of which CMAs have higher long-term OW case shares.";
   }
 
