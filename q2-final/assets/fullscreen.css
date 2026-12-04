@@ -30,6 +30,13 @@
     isolation: isolate;
   }
   .story-slide > * {
+    opacity: 1;
+    translate: none;
+    scale: none;
+  }
+  /* Only the short map/story cover deforms the long scrolly. Identity
+     transforms still create a transformed ancestor after the cover settles. */
+  .story-slide[data-cover-phase="moving"] > * {
     opacity: var(--story-visibility, 1);
     translate: 0 var(--story-drift, 0px);
     scale: var(--story-width, 1) var(--story-stretch, 1);
@@ -42,9 +49,12 @@
     position: absolute;
     inset: 0 calc(50% - 50vw);
     background: var(--page);
-    translate: 0 var(--story-drift, 0px);
+    translate: none;
     z-index: -1;
     pointer-events: none;
+  }
+  .story-slide[data-cover-phase="moving"]::before {
+    translate: 0 var(--story-drift, 0px);
   }
 }
 

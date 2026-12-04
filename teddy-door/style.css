@@ -223,11 +223,9 @@ html.chapter-reader-open{overflow:hidden}
 /* Keep cached documents at their real viewport size, including while closed.
    Park inactive frames outside the clipped reading area so their retained
    browser surfaces cannot overlap the chapter that is being reopened. */
-#chapter-dialog{display:flex;flex-direction:column;position:fixed;inset:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#10181e;color:#e6ecef;overflow:hidden;visibility:hidden;pointer-events:none}
+#chapter-dialog{display:flex;flex-direction:column;position:fixed;z-index:1000;inset:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#10181e;color:#e6ecef;overflow:hidden;visibility:hidden;pointer-events:none}
 #chapter-dialog[open]{visibility:visible;pointer-events:auto}
 #chapter-dialog[open] .chapter-reader-header{animation:chapter-reader-enter 350ms ease-out both}
-#chapter-dialog::backdrop{background:#10181e}
-#chapter-dialog[open]::backdrop{animation:chapter-reader-enter 350ms ease-out both}
 @keyframes chapter-reader-enter{from{opacity:0}to{opacity:1}}
 .chapter-reader-header{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:56px;flex:none;padding:6px max(22px,env(safe-area-inset-right)) 6px max(22px,env(safe-area-inset-left));border-bottom:1px solid #ffffff20}
 .chapter-reader-header h2{font:400 14px/1.5 system-ui,sans-serif;margin:0;letter-spacing:.03em;min-width:0}
@@ -265,5 +263,5 @@ html.chapter-reader-open{overflow:hidden}
   .chapter-invitation p{margin-bottom:2px;font-size:13px}
 }
 @media(prefers-reduced-motion:reduce){
-  #chapter-dialog[open] .chapter-reader-header,#chapter-dialog[open]::backdrop{animation:none}
+  #chapter-dialog[open] .chapter-reader-header{animation:none}
 }

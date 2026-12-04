@@ -12,6 +12,7 @@
   <script defer src="story.js"></script>
   <script defer src="q2-map-transition.js"></script>
   <script defer src="chapter-reader.js"></script>
+  <script defer src="reader-diagnostics.js"></script>
 </head>
 <body>
   <main class="journey" id="journey">
@@ -77,7 +78,7 @@
     <h2>You have reached the end.</h2>
     <p>Scroll up to revisit the questions and return through the room.</p>
   </section>
-  <dialog id="chapter-dialog" aria-labelledby="chapter-reader-title" aria-hidden="true" inert>
+  <dialog id="chapter-dialog" aria-modal="true" aria-labelledby="chapter-reader-title" aria-hidden="true" inert>
     <header class="chapter-reader-header"><h2 id="chapter-reader-title">Explore the evidence</h2><span class="reader-scroll-hint">Scroll to read · continue past either end to return</span><button type="button" id="close-chapter">Back to room</button></header>
     <div class="chapter-frames">
       <iframe id="chapter-frame-q2" class="chapter-frame" data-reader-chapter="q2" title="Q2: Regional caseloads" aria-hidden="true" inert></iframe>

@@ -20,8 +20,91 @@
   let active = null, pending = null, opener = null, restarting = false;
   let savedProgress = 0, lastScroll = 0, lastFrame = 0, transitionTimer = 0;
   let enteredAt = 0, exitDirection = 1;
+  let backgroundState = null;
+  const focusDocuments = new WeakSet();
   dialog.dataset.entryState = "armed";
   dialog.dataset.transition = "closed";
+
+  function lockBackground() {
+    if (backgroundState) return;
+    backgroundState = [journey, document.querySelector(".journey-ending")]
+      .filter(Boolean).map(node => [node, node.inert]);
+    backgroundState.forEach(([node]) => { node.inert = true; });
+  }
+
+  function unlockBackground() {
+    backgroundState?.forEach(([node, inert]) => { node.inert = inert; });
+    backgroundState = null;
+  }
+
+  function frameDocument(frame) {
+    try { return frame.contentDocument; }
+    catch (_) { return null; }
+  }
+
+  function tabStops(root) {
+    const selector = "a[href],area[href],button,input,select,textarea,iframe,[tabindex],[contenteditable],summary,audio[controls],video[controls]";
+    const nodes = [...root.querySelectorAll(selector)].filter(node => {
+      if (node.tabIndex < 0 || node.matches(":disabled") || node.closest("[inert],[hidden]")) return false;
+      // Closed details can retain measurable child boxes. Only its first
+      // summary participates in keyboard navigation until it is expanded.
+      for (let details = node.closest("details:not([open])"); details;
+        details = details.parentElement?.closest("details:not([open])")) {
+        if (!details.querySelector(":scope > summary")?.contains(node)) return false;
+      }
+      const style = node.ownerDocument.defaultView.getComputedStyle(node);
+      return node.getClientRects().length && style.visibility === "visible";
+    });
+    // Positive tabindex values precede the ordinary document order. Iframes
+    // own a separate order; splice their visible controls into their slot.
+    nodes.sort((a, b) => (a.tabIndex || Infinity) - (b.tabIndex || Infinity));
+    return nodes.flatMap(node => {
+      if (node.localName !== "iframe") return [node];
+      const doc = frameDocument(node);
+      const children = doc ? tabStops(doc) : [];
+      return children.length ? children : [node];
+    });
+  }
+
+  function focusedControl() {
+    let node = document.activeElement;
+    while (node?.localName === "iframe") {
+      const doc = frameDocument(node), child = doc?.activeElement;
+      if (!child || child === doc.body || child === doc.documentElement) break;
+      node = child;
+    }
+    return node;
+  }
+
+  function readerKeydown(event) {
+    if (!dialog.open || event.defaultPrevented) return;
+    // Child documents already route Escape through ChapterBridge. A normal
+    // document overlay must also handle it when its header owns keyboard focus.
+    if (event.key === "Escape" && event.currentTarget === window) {
+      event.preventDefault();
+      close();
+      return;
+    }
+    if (event.key !== "Tab" || event.ctrlKey || event.metaKey || event.altKey) return;
+    const stops = tabStops(dialog), first = stops[0] || closeButton, last = stops.at(-1) || first;
+    const focused = focusedControl();
+    if (event.shiftKey ? focused === first : focused === last) {
+      event.preventDefault();
+      (event.shiftKey ? last : first).focus();
+    }
+  }
+
+  function bindFocusDocument(doc) {
+    if (!doc?.defaultView || focusDocuments.has(doc)) return;
+    focusDocuments.add(doc);
+    doc.defaultView.addEventListener("keydown", readerKeydown);
+    // Q3 can load its regional document after the outer chapter is ready.
+    doc.addEventListener("load", event => {
+      if (event.target.localName === "iframe") bindFocusDocument(frameDocument(event.target));
+    }, true);
+    doc.querySelectorAll("iframe").forEach(frame => bindFocusDocument(frameDocument(frame)));
+  }
+  bindFocusDocument(document);
 
   function send(chapter, enabled) {
     if (!chapter.loaded) return;
@@ -35,7 +118,7 @@
         !dialog.open || active !== chapter) return;
     // A cached document must have its visible viewport back before its end
     // position and sticky charts are measured. Do not restore scroll in the
-    // same task that exposes the modal and swaps its iframe surfaces.
+    // same task that exposes the reader and swaps its iframe surfaces.
     chapter.entryFrame = requestAnimationFrame(() => {
       chapter.entryFrame = 0;
       if (!dialog.open || active !== chapter || !chapter.ready || !chapter.entryPending) return;
@@ -88,7 +171,7 @@
   }
 
   function requestChapter(chapter, source = null, direction = 1) {
-    if (dialog.open || typeof dialog.showModal !== "function") return;
+    if (dialog.open || typeof dialog.show !== "function") return;
     restarting = false;
     opener = source;
     // Navigation shortcuts resume; crossing a film gate enters from that edge.
@@ -123,6 +206,7 @@
     dialog.dataset.transition = reduced.matches ? "ready" : "opening";
     title.textContent = active.title;
     document.documentElement.classList.add("chapter-reader-open");
+    lockBackground();
     dialog.inert = false;
     dialog.removeAttribute("aria-hidden");
     for (const chapter of chapters) {
@@ -131,7 +215,10 @@
       chapter.frame.inert = true;
       chapter.frame.setAttribute("aria-hidden", String(!enabled));
     }
-    dialog.showModal();
+    // Keep cached iframe surfaces in the document instead of moving their
+    // ancestor into and out of the browser's native modal top layer.
+    dialog.show();
+    closeButton.focus({preventScroll: true});
     positionAtFocus(active);
     for (const chapter of chapters) {
       const enabled = chapter === active;
@@ -165,6 +252,7 @@
       send(chapter, false);
     }
     document.documentElement.classList.remove("chapter-reader-open");
+    unlockBackground();
     // Recalculate pixels after a viewport change while retaining the film frame.
     const focusTop = journey.offsetTop + range() * closing.focus;
     // Land on the side of the gate we just left. The next wheel gesture can
@@ -189,7 +277,7 @@
     : [...chapters].reverse().find(chapter => from > chapter.focus && to <= chapter.focus);
   document.querySelectorAll("[data-open-chapter]").forEach(link => link.addEventListener("click", event => {
     const chapter = chapters.find(item => item.id === link.dataset.openChapter);
-    if (!chapter || typeof dialog.showModal !== "function") return;
+    if (!chapter || typeof dialog.show !== "function") return;
     event.preventDefault();
     requestChapter(chapter, link);
   }));
@@ -271,6 +359,7 @@
       // Q2's explorer shares .page with its map. Navigating within that iframe
       // is legitimate and must keep the same reader and close controls.
       if (!doc?.querySelector(chapter.rootSelector)) { fail(chapter); return; }
+      bindFocusDocument(doc);
       send(chapter, dialog.open && active === chapter);
     });
     chapter.frame.addEventListener("error", () => fail(chapter));
@@ -280,6 +369,7 @@
     const chapter = chapters.find(item => item.id === event.data?.chapter && item.frame.contentWindow === event.source);
     if (!chapter) return;
     if (event.data.type === "chapter:ready") {
+      bindFocusDocument(frameDocument(chapter.frame));
       clearTimeout(chapter.timer);
       chapter.ready = true;
       chapter.failed = false;
