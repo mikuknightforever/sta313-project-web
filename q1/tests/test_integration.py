@@ -421,13 +421,15 @@ class IntegrationTests(unittest.TestCase):
         self.assertEqual(frame.locator('#tSlider').count(), 0)
         self.assertEqual(frame.locator('html').get_attribute('data-theme'), 'light')
         frame.evaluate('window.__qaDocumentIdentity = {}')
-        frame.locator('#fig1').scroll_into_view_if_needed()
-        frame.locator('#f1').hover()
-        frame.evaluate("document.querySelector('#fig1').dispatchEvent(new WheelEvent('wheel',{deltaY:120,bubbles:true,cancelable:true}))")
+        # Enter naturally at the page top. Forcing the entire figure into view
+        # can cross the cover boundary before the first year gesture.
+        box = self.page.locator('#chapter-frame-q2').bounding_box()
+        self.page.mouse.move(box['x'] + 12, box['y'] + 100)
+        self.page.mouse.wheel(0, 120)
         frame.wait_for_function("document.querySelector('#tNow').textContent.includes('2004 Q1')")
         # A wheel gesture outside the blocks also changes the year while the map is showing.
         frame.wait_for_timeout(200)
-        frame.evaluate("document.querySelector('.q-head').dispatchEvent(new WheelEvent('wheel',{deltaY:120,bubbles:true,cancelable:true}))")
+        self.page.mouse.wheel(0, 120)
         frame.wait_for_function("document.querySelector('#tNow').textContent.includes('2005 Q1')")
         selected_year = frame.locator('#tNow').inner_text()
         self.close_escape(frame)

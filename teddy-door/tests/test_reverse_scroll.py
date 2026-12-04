@@ -82,9 +82,9 @@ class ReverseScrollTests(ScrollJourneyTests):
         # The top-of-reader exit must outrank the treemap's year wheel handler.
         q2.locator('#fig1').focus()
         self.page.keyboard.press('End')
-        for _ in range(80):
-            if q2.evaluate('scrollY<=2'): break
-            self.light_wheel(-8,q2)
+        # Focusing the figure can scroll it into view. Restore the top-edge
+        # precondition after selecting the year; ordinary return was read above.
+        q2.evaluate("scrollTo({top:0,behavior:'instant'})")
         self.assertLessEqual(q2.evaluate('scrollY'),2)
         selected=q2.locator('#tNow').inner_text()
         box=q2.locator('#f1').bounding_box()
@@ -99,6 +99,14 @@ class ReverseScrollTests(ScrollJourneyTests):
         q2=self.forward_reentry('q2')
         self.assertLessEqual(q2.evaluate('scrollY'),2)
         self.gentle_exit(q2,'q2')
+        q2=self.forward_reentry('q2')
+        self.assertLessEqual(q2.evaluate('scrollY'),2)
+        selected=q2.locator('#tNow').inner_text()
+        # A full wheel step must not also change the cached year in the later
+        # window-capture map handler after the bridge has claimed the exit.
+        self.light_wheel(-120,q2,pause=200)
+        self.assertTrue(self.closed(),'A strong upward wheel at the top must exit')
+        self.assertEqual(q2.locator('#tNow').inner_text(),selected,'Exit must not also move the year backwards')
 
     def test_02_q1_reaches_top_by_small_wheels_then_exits_after_release(self):
         self.open()
@@ -139,11 +147,26 @@ class ReverseScrollTests(ScrollJourneyTests):
         q2.wait_for_function('year=>parseInt(document.querySelector("#tNow").textContent)===year',arg=before_year+1)
         self.page.wait_for_timeout(160)
         self.assertEqual(int(q2.locator('#tNow').inner_text().split()[0]),before_year+1)
-        self.assertAlmostEqual(q2.evaluate('scrollY'),before_scroll,delta=2)
+        # The first forward year step intentionally aligns the whole map.
+        aligned_scroll=q2.evaluate('scrollY')
+        self.assertGreaterEqual(aligned_scroll,before_scroll)
+        self.assertGreaterEqual(q2.locator('#fig1').evaluate('n=>n.getBoundingClientRect().top'),-2)
+        self.assertTrue(q2.locator('#fig1').evaluate('n=>n.getBoundingClientRect().bottom<=innerHeight+2'))
+        self.assertTrue(q2.evaluate("document.querySelector('.story-slide').getBoundingClientRect().top>=innerHeight-2"))
+        # Page-wide gestures outside the blocks advance exactly one year, with
+        # no extra document scrolling from the synthetic parent relay.
+        for year in (before_year+2,before_year+3):
+            self.assertTrue(self.parent_wheel('q2',120))
+            q2.wait_for_function('year=>parseInt(document.querySelector("#tNow").textContent)===year',arg=year)
+            self.page.wait_for_timeout(160)
+            self.assertEqual(int(q2.locator('#tNow').inner_text().split()[0]),year)
+            self.assertAlmostEqual(q2.evaluate('scrollY'),aligned_scroll,delta=2)
+        self.assertTrue(q2.locator('#nextYear').is_disabled(),'The fixture must reach the final year before page scrolling')
         self.assertTrue(self.parent_wheel('q2',120))
-        q2.wait_for_function('y=>Math.abs(scrollY-y)<2',arg=before_scroll+120)
+        q2.wait_for_function('y=>Math.abs(scrollY-y)<2',arg=aligned_scroll+120)
         self.page.wait_for_timeout(120)
-        self.assertAlmostEqual(q2.evaluate('scrollY'),before_scroll+120,delta=2)
+        self.assertAlmostEqual(q2.evaluate('scrollY'),aligned_scroll+120,delta=2)
+        self.assertEqual(int(q2.locator('#tNow').inner_text().split()[0]),before_year+3)
         self.assert_film_unchanged(film)
 
     def test_05_outer_q3_wheel_routes_once_through_the_nested_region(self):
@@ -200,6 +223,34 @@ class ReverseScrollTests(ScrollJourneyTests):
         self.light_wheel(-8,q1,pause=100)
         self.assertAlmostEqual(q1.evaluate('scrollY'),before-8,delta=2)
         self.assertTrue(self.opened('q1'),'After release, the previous chapter must read backwards from its end')
+
+    def test_07_q2_native_page_wheel_keeps_map_until_final_year(self):
+        for height,reduced in ((1000,False),(1000,True),(1250,False)):
+            with self.subTest(height=height,reduced_motion=reduced):
+                self.page.set_viewport_size({'width':1440,'height':height})
+                self.page.emulate_media(reduced_motion='reduce' if reduced else 'no-preference')
+                self.open(reduced=reduced)
+                q2=self.reader('q2',manual=True)
+                self.assertTrue(q2.locator('#tNow').inner_text().startswith('2003 Q1'))
+                film=self.film_position()
+                aligned_scroll=None
+                for year in (2004,2005):
+                    # Genuine wheel input over the page margin, outside fig1.
+                    self.light_wheel(120,q2,pause=400)
+                    q2.wait_for_function('year=>parseInt(document.querySelector("#tNow").textContent)===year',arg=year)
+                    self.assertTrue(q2.locator('#fig1').evaluate('n=>{const r=n.getBoundingClientRect();return r.top>=-2&&r.bottom<=innerHeight+2}'),
+                                    'Year navigation must keep the whole map readable')
+                    if aligned_scroll is not None:
+                        self.assertAlmostEqual(q2.evaluate('scrollY'),aligned_scroll,delta=2,
+                                               msg='The second year must not accidentally enter the story')
+                    aligned_scroll=q2.evaluate('scrollY')
+                q2.locator('#fig1').focus()
+                self.page.keyboard.press('End')
+                self.assertTrue(q2.locator('#nextYear').is_disabled())
+                self.light_wheel(120,q2,pause=400)
+                q2.wait_for_function('y=>scrollY>y+20',arg=aligned_scroll)
+                self.assertTrue(self.opened('q2'),'The final map year releases to the Q2 story, not the film')
+                self.assert_film_unchanged(film)
 
 
 if __name__=='__main__':
