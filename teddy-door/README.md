@@ -74,6 +74,7 @@ python3 teddy-door/tests/test_scroll_journey.py
 python3 teddy-door/tests/test_q1_wheel_routing.py
 python3 teddy-door/tests/test_reverse_scroll.py
 python3 teddy-door/tests/test_q2_reentry.py
+python3 teddy-door/tests/test_reader_surface.py
 python3 q3-final/tests/test_opening_scroll.py
 python3 q3-final/tests/test_q3_reverse_scroll.py
 ```
@@ -86,6 +87,8 @@ python3 q3-final/tests/test_q3_reverse_scroll.py
 
 向上到达章节顶部后，小幅滚动也会直接返回影片，不再要求在 220ms 内累计 48px；Q2 顶部的图表年份快捷滚轮不能抢占返回操作，但局部滚动区域及表单仍优先。Q3 的问题、窗户之间向上只保留短暂停留，持续上滑也可继续回到影片，无需每一幕抬手后重新滑动。反向专项检查覆盖短促轻扫、连续小幅滚动和外层事件转交，避免仅用大幅滚轮掩盖触控板问题。
 
-缓存页面保留真实视口尺寸，非当前 iframe 移到阅读区域外并裁剪，不与当前页面重叠；淡入只作用于顶栏和背景，不作用于包含 iframe 的整层阅读框。重新进入时先恢复当前页面的位置，下一动画帧完成布局后再发送滚动入口。Q2 在激活和重新进入时清除旧转场，按当前滚动位置立即更新显示，即使位置与上次相同也会刷新。Q2 返回检查使用普通及快速连续滚动，验证图表与卡片的可见区域、截图中的实际图形像素、筛选状态和缓存文档身份；截图检查另需 Pillow。Safari 合成显示问题仍需原生浏览器实机验收。
+缓存页面保留真实视口尺寸，非当前 iframe 移到阅读区域外并裁剪，不与当前页面重叠；淡入只作用于顶栏和背景，不作用于包含 iframe 的整层阅读框。重新进入时先恢复当前页面的位置，下一动画帧完成布局后再发送滚动入口。Q2 在激活和重新进入时清除旧转场，按当前滚动位置立即更新显示，即使位置与上次相同也会刷新。Q2 返回检查使用普通及快速连续滚动，验证图表与卡片的可见区域、截图中的实际图形像素、筛选状态和缓存文档身份；截图检查另需 Pillow。Safari 的原生输入与焦点恢复仍需实机验收。
+
+阅读容器必须使用 `overflow:clip`，不能只用 `overflow:hidden`：后者仍可被焦点恢复或 `scrollIntoView()` 横向滚动，把当前问题整个卷出显示区，留下顶栏和深色背景。非当前 iframe 停在左侧，避免为不支持 `clip` 的旧浏览器增加正向可滚动宽度。`test_reader_surface.py` 检查隐藏页面的定位请求和容器滚动请求均不能移走当前页面，并验证真实图表像素持续显示。
 
 Q2 的第七幕直接在原滚动图上探索 CMA 和时段，不再嵌入独立 explorer。Q3 地区分析按最新季度、疫情后、疫情中、疫情前、全部年份推进；每个时段依次读地图、排名和失业背景。读完全部年份的最后一图才返回影片；反向进入也从这里开始。时段按钮保留当前图，地区选择在各图之间延续。
