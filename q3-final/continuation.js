@@ -284,7 +284,7 @@
       }
       if (!enabled) return;
       window.regionStory.setPeriod(id);
-      placeScene(index, bottom);
+      if (!instant) placeScene(index, bottom);
       fade?.cancel();
       if (animatePeriod) {
         fade = stack.animate([
@@ -434,7 +434,7 @@
   window.regionContinuation = {
     showScene,
     focusScene,
-    selectPeriod(id) { changePeriod(id, 0, false, true); },
+    selectPeriod(id) { changePeriod(id, active, false, true); },
     setActive(value) { parentActive = Boolean(value); applyActive(); },
     getState() { return { ...window.regionStory?.getState(), position, transition: transition ? { ...transition } : null, enabled }; },
   };

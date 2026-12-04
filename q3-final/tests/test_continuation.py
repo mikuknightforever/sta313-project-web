@@ -315,6 +315,24 @@ class ContinuationTests(unittest.TestCase):
         self.assertEqual(self.state()['period']['id'],'latest')
 
 
+    def test_06_period_buttons_update_the_current_figure_in_place(self):
+        self.open_regions(reduced=True)
+        self.select_toronto()
+        self.next('ranking')
+        self.pandemic()
+        self.scene('ranking')
+        self.assertEqual(self.state()['period']['id'],'during')
+        self.assertIn('2020 Q1',self.view.locator('#f3Period').inner_text())
+        self.next('context')
+        self.view.get_by_role('button',name='After pandemic',exact=True).click()
+        self.scene('context')
+        self.assertEqual(self.state()['period']['id'],'post')
+        self.assertEqual(self.view.locator('#f5aPeriod').inner_text(),'2023 Q2 – 2026 Q1')
+        self.assertIn('Ontario 46.9%',self.view.locator('#f5a').inner_text())
+        self.assertEqual(self.view.locator('#f5a .f5dot.sel').get_attribute('data-code'),'535')
+        self.assertEqual(self.view.locator('.rho-val').all_text_contents(),['+0.44','+0.14','−0.44'])
+
+
 if __name__=='__main__':
     result=unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromTestCase(ContinuationTests))
     print(json.dumps({'tests':result.testsRun,'passed':result.testsRun-len(result.errors)-len(result.failures),
