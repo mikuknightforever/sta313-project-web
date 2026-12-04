@@ -140,14 +140,16 @@
     regional.inert=false; busy=false;next.disabled=false;
     frame.contentWindow.regionContinuation.setActive(true);
     document.body.classList.remove('regional-moving');sizeFrame();
-    $('#back-to-time').focus({preventScroll:true});
+    frame.contentWindow.regionContinuation.focusScene();
   }
   next.addEventListener('click',go);
-  $('#back-to-time').addEventListener('click',()=>{
+  const backToTime = () => {
     if(busy)return;
     frame.contentWindow.regionContinuation.setActive(false);
     regional.style.cssText='position:absolute;left:-200vw;top:0;width:100%;visibility:hidden';regional.inert=true;
     chapter.hidden=false;chapter.getAnimations().forEach(a=>a.cancel());
     window.scrollTo(0,0);next.focus({preventScroll:true});
-  });
+  };
+  $('#back-to-time').addEventListener('click',backToTime);
+  frame.addEventListener('q3:back-to-time',backToTime);
 })();

@@ -7,6 +7,7 @@
   const stage = document.getElementById("regional-stage");
   const stack = document.getElementById("regional-scene-stack");
   const scenes = [...stack.querySelectorAll(".regional-scene")];
+  const contents = scenes.map(scene => scene.querySelector(".scene-content"));
   const names = scenes.map(scene => scene.dataset.scene);
   const heading = document.getElementById("regional-scene-title");
   const headings = [
@@ -14,7 +15,7 @@
     "Where is the long-term share higher, and does it last?",
     "Does unemployment align with long-term OW patterns?",
   ];
-  const dock = stage.querySelector(".period-panel");
+  const dock = stage.querySelector(".period-nav");
   const next = document.getElementById("next-scene");
   const previous = document.getElementById("previous-scene");
   const hint = document.getElementById("regional-scroll-hint");
@@ -32,7 +33,8 @@
   let enabled = false, ready = false, active = 0, position = 0;
   let raf = 0, navAnimation = 0, transition = null, settleTimer = 0;
   let dirty = true, cache = [[], []], glyphBoundary = -1, glyphs = [];
-  let wheelAt = 0, wheelTotal = 0, gestureUsed = false, touch = null;
+  let periodChanging = false;
+  let wheelAt = 0, wheelTotal = 0, gestureUsed = false, readDuringGesture = false, touch = null;
   const animated = ".ranking-topline,.rho-row,.rho-axis,.rho-note,.take-box,#f2map g.blk,#f3 .f3dot,#f5a .f5dot";
 
   function resetTransforms() {
@@ -159,9 +161,13 @@
       heading.textContent = headings[index];
       document.getElementById("tip").hidden = true;
     }
-    next.textContent = index === 0 ? "Compare regional ranks" : index === 1 ? "Explore unemployment context" : "Back to the map";
-    previous.disabled = index === 0 || moving;
-    next.disabled = !ready || moving;
+    const periods = window.regionStory?.periodIds;
+    const periodIndex = periods?.indexOf(window.regionStory.getState().period.id) ?? 0;
+    const lastPeriod = periodIndex === periods?.length - 1;
+    next.textContent = index === 0 ? "Compare regional ranks" : index === 2 ? "Back to the map"
+      : lastPeriod ? "Explore unemployment context" : "Next period";
+    previous.disabled = moving || periodChanging || (index === 0 && periodIndex === 0 && !hosted);
+    next.disabled = !ready || moving || periodChanging;
     hint.textContent = index === 2 ? "Scroll back to compare" : "Scroll to continue";
     dock.inert = moving;
     const sameHeading = headings[from] === headings[to];
@@ -215,7 +221,8 @@
       scrollTo({ top: journey.offsetTop + mix(transition.from, transition.to, transition.t) * span(), behavior: "instant" });
       update();
       if (value < 1) navAnimation = requestAnimationFrame(tick);
-      else { navAnimation = 0; transition = null; dirty = true; requestUpdate(); }
+      else { navAnimation = 0; transition = null; dirty = true; requestUpdate();
+        if (document.activeElement === document.body) focusScene(); }
     }
     navAnimation = requestAnimationFrame(tick);
   }
@@ -227,9 +234,10 @@
       position = index;
       scrollTo({ top: journey.offsetTop + index * span(), behavior: "instant" });
       dirty = true; update();
+      if (document.activeElement === document.body && enabled) focusScene();
       return;
     }
-    if (!enabled || !ready || transition || index === active) return;
+    if (!enabled || !ready || transition || periodChanging || index === active) return;
     transition = { from: active, to: index, t: 0 };
     dirty = true; animate();
   }
@@ -239,7 +247,7 @@
     enabled = value;
     stage.dataset.active = String(enabled);
     window.regionStory?.setActive(enabled);
-    wheelTotal = 0; gestureUsed = false; touch = null;
+    wheelTotal = 0; gestureUsed = false; readDuringGesture = false; touch = null;
     if (!enabled) { stopAnimation(); if (raf) cancelAnimationFrame(raf); raf = 0; stage.dataset.paused = "true"; }
     else {
       window.regionStory?.refresh(); dirty = true; update(); animate();
@@ -253,46 +261,127 @@
     }
     return false;
   }
-  const interactive = "input,select,textarea,button,summary,a,[role=button],.brush";
+  function focusScene() {
+    contents[active].focus({ preventScroll: true });
+  }
+  function placeScene(index, bottom = false) {
+    const hadSceneFocus = stack.contains(document.activeElement);
+    contents[index].scrollTop = bottom ? contents[index].scrollHeight : 0;
+    showScene(names[index], { instant: true });
+    if (hadSceneFocus || document.activeElement === document.body) focusScene();
+  }
+  async function changePeriod(id, index = 0, bottom = false, instant = false) {
+    if (!enabled || !ready || periodChanging || transition) return;
+    periodChanging = true;
+    gestureUsed = true;
+    const animatePeriod = !reduced.matches && (active !== index || id !== window.regionStory.getState().period.id);
+    let fade;
+    try {
+      update();
+      if (animatePeriod && !instant) {
+        fade = stack.animate([{ opacity: 1 }, { opacity: .2 }], { duration: 160, fill: "forwards", easing: "ease-in" });
+        await fade.finished;
+      }
+      if (!enabled) return;
+      window.regionStory.setPeriod(id);
+      placeScene(index, bottom);
+      fade?.cancel();
+      if (animatePeriod) {
+        fade = stack.animate([
+          { opacity: .2, transform: `translateY(${bottom ? -12 : 12}px)` },
+          { opacity: 1, transform: "translateY(0)" },
+        ], { duration: 260, easing: "ease-out" });
+        await fade.finished;
+      }
+    } finally {
+      fade?.cancel();
+      periodChanging = false;
+      if (enabled) update();
+    }
+  }
+  function step(direction) {
+    if (transition || periodChanging) return;
+    const story = window.regionStory;
+    const index = story.periodIds.indexOf(story.getState().period.id);
+    if (direction > 0 && active === 1 && index < story.periodIds.length - 1) {
+      changePeriod(story.periodIds[index + 1]);
+    } else if (direction < 0 && active === 0) {
+      if (index > 0) changePeriod(story.periodIds[index - 1], 1, true);
+      else if (hosted) window.frameElement.dispatchEvent(new Event("q3:back-to-time"));
+    } else {
+      const target = active + direction;
+      if (!names[target]) return;
+      contents[target].scrollTop = direction < 0 ? contents[target].scrollHeight : 0;
+      showScene(names[target]);
+    }
+  }
+  function scrollRoom(target, delta) {
+    return canScroll(target, delta) || canScroll(contents[active], delta);
+  }
+  const nativeControls = "input,select,textarea,button,summary,a";
+  const interactive = nativeControls + ",[role=button]";
   addEventListener("wheel", event => {
-    if (!enabled || !ready || event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY) || event.target.closest("input,select,textarea,.brush")) return;
-    if (!transition && canScroll(event.target, event.deltaY)) return;
-    if (event.cancelable) event.preventDefault();
+    if (!enabled || !ready || event.ctrlKey || !event.deltaY || Math.abs(event.deltaX) > Math.abs(event.deltaY) || event.target.closest("input,select,textarea")) return;
     const now = performance.now();
-    if (now - wheelAt > 190) { wheelTotal = 0; gestureUsed = false; }
+    if (now - wheelAt > 190) { wheelTotal = 0; gestureUsed = false; readDuringGesture = false; }
     wheelAt = now;
-    if (transition || gestureUsed) return;
     const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1);
+    if (!transition && !periodChanging && !gestureUsed && scrollRoom(event.target, delta)) {
+      if (!canScroll(event.target, delta)) {
+        if (event.cancelable) event.preventDefault();
+        contents[active].scrollTop += delta;
+      }
+      readDuringGesture = true;
+      return;
+    }
+    if (event.cancelable) event.preventDefault();
+    if (transition || periodChanging || gestureUsed || readDuringGesture) return;
     if (Math.sign(delta) !== Math.sign(wheelTotal)) wheelTotal = 0;
     wheelTotal += delta;
-    if (Math.abs(wheelTotal) >= 24) { gestureUsed = true; showScene(names[clamp(active + (wheelTotal > 0 ? 1 : -1), 0, 2)]); }
+    if (Math.abs(wheelTotal) >= 24) { gestureUsed = true; step(Math.sign(wheelTotal)); }
   }, { passive: false });
   addEventListener("touchstart", event => {
-    if (!enabled || !ready || event.touches.length !== 1 || event.target.closest(interactive)) { touch = null; return; }
+    if (!enabled || !ready || event.touches.length !== 1 || transition || periodChanging || event.target.closest(nativeControls)) { touch = null; return; }
     touch = { x: event.touches[0].clientX, y: event.touches[0].clientY, target: event.target, inner: false };
   }, { passive: true });
   addEventListener("touchmove", event => {
     if (!touch || event.touches.length !== 1) return;
-    const delta = touch.y - event.touches[0].clientY;
+    const value = event.touches[0];
+    const delta = touch.y - value.clientY;
+    if (Math.abs(delta) <= 8 || Math.abs(value.clientX - touch.x) >= Math.abs(delta)) return;
     if (touch.inner || canScroll(touch.target, delta)) { touch.inner = true; return; }
-    if (Math.abs(delta) > 8 && event.cancelable) event.preventDefault();
+    if (event.cancelable) event.preventDefault();
+    if (canScroll(contents[active], delta)) {
+      contents[active].scrollTop += delta;
+      touch.inner = true;
+    }
   }, { passive: false });
   addEventListener("touchend", event => {
     if (!touch) return;
     const value = event.changedTouches[0], dy = touch.y - value.clientY, dx = touch.x - value.clientX;
-    if (!touch.inner && !transition && Math.abs(dy) > 44 && Math.abs(dy) > Math.abs(dx)) showScene(names[clamp(active + (dy > 0 ? 1 : -1), 0, 2)]);
+    if (!touch.inner && !scrollRoom(touch.target, dy) && Math.abs(dy) > 44 && Math.abs(dy) > Math.abs(dx)) step(Math.sign(dy));
     touch = null;
   }, { passive: true });
+  addEventListener("touchcancel", () => { touch = null; });
   addEventListener("keydown", event => {
     if (!enabled || !ready || event.defaultPrevented || event.target.closest(interactive) || event.altKey || event.ctrlKey || event.metaKey) return;
     if (!["ArrowRight", "ArrowDown", "PageDown", " ", "ArrowLeft", "ArrowUp", "PageUp", "Home", "End"].includes(event.key)) return;
-    const backwards = ["ArrowLeft", "ArrowUp", "PageUp"].includes(event.key) || event.shiftKey;
-    if (canScroll(event.target, backwards ? -1 : 1)) return;
+    const backwards = ["ArrowLeft", "ArrowUp", "PageUp", "Home"].includes(event.key) || event.shiftKey;
+    const direction = backwards ? -1 : 1;
+    if (!transition && !periodChanging && canScroll(event.target, direction) && !["ArrowLeft", "ArrowRight"].includes(event.key)) return;
     event.preventDefault();
-    showScene(names[event.key === "Home" ? 0 : event.key === "End" ? 2 : clamp(active + (backwards ? -1 : 1), 0, 2)]);
+    if (transition || periodChanging) return;
+    if (canScroll(contents[active], direction)) {
+      const distance = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key) ? 48 : contents[active].clientHeight * .9;
+      contents[active].scrollTop += direction * distance;
+    } else if (!event.repeat) step(direction);
   });
-  previous.addEventListener("click", () => showScene(names[Math.max(0, active - 1)]));
-  next.addEventListener("click", () => showScene(names[active === 2 ? 0 : active + 1]));
+  previous.addEventListener("click", () => step(-1));
+  next.addEventListener("click", () => {
+    if (active === 2) placeScene(0);
+    else if (active === 1 && canScroll(contents[active], 1)) contents[active].scrollTo({ top: contents[active].scrollHeight, behavior: reduced.matches ? "instant" : "smooth" });
+    else step(1);
+  });
   addEventListener("scroll", () => {
     if (!enabled || transition) return;
     requestUpdate(); clearTimeout(settleTimer);
@@ -341,6 +430,8 @@
   window.ChapterBridge?.onActiveChange(value => { bridgeActive = value; applyActive(); });
   window.regionContinuation = {
     showScene,
+    focusScene,
+    selectPeriod(id) { changePeriod(id, 0, false, true); },
     setActive(value) { parentActive = Boolean(value); applyActive(); },
     getState() { return { ...window.regionStory?.getState(), position, transition: transition ? { ...transition } : null, enabled }; },
   };
