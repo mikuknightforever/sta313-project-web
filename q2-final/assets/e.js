@@ -11,6 +11,9 @@
   const { fmt } = Q2;
   const S = { step: 0, i0: 0, i1: 0, sel: "ont", hl: [], hover: null }; // E: no story-step buttons; the scroll story replaces them
   let DATA, F, D, YEARS, YDOM, GDOM, L1 = null;
+  // INLINE: the chapter page. Scene 7 is the last step of the story itself: the pinned chart becomes interactive and
+  // the CMA card sits in the left column (no separate explorer, no Figure 3 or table).
+  let INLINE = false, CARD = "#card";
   const syncs = [];
   const ent = id => DATA.ALL.find(e => e.id === id);
 
@@ -18,6 +21,7 @@
   function start({ data, explorerHref, inlineExplorer = false } = {}) {
     return (data || Q2.load("../")).then(d => {
       DATA = d; F = d.F; D = cloudFacts();
+      if (inlineExplorer) { INLINE = true; CARD = "#scCard"; S.i1 = Q2.N - 1; }
       if (!explorerHref && !inlineExplorer) {
         S.i1 = Q2.N - 1;
         window.__facts = F; window.__d = D;
@@ -68,7 +72,7 @@
   }
   const explore = () => { S.step = 0; S.hl = []; };
   const pick = id => { S.sel = id; S.hover = null; explore(); render(); };
-  function setHover(id) { if (S.hover === id) return; S.hover = id; focus1(); card(); focus2(); }
+  function setHover(id) { if (S.hover === id) return; S.hover = id; focus1(); card(); focus2(); scFocus(); }
 
   function build() {
     syncs.push(Q2.periodControl(S, () => { explore(); render(); }));
@@ -82,7 +86,11 @@
       `<span><svg width="14" height="14"><rect width="14" height="14" style="fill:var(--covid)"/></svg>Pandemic</span>`;
   }
   const sync = () => syncs.forEach(f => f());
-  function render() { sync(); strip(); fig1(); card(); fig2(); Q2.table(DATA.ALL, S, pick); } // E: no story()
+  function render() {
+    sync();
+    if (INLINE) { card(); scFocus(); return; } // chapter page: only the scene-7 card and the story chart
+    strip(); fig1(); card(); fig2(); Q2.table(DATA.ALL, S, pick); // E: no story()
+  }
 
   // ---------- period strip: Ontario's gap, brushable (as Part 3's period selector) ----------
   function strip() {
@@ -259,8 +267,9 @@
   function card() {
     const id = S.hover || S.sel, e = ent(id), preview = !!S.hover && S.hover !== S.sel;
     const s = Q2.sum(e, S.i0, S.i1), R = Q2.ranked(DATA.CMAS, S.i0, S.i1), rank = R.findIndex(r => r.e.id === id) + 1;
-    const el = d3.select("#card"); el.selectAll("*").remove();
-    el.append("p").attr("class", "mode").text(preview ? "Figure 2b · Preview · click to select" : e.ont ? "Figure 2b · Ontario as a whole (reference)" : "Figure 2b · Selected CMA");
+    const el = d3.select(CARD); el.selectAll("*").remove();
+    const pre = INLINE ? "" : "Figure 2b · ";
+    el.append("p").attr("class", "mode").text(pre + (preview ? "Preview · click to select" : e.ont ? "Ontario as a whole (reference)" : "Selected CMA"));
     el.append("h3").text(e.name);
     el.append("p").attr("class", "per").text(`${s.a.label} → ${s.z.label} · ${s.steps} quarterly changes`);
     el.append("dl").attr("class", "stats").html(
@@ -279,6 +288,7 @@
       (s.nar > 0 && s.dOW > 0 && Math.abs(s.dOD) < s.dOW / 4 ? " The change came mostly from the OW share." : ""));
     // the warning's space is always kept at the bottom (hidden when not needed) so the card, and Figure 2 below it, never jump on hover
     const small = !e.ont && s.z.owC < 3000;
+    if (INLINE && !small) return; // the pinned scene-7 card scrolls on its own, so no reserved space is needed
     el.append("p").attr("class", "warn").style("visibility", small ? null : "hidden").attr("aria-hidden", small ? null : "true")
       .text(`Small caseload (${fmt.int(s.z.owC)} OW cases in ${s.z.label}): its shares move more from quarter to quarter, so single quarters are less reliable.`);
   }
@@ -446,8 +456,18 @@
 
   function scInit(explorerHref, inlineExplorer) {
     SC.compact = Boolean(explorerHref || inlineExplorer);
-    d3.select("#scSteps").selectAll("div.step").data(inlineExplorer ? SCN.slice(0, 6) : SCN).join("div").attr("class", "step").attr("data-scene", (d, k) => k)
-      .html((d, k) => `<div class="step-card"><p class="snum">Scene ${k + 1} of ${SCN.length}</p>${SC.compact ? shortStep(k, explorerHref) : stepText(k)}</div>`);
+    d3.select("#scSteps").selectAll("div.step").data(SCN).join("div").attr("class", (d, k) => "step" + (inlineExplorer && k === 6 ? " explore-step" : "")).attr("data-scene", (d, k) => k)
+      .html((d, k) => `<div class="step-card"><p class="snum">Scene ${k + 1} of ${SCN.length}</p>${inlineExplorer && k === 6 ? exploreStep() : SC.compact ? shortStep(k, explorerHref) : stepText(k)}</div>`);
+    if (inlineExplorer) {
+      document.getElementById("scSteps").classList.add("has-explore");
+      syncs.push(Q2.periodControl(S, () => { explore(); S.hover = null; render(); }));
+      const sel = d3.select("#cmaSel");
+      sel.selectAll("option").data([DATA.ONT, ...DATA.CMAS.slice().sort((p, q) => d3.ascending(p.name, q.name))]).join("option")
+        .attr("value", e => e.id).text(e => (e.ont ? "Ontario as a whole" : e.name));
+      sel.on("change", function () { pick(this.value); });
+      syncs.push(() => sel.property("value", S.sel));
+      render();
+    }
     document.getElementById("showContext")?.addEventListener("change", event => {
       document.getElementById("story").dataset.context = String(event.target.checked);
     });
@@ -476,9 +496,18 @@
       if (Date.now() < SC.lock) return;
       ents.forEach(e => { if (e.isIntersecting) scGo(+e.target.dataset.scene); });
     }, { rootMargin: margin });
-    document.querySelectorAll("#scSteps .step, .explore-section[data-scene]").forEach(s => SC.ob.observe(s));
+    document.querySelectorAll("#scSteps .step").forEach(s => SC.ob.observe(s));
   }
   function scResize() { scLayout(); scGo(SC.k, true); scObserve(); }
+
+  // scene 7 on the chapter page: the controls and the CMA card, pinned in the left column while the chart stays put
+  function exploreStep() {
+    return `<h3>Explore every CMA and any period</h3>` +
+      `<p class="explore-hint">Hover or tap a dot to preview a CMA; click it to select. The period sets the thick start and end teeth.</p>` +
+      `<div class="period sc-period" id="period" role="group" aria-label="Period"></div>` +
+      `<label class="sc-pick">Area <select id="cmaSel"></select></label>` +
+      `<aside class="card-panel sc-card" id="scCard" aria-live="polite" aria-label="Selected area"></aside>`;
+  }
 
   function shortStep(k, explorerHref) {
     const { a, z, g0, g1 } = F.ont;
@@ -554,7 +583,9 @@
     let r = n ? 2.4 : 3.4, sw;
     const rMin = n ? 1.6 : 2.2;
     for (;;) { sw = swarm(x, yS, r); if (sw.ok || r <= rMin) break; r = Math.round((r - 0.1) * 10) / 10; }
-    SC.L = { w, h, n, m, iw, ih, x, xc, xt, yS, yG, r, dots: sw.list };
+    SC.L = { w, h, n, m, iw, ih, x, xc, xt, yS, yG, r, dots: sw.list,
+      // scene 7 interaction: dot lookup for the zipper and nearest-dot search under the pointer
+      dotBy: new Map(sw.list.map(d => [`${d.e.id}|${d.p}|${d.r.i}`, d])), del: d3.Delaunay.from(sw.list, d => d.px, d => d.py) };
     window.__scLayout = { r, fits: sw.ok, w, h };
     scDraw();
   }
@@ -655,7 +686,43 @@
       return `${item.narrowed < 0 ? "+" : "−"}${fmt.pp(Math.abs(item.narrowed))}`;
     });
     pandemic.forEach(({ e, tone }) => [s1.a, s1.b].forEach(i => A[5].append("circle").attr("class", "sc-mark " + tone).attr("cx", L.xt(Q2.QS[i].date)).attr("cy", L.yG(e.rows[i].gap)).attr("r", 3.5)));
+    // scene 7 (chapter page): zippers, the selected period and one hit area, active only in that scene
+    if (INLINE) {
+      const gx = g.append("g").attr("class", "sc-explore").style("opacity", 0);
+      gx.append("g").attr("class", "sc-per"); gx.append("g").attr("class", "zips"); gx.append("g").attr("class", "zl");
+      const near = ev => { const [mx, my] = d3.pointer(ev, g.node()), d = L.dots[L.del.find(mx, my)]; return Math.hypot(d.px - mx, d.py - my) <= Math.max(12, L.r * 3.2) ? d : null; };
+      const show = ev => { const d = near(ev); if (!d) { setHover(null); Q2.hideTip(); return; }
+        setHover(d.e.id);
+        Q2.showTip(ev, Q2.tipQuarter(d.e, d.r) + `<div class="m">${d.p === "ow" ? "Blue dot = OW share" : "Orange dot = ODSP share"} · ${d.e.id === S.sel ? "selected" : "click to select"}</div>`); };
+      g.append("rect").attr("class", "hitzone sc-hit").attr("x", -6).attr("y", -6).attr("width", L.iw + 12).attr("height", L.ih + 12).style("pointer-events", "none")
+        .on("pointermove", show).on("pointerdown", ev => { if (ev.pointerType === "touch") show(ev); })
+        .on("click", ev => { const d = near(ev); if (d) pick(d.e.id); })
+        .on("pointerleave", Q2.leave(() => { setHover(null); Q2.hideTip(); }));
+    }
     scGo(SC.k, true);
+  }
+
+  // scene 7: the focused CMA's zipper (as Figure 2a in the explorer), drawn on the story chart's own dots
+  function scFocus() {
+    const L = SC.L, g = d3.select("#scChart g.scplot");
+    if (!INLINE || !L || g.empty()) return;
+    const on = SC.k === 6, prev = S.hover && S.hover !== S.sel ? S.hover : null, zid = S.hover || S.sel;
+    g.select("g.sc-dots").classed("focus", on && !!prev);
+    g.selectAll("circle.scd").classed("on", d => on && d.e.id === zid);
+    const gx = g.select("g.sc-explore"), gz = gx.select("g.zips"), zl = gx.select("g.zl"), gp = gx.select("g.sc-per");
+    gz.selectAll("*").remove(); zl.selectAll("*").remove(); gp.selectAll("*").remove();
+    if (!on) return;
+    const a = Q2.QS[S.i0], z = Q2.QS[S.i1], bw = L.x.bandwidth();
+    if (!(S.i0 === 0 && S.i1 === Q2.N - 1)) gp.append("rect").attr("x", L.xt(a.date) - bw / 2 - 2).attr("width", L.xt(z.date) - L.xt(a.date) + bw + 4).attr("y", -2).attr("height", L.ih + 4)
+      .style("fill", "var(--sel)").style("fill-opacity", 0.07).style("stroke", "var(--sel)").style("stroke-opacity", 0.55);
+    const ZL = { dotBy: L.dotBy, xt: L.xt, y: L.yS, r: L.r };
+    if (prev) zipper(gz, ent(S.sel), "ghost", ZL);
+    const e = ent(zid);
+    zipper(gz, e, prev ? "prev" : "sel", ZL);
+    const li = YEARS[YEARS.length - 1], r = e.rows[li], yy = (L.yS(r.sow) + L.yS(r.sod)) / 2;
+    const t = zl.append("text").attr("class", "zlbl").attr("x", L.iw + 10).attr("y", yy - 3);
+    t.append("tspan").text(L.n ? e.short.split("–")[0] : e.short);
+    t.append("tspan").attr("x", L.iw + 10).attr("dy", "1.2em").style("font-weight", 400).style("font-size", "11px").text(`${fmt.f1(r.gap)} pp, ${Q2.QS[li].year}`);
   }
 
   function scGo(k, instant) {
@@ -709,6 +776,15 @@
     if (context) context.hidden = !gapK;
     tr(g.select(".sc-gaps")).delay(k === 4 && T ? Math.round(T * 0.9) : 0).style("opacity", gapK ? 1 : 0);
     tr(g.select(".sc-env")).style("opacity", k === 4 ? 1 : k === 5 ? 0.5 : 0);
+    // scene 7 (chapter page): the chart becomes the explorer; leaving the scene drops any hover preview
+    if (INLINE) {
+      const live = k === 6;
+      g.select("rect.sc-hit").style("pointer-events", live ? "all" : "none");
+      tr(g.select("g.sc-explore")).style("opacity", live ? 1 : 0);
+      document.getElementById("story").dataset.explore = String(live);
+      if (!live && S.hover) { S.hover = null; card(); Q2.hideTip(); }
+      scFocus();
+    }
     // annotations of this scene only
     g.selectAll("g.sc-ann").each(function () { const on = +this.dataset.k === k; this.dataset.on = on ? "1" : "0"; tr(d3.select(this)).delay(on && T ? Math.round(T * 0.6) : 0).style("opacity", on ? 1 : 0); });
     // chrome

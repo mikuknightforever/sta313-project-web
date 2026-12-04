@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="assets/q2-maplab.css">
   <link rel="stylesheet" href="assets/q2-blocks.css">
   <link rel="stylesheet" href="assets/e.css">
-  <link rel="stylesheet" href="assets/final.css">
+  <link rel="stylesheet" href="assets/final.css?v=scene7-inline4">
   <link rel="stylesheet" href="assets/fullscreen.css?v=visible">
   <script defer src="assets/fullscreen.js?v=smooth-q2"></script>
   <script defer src="assets/map-assembly.js?v=smooth-q2"></script>
@@ -61,12 +61,6 @@
         <div class="sc-steps" id="scSteps"></div>
       </div>
     </section>
-
-    <section class="explore-section step" id="explore" data-scene="6" aria-labelledby="exploreTitle">
-      <p class="eyebrow">Scene 7 of 7</p>
-      <h2 id="exploreTitle">Explore every CMA and any period</h2>
-      <iframe id="explorerFrame" src="explorer/?inline=1#explore" title="Explore OW and ODSP single-person shares" data-chapter-child="q2"></iframe>
-    </section>
   </main>
   <div class="tip" id="tip" role="tooltip" hidden></div>
   <script src="assets/vendor/d3.v7.min.js"></script>
@@ -74,8 +68,7 @@
   <script src="assets/q2-maplab.js?v=smooth-q2"></script>
   <script src="assets/iso-blocks.js"></script>
   <script src="assets/q2-blocks.js?v=quarter-motion"></script>
-  <script src="assets/e.js"></script>
-  <script src="assets/inline-explorer.js"></script>
+  <script src="assets/e.js?v=scene7-inline2"></script>
   <script>
     const data = Q2.load("./");
     MapLab.start(Q2Blocks("treemap", { animateQuarters: true }), { data, chartOnly: true });
