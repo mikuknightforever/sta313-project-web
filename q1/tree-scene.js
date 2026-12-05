@@ -53,12 +53,13 @@
         const overlaps = (a, b, margin = 0) => a.left < b.right + margin && a.right > b.left - margin && a.top < b.bottom + margin && a.bottom > b.top - margin;
         let score = Math.hypot(x - point.x, y - point.y) * .1 + Math.abs(turn) * .25;
         points.forEach(p => {
-          if (overlaps(box, { left: p.x - 8.5, right: p.x + 8.5, top: p.y - 8.5, bottom: p.y + 8.5 })) score += p === point ? 100000 : 1000;
+          const clearance = p === point ? 14 : 10;
+          if (overlaps(box, { left: p.x - clearance, right: p.x + clearance, top: p.y - clearance, bottom: p.y + clearance })) score += p === point ? 100000 : 1000;
         });
         occupied.forEach(rect => { if (overlaps(box, rect, 3)) score += 10000; });
         const end = { x: clamp(point.x, box.left, box.right), y: clamp(point.y, box.top, box.bottom) };
         const length = Math.hypot(end.x - point.x, end.y - point.y);
-        const start = pos(point, end, length > 0 ? Math.min(1, 12 / length) : 0);
+        const start = pos(point, end, length > 0 ? Math.min(1, 14 / length) : 0);
         if (!best || score < best.score) best = { x, y, box, start, end, score };
       });
     });
@@ -113,7 +114,7 @@
       p.readoutQuarter = make(p.readout, 'tspan', { 'font-size': 10, fill: '#657078' });
       p.readoutValue = make(p.readout, 'tspan', { 'font-size': 12, 'font-weight': 600, dy: 14 });
       p.selectionLeader = line(branchLayer, 'story-selection-leader', p.color, 1);
-      p.rootDot = make(yearLayer, 'circle', { class: 'story-program-root', 'data-program': program, r: 7, fill: p.color });
+      p.rootDot = make(yearLayer, 'circle', { class: 'story-program-root', 'data-program': program, r: 8.5, fill: p.color });
       p.radialTicks = [-20, 0, 20].map(value => ({
         value,
         ring: make(radialLayer, 'circle', { class: value === 0 ? 'story-zero-ring' : 'story-radial-ring', 'data-program': program, 'data-value': value, fill: 'none', stroke: value === 0 ? '#9da9b2' : '#dce2e6', 'stroke-width': value === 0 ? 1.2 : .8, 'stroke-dasharray': value === 0 ? 'none' : '2 4', 'pointer-events': 'none' }),
@@ -153,13 +154,13 @@
       p.yTitle.textContent = 'Caseload YoY (%)';
       p.points = rows.map((row, index) => {
         const common = { 'data-quarter': row.quarter, 'data-program': program, 'data-x-value': row.unemploymentYoY, 'data-y-value': row[key] };
-        const dot = make(pointLayer, 'circle', { class: 'story-dot', ...common, r: 5.5, fill: p.color, stroke: '#fff', 'stroke-width': 1 });
+        const dot = make(pointLayer, 'circle', { class: 'story-dot', ...common, r: 7, fill: p.color, stroke: '#fff', 'stroke-width': 1 });
         const caseKey = program === 'OW' ? 'ow' : 'odsp';
         const previous = allQuarters.get(`${row.year - 1} Q${row.quarterNumber}`);
         const previousText = previous ? `; same quarter last year ${count(previous[caseKey])} cases; change ${row[caseKey] - previous[caseKey] >= 0 ? '+' : '−'}${count(Math.abs(row[caseKey] - previous[caseKey]))} cases` : '';
         const description = `${row.quarter} · ${program}; ${count(row[caseKey])} cases${previousText}; caseload YoY ${sign(row[key])}%; unemployment ${row.unemployment.toFixed(2)}%, YoY ${sign(row.unemploymentYoY)} percentage points. Counts rounded. Select to pin this quarter.`;
         const hit = make(hitLayer, 'circle', { class: 'story-dot-hit', ...common, r: 10, fill: 'transparent', cursor: 'pointer', role: 'button', tabindex: '-1', 'aria-label': description });
-        const item = { row, index, dot, hit, branch: line(branchLayer, 'story-quarter-branch', BRANCH_COLOR, 1.2), value: line(valueLayer, 'story-value-segment', p.color, 1.8), focusLeader: line(branchLayer, 'story-focus-leader', '#acbac3', .8), focusHalo: make(pointLayer, 'circle', { class: 'story-focus-halo', ...common, r: 9, fill: 'none', stroke: p.color, 'stroke-width': 1, 'pointer-events': 'none' }), label: label(textLayer, 'story-quarter-label', 11, p.color) };
+        const item = { row, index, dot, hit, branch: line(branchLayer, 'story-quarter-branch', BRANCH_COLOR, 1.2), value: line(valueLayer, 'story-value-segment', p.color, 1.8), focusLeader: line(branchLayer, 'story-focus-leader', '#acbac3', .8), focusHalo: make(pointLayer, 'circle', { class: 'story-focus-halo', ...common, r: 10.5, fill: 'none', stroke: p.color, 'stroke-width': 1, 'pointer-events': 'none' }), label: label(textLayer, 'story-quarter-label', 11, p.color) };
         attrs(item.value, common);
         item.label.dataset.quarter = row.quarter;
         item.label.dataset.program = program;
@@ -187,7 +188,7 @@
         item.cleanup = () => { hit.removeEventListener('pointerenter', hover); hit.removeEventListener('click', click); hit.removeEventListener('focus', focus); hit.removeEventListener('keydown', keyboard); };
         return item;
       });
-      p.halo = make(pointLayer, 'circle', { class: 'story-selection-halo', 'data-program': program, fill: 'none', stroke: p.color, 'stroke-width': 1.1, r: 11.5, 'pointer-events': 'none' });
+      p.halo = make(pointLayer, 'circle', { class: 'story-selection-halo', 'data-program': program, fill: 'none', stroke: p.color, 'stroke-width': 1.1, r: 13, 'pointer-events': 'none' });
       return p;
     });
     let interactive = false;
@@ -445,11 +446,12 @@
             // extra focus-count line without crossing a highlighted quarter.
             if (group.key === 'up-down' || group.key === 'down-down') {
               const lowestLeaf = Math.max(...group.members.map(row => groupedPositions[kind].get(row.quarter).location.y), treeCenter.y);
-              labelY = Math.min(lowestLeaf + 16, box.bottom - (group.focusCount ? 42 : 27));
+              // Leave room for the larger focus rings and their ambient drift.
+              labelY = Math.min(lowestLeaf + 28, box.bottom - (group.focusCount ? 42 : 27));
             }
             // The focus count adds a third line. Reserve that space above
             // upper fans; lower fans already have the outer margin available.
-            if (group.focusCount && Math.sin(middle) < -.25) labelY -= 15;
+            if (group.focusCount && Math.sin(middle) < -.25) labelY -= 22;
             attrs(group.text, { x: labelX, y: labelY, opacity: groupOpacity });
             group.text.querySelectorAll('tspan').forEach(span => span.setAttribute('x', labelX));
             ambient.groups.push({ group, base: node, seed: 300 + pi * 67 + groupIndex * 7.3 });
@@ -484,7 +486,7 @@
           if (isVisible) visibleCount++;
           if (isVisible) pointPositions.push(location);
           const fill = pi === 0 && progressNumber < 1 ? `rgb(${Math.round(mix(82, 28, t1))},${Math.round(mix(101, 79, t1))},${Math.round(mix(113, 131, t1))})` : panel.color;
-          attrs(item.dot, { cx: location.x, cy: location.y, fill, opacity, r: mix(selected ? 6.5 : 5.5, selected ? 5.2 : 4.5, tScatter), 'data-visible': isVisible, 'data-selected': selected, 'data-focused': focused > .001 && focusMix > .001, 'data-focus-intensity': focused.toFixed(4), 'data-stage-opacity': opacity.toFixed(4), 'data-case-revealed': progressNumber > .01, 'data-angle': fullAngle, 'data-radius': Math.hypot(location.x - treeCenter.x, location.y - treeCenter.y), 'data-numeric-radius': numericRadius,
+          attrs(item.dot, { cx: location.x, cy: location.y, fill, opacity, r: mix(selected ? 8 : 7, selected ? 5.2 : 4.5, tScatter), 'data-visible': isVisible, 'data-selected': selected, 'data-focused': focused > .001 && focusMix > .001, 'data-focus-intensity': focused.toFixed(4), 'data-stage-opacity': opacity.toFixed(4), 'data-case-revealed': progressNumber > .01, 'data-angle': fullAngle, 'data-radius': Math.hypot(location.x - treeCenter.x, location.y - treeCenter.y), 'data-numeric-radius': numericRadius,
             'data-period': row.period, 'data-relation': relationPoint.key });
           attrs(item.hit, { cx: location.x, cy: location.y, 'pointer-events': interactive && isVisible ? 'all' : 'none', tabindex: interactive && isVisible && selected ? '0' : '-1', 'aria-hidden': !interactive || !isVisible, 'aria-pressed': selected && selectionSource === 'pinned', 'data-visible': isVisible, 'data-selected': selected });
           const branchSource = pos(pos(year.displayed, relationPoint.source, tRelation), treeCenter, tScatter);
