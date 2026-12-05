@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Read the whole site with real wheel input and a stationary mouse pointer.
 
-Run against static_server.py with SCROLL_JOURNEY_URL. No reader shortcuts,
+Run against static_server.py with SCROLL_JOURNEY_URL; set STATIONARY_DEVICE_SCALE
+to test desktop scaling (for example 1.25). No reader shortcuts,
 scripted scroll positions, boundary messages, or Home/End keys establish the
 journey. The tall desktop viewport also exercises the map paper handoff.
 """
@@ -15,6 +16,7 @@ from playwright.sync_api import sync_playwright
 
 BASE = os.environ.get('SCROLL_JOURNEY_URL', 'http://127.0.0.1:8768/teddy-door/')
 OUTPUT = Path(os.environ.get('STATIONARY_JOURNEY_OUTPUT', '/tmp/stationary-wheel-journey'))
+DEVICE_SCALE = float(os.environ.get('STATIONARY_DEVICE_SCALE', '1'))
 
 STATE = """() => {
   const dialog=document.querySelector('#chapter-dialog'),video=document.querySelector('video');
@@ -34,7 +36,7 @@ STATE = """() => {
         moving:Boolean(continuation?.transition),periodChanging:continuation?.periodChanging}:null,
       wheels:w?.__journeyWheels?.slice(-2)};
   });
-  return {scroll:scrollY,film:{time:video.currentTime,seeking:video.seeking,
+  return {scroll:scrollY,deviceScale:devicePixelRatio,film:{time:video.currentTime,seeking:video.seeking,
     stage:{...document.querySelector('#stage').dataset}},
     dialog:{open:dialog.open,...dialog.dataset},frames,wheels:window.__journeyWheels?.slice(-2)};
 }"""
@@ -47,7 +49,7 @@ class StationaryWheelJourneyTests(unittest.TestCase):
         cls.playwright = sync_playwright().start()
         cls.browser = cls.playwright.chromium.launch(
             executable_path=os.environ.get('CHROMIUM_PATH', '/usr/bin/chromium'),
-            args=['--no-sandbox'])
+            args=['--no-sandbox', f'--force-device-scale-factor={DEVICE_SCALE}'])
 
     @classmethod
     def tearDownClass(cls):
@@ -55,7 +57,8 @@ class StationaryWheelJourneyTests(unittest.TestCase):
         cls.playwright.stop()
 
     def setUp(self):
-        self.context = self.browser.new_context(viewport={'width':1980,'height':1030})
+        self.context = self.browser.new_context(viewport={'width':1980,'height':1030},
+                                               device_scale_factor=DEVICE_SCALE)
         self.context.add_init_script("""window.__journeyWheels=[];
           addEventListener('wheel',event=>{
             window.__journeyWheels.push({trusted:event.isTrusted,delta:event.deltaY,

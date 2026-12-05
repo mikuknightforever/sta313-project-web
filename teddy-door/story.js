@@ -155,9 +155,15 @@
 
   function update() {
     queued = 0;
-    if (document.querySelector("#chapter-dialog")?.open) return;
-    endingOffset = Math.max(0, (scrollY - journey.offsetTop - range()) / innerHeight);
-    desired = progress();
+    const reader = document.querySelector("#chapter-dialog");
+    if (reader?.open) return;
+    // Browser zoom can round the docked scroll offset to a fraction of a CSS
+    // pixel before the cue. A requested chapter needs its exact film position,
+    // especially Q3's last frame; document pixels only position the page.
+    const cue = reader?.dataset.entryState === "focusing"
+      ? config.readers?.find(item => item.id === reader.dataset.chapter) : null;
+    endingOffset = cue ? 0 : Math.max(0, (scrollY - journey.offsetTop - range()) / innerHeight);
+    desired = cue ? cue.focus : progress();
     if (mode === "video") player.seek(desired);
     else showStill(desired);
   }
