@@ -1,0 +1,39 @@
+:root {
+  color-scheme: light;
+  --q3-paper: #faf7f4;
+  --q3-mist: #eae3f0;
+  --q3-plum: #6a507d;
+  --q3-ink: #302438;
+  --q3-muted: #64546d;
+  --q3-line: #d2c4da;
+  --q3-surface: #f5eff7;
+  --q3-night: #101417;
+  --q3-duration-04: #6a507d;
+  --q3-duration-512: #9276a6;
+  --q3-duration-1318: #bca6ce;
+  --q3-duration-19: #d9cbe4;
+}
+
+/* Shared paper, ink and control colours for the three regional views. */
+:root[data-theme="light"] {
+  --page: var(--q3-paper);
+  --surface: var(--q3-surface);
+  --ink: var(--q3-ink);
+  --ink2: #51405a;
+  --muted: var(--q3-muted);
+  --grid: var(--q3-line);
+  --axis: #a595ae;
+  --ring: #6a507d36;
+  --covid: #6a507d1a;
+  --d04: var(--q3-duration-04);
+  --d512: var(--q3-duration-512);
+  --d1318: var(--q3-duration-1318);
+  --d19: var(--q3-duration-19);
+  --other: #bbaec1;
+  --ont: var(--q3-plum);
+  --sel: var(--q3-plum);
+  --btn: var(--q3-mist);
+  --btn-on: var(--q3-plum);
+  --btn-on-ink: var(--q3-paper);
+  --hl: var(--q3-mist);
+}
