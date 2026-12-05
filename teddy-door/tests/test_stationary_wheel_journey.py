@@ -22,13 +22,16 @@ STATE = """() => {
     const w=frame.contentWindow,d=frame.contentDocument;
     const regional=d?.querySelector('#regional-frame')?.contentWindow;
     const stage=regional?.document.querySelector('#regional-stage');
+    const continuation=regional?.regionContinuation?.getState();
     return {id:frame.dataset.readerChapter,ready:frame.dataset.ready,inert:frame.inert,
       active:w?.ChapterBridge?.active,scroll:w?.scrollY,
       max:Math.max(0,(d?.documentElement?.scrollHeight||0)-(w?.innerHeight||0)),
       year:d?.querySelector('#tNow')?.textContent,finalYear:d?.querySelector('#nextYear')?.disabled,
       storyTop:d?.querySelector('.story-slide')?.getBoundingClientRect().top,
       height:w?.innerHeight,scene:w?.__scene,intro:d?.querySelector('#intro')?.dataset.stage,
-      regional:stage?{...stage.dataset,period:regional.regionStory?.getState().period.id}:null,
+      regionalBusy:w?.q3RegionsFlow?.getState().busy,
+      regional:stage?{...stage.dataset,period:regional.regionStory?.getState().period.id,
+        moving:Boolean(continuation?.transition),periodChanging:continuation?.periodChanging}:null,
       wheels:w?.__journeyWheels?.slice(-2)};
   });
   return {scroll:scrollY,film:{time:video.currentTime,seeking:video.seeking,
@@ -103,6 +106,22 @@ class StationaryWheelJourneyTests(unittest.TestCase):
                   return d.open||d.dataset.entryState!=='focusing';
                 }""",timeout=8000)
                 continue
+            if self.opened(state,'q3'):
+                q3=self.frame(state,'q3')
+                regional=q3.get('regional') or {}
+                if q3.get('intro') in ('opening','transition') or q3.get('regionalBusy') or regional.get('moving') or regional.get('periodChanging'):
+                    # Observe the reading stop before the next real gesture;
+                    # otherwise a transition can finish between sampling and
+                    # dispatch, hiding a genuinely displayed scene in traces.
+                    self.page.wait_for_function("""()=>{
+                      const w=document.querySelector('#chapter-frame-q3').contentWindow;
+                      const stage=w.document.querySelector('#intro')?.dataset.stage;
+                      const region=w.document.querySelector('#regional-frame')?.contentWindow;
+                      const state=region?.regionContinuation?.getState();
+                      return !['opening','transition'].includes(stage)&&!w.q3RegionsFlow?.getState().busy
+                        &&!state?.transition&&!state?.periodChanging;
+                    }""",timeout=15000)
+                    continue
             self.wheel(direction)
         self.page.screenshot(path=str(OUTPUT/'failure.png'))
         self.fail(label + ': ' + json.dumps(state))
