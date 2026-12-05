@@ -325,11 +325,19 @@
     d3.selectAll("#modeSeg button").attr("aria-pressed", function () { return String(this.dataset.mode === S.mode); });
     d3.selectAll("#periodSeg button").attr("aria-pressed", p => String(S.period && S.period.id === p.id));
     if (STORY) {
+      const count = PERIODS.length, middle = Math.floor(count / 2);
       const selected = PERIODS.findIndex(period => period.id === S.period?.id);
+      const center = selected < 0 ? middle : selected;
       d3.selectAll(".period-nav #periodSeg button").each(function (_, index) {
-        const offset = index - (selected < 0 ? 2 : selected);
+        // Wrap positions for display only. DOM order and period IDs stay fixed.
+        const offset = (index - center + middle + count) % count - middle;
+        const previous = this.dataset.periodSlot;
+        if (previous !== String(offset)) {
+          this.toggleAttribute("data-period-wrap", previous !== undefined && Math.abs(Number(previous) - offset) > middle);
+          this.dataset.periodSlot = offset;
+        }
         const distance = Math.abs(offset);
-        this.style.setProperty("--period-offset", Math.sign(offset) * [0, 46, 86, 121, 151][distance]);
+        this.style.setProperty("--period-offset", offset * 63);
         this.style.setProperty("--period-tilt", `${offset * -11}deg`);
         this.style.setProperty("--period-scale", 1 - distance * .052);
         this.style.setProperty("--period-ink", `${100 - distance * 10}%`);
