@@ -28,8 +28,41 @@ html:has(#regional-journey) { overflow: hidden; }
 .regional-heading { min-width: 0; }
 .regional-heading h2 { margin: 0; }
 .period-nav { min-width: 0; align-self: start; }
-.period-nav .seg { display: grid; padding: 4px; }
-.period-nav .seg button { min-height: 40px; text-align: left; white-space: normal; }
+.period-nav .seg {
+  --wheel-unit: 1px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: calc(328 * var(--wheel-unit));
+  align-items: center;
+  padding: 5px;
+  border: 1px solid var(--ring);
+  border-radius: 15px;
+  background: linear-gradient(180deg, var(--page), var(--btn) 45%, var(--btn) 55%, var(--page));
+}
+.period-nav .seg button {
+  grid-area: 1 / 1;
+  min-height: calc(40 * var(--wheel-unit));
+  padding: 4px 3px;
+  line-height: 1.18;
+  border-radius: 9px;
+  text-align: center;
+  white-space: normal;
+  color: color-mix(in srgb, var(--ink) var(--period-ink, 100%), var(--surface));
+  transform: translateY(calc(var(--period-offset, 0) * var(--wheel-unit))) perspective(200px)
+    rotateX(var(--period-tilt, 0deg)) scale(var(--period-scale, 1));
+  transition: transform .32s cubic-bezier(.22,.7,.24,1), color .22s, background .22s;
+}
+.period-nav .seg button[aria-pressed="true"] {
+  z-index: 1;
+  background: var(--btn-on);
+  color: var(--btn-on-ink);
+  box-shadow: 0 3px 10px var(--ring);
+}
+.period-nav .seg button[aria-pressed="false"]:is(:hover, :focus-visible) {
+  background: var(--btn);
+  color: var(--ink);
+}
+.period-nav .seg button:focus-visible { z-index: 2; }
 .period-nav .hint { margin: 8px 4px 0; font-variant-numeric: tabular-nums; }
 .regional-scene-stack { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
 .regional-scene {
@@ -155,6 +188,7 @@ html:has(#regional-journey) { overflow: hidden; }
 }
 @media (max-width: 700px) {
   .regional-stage { gap: 8px; padding: 8px; }
+  .period-nav .seg { --wheel-unit: .88px; }
   .regional-heading h2 { font-size: 22px; }
   .regional-footer { gap: 12px; }
   .regional-footer button { font-size: 13px; }
@@ -164,10 +198,13 @@ html:has(#regional-journey) { overflow: hidden; }
 }
 @media (max-height: 540px) {
   .regional-stage { gap: 4px; padding-block: 6px; }
+  .period-nav .seg { --wheel-unit: .80px; }
+  .period-nav .seg button { font-size: 12px; padding-block: 2px; }
   .regional-heading h2 { font-size: 18px; }
   .regional-footer button { min-height: 32px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .regional-scene, .regional-scene > .scene-content { will-change: auto; }
   .entity-transition { display: none; }
+  .period-nav .seg button { transition: none; }
 }
