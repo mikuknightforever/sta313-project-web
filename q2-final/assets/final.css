@@ -82,7 +82,7 @@ body {
 
 h1 {
   font-family: var(--title);
-  font-weight: 600;
+  font-weight: 400;  /* Fraunces Regular */
   font-optical-sizing: auto;
   letter-spacing: -.01em;
 }
@@ -90,6 +90,7 @@ h1 {
 /* DM Serif Display has a single regular weight; keep it at 400 so the browser does not fake a bold. */
 h2, h3, h4,
 .card-panel h3,
+.card-panel h4,
 .step-card h3,
 .scl.big {
   font-family: var(--serif);
