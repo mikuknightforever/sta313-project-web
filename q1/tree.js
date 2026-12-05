@@ -6,10 +6,13 @@
   const rows = window.Q1_DATA.quarters.filter(row => row.unemploymentYoY !== null);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const desktop = matchMedia('(min-width: 1000px) and (min-height: 740px)');
-  const LAST = 6;
+  const LAST = 8;
   const FOUR = ['2020 Q2','2020 Q3','2020 Q4','2021 Q1'];
   const clamp = value => Math.max(0, Math.min(LAST, value));
   const signed = value => (Math.abs(value) <= 1e-8 ? '' : value > 0 ? '+' : '−') + Math.abs(value).toFixed(1);
+  const integer = value => Math.round(value).toLocaleString('en-CA');
+  const signedInteger = value => (Math.abs(value) < .5 ? '' : value > 0 ? '+' : '−') + integer(Math.abs(value));
+  const byQuarter = new Map(window.Q1_DATA.quarters.map(row => [row.quarter,row]));
   const chapters = [
     {kicker:'ONE QUARTER',title:'Start with the shock.',period:'2020 Q2',copy:'In 2020 Q2, Ontario’s unemployment rate was 7.5 pp above a year earlier. How did OW and ODSP caseloads change?',caption:'Unemployment YoY is in percentage points (pp). Keep this quarter, then reveal both programs.'},
     {kicker:'ONE QUARTER, TWO PROGRAMS',title:'Two branches. Two directions.',period:'2020 Q2',copy:'In the same quarter, OW caseloads fell 3.3% from a year earlier and ODSP rose 1.2%. Two observations share one economic context.',caption:'Branches link observations from the same quarter. Labels show YoY values; branch length does not yet encode magnitude.'},
@@ -17,26 +20,44 @@
     {kicker:'THE FULL PERIOD',title:'Bring all quarters into view.',period:'2018–2025 · 32 quarters',copy:'Now include all 32 quarters. Of the 31 with nonzero unemployment YoY, OW moved in the same direction in 21; ODSP did so in 20.',caption:'Program → year → quarter: 32 quarters per program. Angle and branch length do not yet encode the size of changes.'},
     {kicker:'GIVE THE BRANCHES VALUES',title:'Read growth and decline.',period:'Shared radius · caseload YoY',copy:'From the 0% ring, outward means growth and inward means decline from a year earlier. Longer colored segments mean larger changes. Both trees share a scale.',caption:'Colored segments run from zero to each quarter’s caseload YoY: positive outside, negative inside.'},
     {kicker:'FOLLOW FOUR QUARTERS',title:'OW branches move inside zero.',period:'2020 Q2—2021 Q1',copy:'In all four quarters, unemployment was above a year earlier and OW caseloads below. OW’s decline widened from 3.3% to 20.0%, moving its leaves farther inside zero.',caption:'All four OW leaves fall progressively farther inside zero. Unemployment is above a year earlier in each quarter.'},
+    {kicker:'REGROUP THE SAME QUARTERS',title:'Where do the quarters belong?',period:'Before · During · After',copy:'The same 32 quarters regroup by time period: 8 before, 13 during, and 11 after the project’s pandemic classification. Point to a leaf to compare its actual values.',caption:'Branches group quarters by period. Counts are out of 32 per program; branch lengths in this layout do not encode values.'},
+    {kicker:'GROUP BY THE RELATIONSHIP',title:'Which changes moved together?',period:'Direction · 32 quarters per program',copy:'During the pandemic period, unemployment rose year over year in 5 quarters. OW cases fell in 4 of those 5; ODSP cases fell in 2. The tree groups all quarters by both changes’ directions.',caption:'U = unemployment YoY; C = caseload YoY. Each leaf is one quarter. A zero change has its own group. Direction is not a success rate.'},
     {kicker:'COMPARE THE VALUES',title:'How large were the changes?',period:'2018–2025 · 32 quarters',copy:'The same quarters unfold onto shared scales. OW changes range from about −21% to +21%; ODSP from −2% to +3%. Direction, size, and timing all matter.',caption:'Horizontal: unemployment YoY (pp). Vertical: caseload YoY (%). Both plots share scales; zero lines only separate directions.'},
   ];
   const state = {progress:clamp(Number(root.dataset.startProgress) || 0),quarter:'2020 Q2',pinned:false};
   let mode = '', frame = 0, animation = 0, lastPhase = -1, announce = false;
+  let inspection = null;
+  function visibleQuarters(position) {
+    return position >= 3 ? rows.map(row=>row.quarter) : position >= 2 ? FOUR : ['2020 Q2'];
+  }
+  function automaticQuarter(position) {
+    return position > 4 && position <= 5 ? FOUR[Math.min(3,Math.floor((position-4)*4))] : '2020 Q2';
+  }
   function restore(snapshot) {
     const value = snapshot?.privateContent || snapshot;
-    if (value?.view !== 'q1-radial-story' || value.version !== 2) return;
-    if (Number.isFinite(value.progress)) state.progress = clamp(value.progress);
+    if (value?.view !== 'q1-radial-story' || ![2,3].includes(value.version)) return;
+    if (Number.isFinite(value.progress)) state.progress = clamp(value.version===2 && value.progress>5 ? value.progress+2 : value.progress);
     if (rows.some(row => row.quarter === value.quarter)) state.quarter = value.quarter;
     if (typeof value.pinned === 'boolean') state.pinned = value.pinned;
   }
   restore(window.openai?.widgetState);
   function remember() {
-    if (window.openai?.setWidgetState) window.openai.setWidgetState({modelContent:{view:'q1-radial-story',stage:chapters[Number(root.dataset.phase) || 0].title,quarter:root.dataset.quarter || state.quarter},privateContent:{view:'q1-radial-story',version:2,...state}}).catch(() => {});
+    if (window.openai?.setWidgetState) window.openai.setWidgetState({modelContent:{view:'q1-radial-story',stage:chapters[Number(root.dataset.phase) || 0].title,quarter:root.dataset.quarter || state.quarter},privateContent:{view:'q1-radial-story',version:3,...state}}).catch(() => {});
   }
   const view = window.Q1TreeStory.create($('#story-viz'), rows, (quarter, event = {}) => {
-    if (state.progress < LAST - .001 || !rows.some(row => row.quarter === quarter)) return;
-    if (event.kind === 'hover' && state.pinned) return;
-    if (event.kind === 'click') { state.pinned = state.quarter === quarter ? !state.pinned : true; announce = true; }
-    state.quarter = quarter;
+    if (event.kind === 'leave') {
+      if (inspection?.kind === 'hover') { inspection=null; schedule(); }
+      return;
+    }
+    if (state.progress < 1 || !visibleQuarters(renderedProgress()).includes(quarter)) return;
+    if (['hover','focus'].includes(event.kind)) {
+      if (state.pinned) return;
+      inspection={quarter,kind:event.kind};
+      if (event.kind==='focus') announce=true;
+    } else if (event.kind === 'click') {
+      state.pinned = state.quarter === quarter ? !state.pinned : true;
+      state.quarter=quarter; inspection=null; announce=true;
+    }
     schedule();
     if (event.kind === 'click') remember();
   });
@@ -47,13 +68,18 @@
     const focusing = position > 4.001 && position <= 5;
     const focusIndex = Math.max(0,Math.min(3,Math.floor((position - 4) * 4)));
     const phase = focusing ? 5 : Math.round(position), chapter = chapters[phase];
-    const quarter = position >= LAST - .001 ? state.quarter : position > 4 ? FOUR[focusIndex] : '2020 Q2';
+    const available=visibleQuarters(position);
+    if (state.pinned && !available.includes(state.quarter)) state.pinned=false;
+    if (inspection && !available.includes(inspection.quarter)) inspection=null;
+    const source=state.pinned ? 'pinned' : inspection?.kind || 'story';
+    const quarter=state.pinned ? state.quarter : inspection?.quarter || automaticQuarter(position);
     const row = rows.find(item => item.quarter === quarter);
-    const focusCopy = `${quarter}: unemployment YoY ${signed(row.unemploymentYoY)} pp; OW caseload YoY ${signed(row.owYoY)}%. The leaf sits inside zero: fewer cases than a year earlier.`;
-    view.render({progress:position,quarter,reducedMotion:reduced.matches});
+    const focusRow=byQuarter.get(FOUR[focusIndex]);
+    const focusCopy = `${focusRow.quarter}: unemployment YoY ${signed(focusRow.unemploymentYoY)} pp; OW caseload YoY ${signed(focusRow.owYoY)}%. The leaf sits inside zero: fewer cases than a year earlier.`;
+    view.render({progress:position,quarter,reducedMotion:reduced.matches,selectionSource:source});
     $('#scene-kicker').textContent = chapter.kicker;
     $('#scene-title').textContent = chapter.title;
-    $('#story-position').textContent = focusing && position < 5 ? quarter : chapter.period;
+    $('#story-position').textContent = focusing && position < 5 ? focusRow.quarter : chapter.period;
     $('#compact-copy').textContent = focusing && position < 5 ? focusCopy : chapter.copy;
     const between = Math.abs(position - Math.round(position)) > .025;
     $('#scene-caption').textContent = focusing ? (position < 5 ? focusCopy : chapter.caption) : between ? 'The same observations change layout. Positions during the transition are not data values; each quarter’s values stay unchanged.' : chapter.caption;
@@ -69,25 +95,38 @@
     $('#progress-label').textContent = Math.round(state.progress / LAST * 100) + '%';
     $$('.phase-nav button[data-phase]').forEach(button => button.setAttribute('aria-pressed',String(Number(button.dataset.phase) === phase)));
     $$('.story-step').forEach(step => step.classList.toggle('is-active',Number(step.dataset.step) === phase));
-    const exploring = position >= LAST - .001;
-    $('#explorer').hidden = !exploring;
+    const exploring = position >= 1;
     $('#selected-quarter').disabled = !exploring;
     $('#pin-quarter').disabled = !exploring;
     $('#selected-quarter').value = quarter;
-    $('#pin-quarter').textContent = state.pinned ? 'Unpin quarter' : 'Pin this quarter';
+    [...$('#selected-quarter').options].forEach(option=>{option.disabled=!available.includes(option.value);});
+    $('#pin-quarter').textContent = state.pinned ? 'Unpin quarter' : 'Pin quarter';
     $('#pin-quarter').setAttribute('aria-pressed',String(state.pinned));
-    $('#explore-hint').textContent = exploring ? (state.pinned ? 'Quarter pinned. Select another quarter to continue comparing.' : 'Select or point to a quarter to locate it in both programs.') : 'Move to “Compare” to explore any quarter.';
+    $('#follow-story').disabled=source==='story';
+    $('#selection-mode').textContent=state.pinned ? 'Pinned quarter' : inspection ? 'Inspecting a point' : 'Following the story';
+    $('#point-details').dataset.pinned=String(state.pinned);
+    $('#point-details').dataset.quarter=quarter;
+    $('#explore-hint').textContent = exploring ? (state.pinned ? 'Pinned in both programs. Follow story to resume.' : 'Point to inspect · click or Enter to pin.') : 'Scroll to reveal the program points.';
     $('#selected-label').textContent = quarter;
     $('#read-u').textContent = signed(row.unemploymentYoY);
     $('#read-ow').textContent = signed(row.owYoY) + '%';
     $('#read-odsp').textContent = signed(row.odspYoY) + '%';
+    const previousQuarter=`${row.year-1} Q${row.quarterNumber}`;
+    const previous=byQuarter.get(previousQuarter);
+    $('#previous-quarter').textContent=previousQuarter;
+    $('#detail-unemployment').textContent=row.unemployment.toFixed(2)+'%';
+    for (const key of ['ow','odsp']) {
+      $('#detail-'+key+'-current').textContent=integer(row[key]);
+      $('#detail-'+key+'-previous').textContent=previous ? integer(previous[key]) : '—';
+      $('#detail-'+key+'-change').textContent=previous ? signedInteger(row[key]-previous[key]) : '—';
+    }
     if (announce) {
       $('#selection-announcement').textContent = `${quarter}: unemployment YoY ${signed(row.unemploymentYoY)} percentage points; OW caseload YoY ${signed(row.owYoY)}%; ODSP caseload YoY ${signed(row.odspYoY)}%.`;
       announce = false;
     }
     if (phase !== lastPhase && mode === 'manual') $('#scene-announcement').textContent = chapter.title + ' ' + chapter.copy;
     lastPhase = phase;
-    Object.assign(root.dataset,{progress:state.progress.toFixed(4),renderProgress:position.toFixed(4),phase:String(phase),quarter,focusQuarter:focusing ? quarter : '',focusIndex:focusing ? String(focusIndex) : '',pinned:String(state.pinned),reduced:String(reduced.matches)});
+    Object.assign(root.dataset,{progress:state.progress.toFixed(4),renderProgress:position.toFixed(4),phase:String(phase),quarter,selectionSource:source,focusQuarter:focusing ? FOUR[focusIndex] : '',focusIndex:focusing ? String(focusIndex) : '',pinned:String(state.pinned),reduced:String(reduced.matches)});
   }
   function anchors() { return $$('.story-step').map(step => scrollY + step.getBoundingClientRect().top + step.offsetHeight / 2 - innerHeight / 2); }
   function readScroll() {
@@ -99,11 +138,13 @@
     // Document scrolling lands on whole pixels. Treat subpixel keyframe
     // differences as the keyframe so its labels and numeric mode agree.
     if (Math.abs(value - Math.round(value)) < .001) value = Math.round(value);
+    if (Math.abs(state.progress-clamp(value))>.001) inspection=null;
     state.progress = clamp(value);
     schedule();
   }
   function go(value, smooth = true) {
     value = clamp(value);
+    inspection=null;
     cancelAnimationFrame(animation); animation = 0;
     if (mode === 'scroll') {
       const points = anchors(), lo = Math.floor(value), hi = Math.min(LAST,lo+1);
@@ -151,8 +192,9 @@
   $$('.phase-nav button[data-phase]').forEach(button=>button.addEventListener('click',()=>{go(Number(button.dataset.phase));remember();}));
   $('#story-progress').addEventListener('input',event=>go(Number(event.target.value),false));
   $('#story-progress').addEventListener('change',remember);
-  $('#selected-quarter').addEventListener('change',event=>{state.quarter=event.target.value;state.pinned=true;announce=true;schedule();remember();});
-  $('#pin-quarter').addEventListener('click',()=>{state.pinned=!state.pinned;schedule();remember();});
+  $('#selected-quarter').addEventListener('change',event=>{state.quarter=event.target.value;state.pinned=true;inspection=null;announce=true;schedule();remember();});
+  $('#pin-quarter').addEventListener('click',()=>{state.quarter=root.dataset.quarter;state.pinned=!state.pinned;inspection=null;announce=true;schedule();remember();});
+  $('#follow-story').addEventListener('click',()=>{state.pinned=false;inspection=null;announce=true;schedule();remember();});
   window.addEventListener('scroll',readScroll,{passive:true});
   desktop.addEventListener('change',setMode);
   reduced.addEventListener('change',()=>{cancelAnimationFrame(animation);animation=0;schedule();});

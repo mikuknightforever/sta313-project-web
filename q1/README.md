@@ -5,8 +5,9 @@ This chapter combines the user-selected designs:
 - Figure 1: the revised `q1-comparison` indexed difference-area chart, including
   all 36 quarters and an aligned unemployment panel.
 - Figure 2: the accepted `q1-radial-story` continuous temporal tree, numerical
-  radial encoding, four-quarter divergence sequence, and final shared scatter
-  axes. The same 64 program-quarter nodes persist throughout.
+  radial encoding, four-quarter divergence sequence, regrouping by time period
+  and direction, and final shared scatter axes. The same 64 program-quarter
+  nodes persist throughout; regrouping does not add observations.
 - Figure 3: the cinematic income/MBM columns, showing 2020 and 2024 as separate
   Toronto model-household snapshots. The default is 2024.
 
@@ -45,10 +46,32 @@ controller, and a dedicated SVG renderer. Figure 2 uses the chapter window's
 scroll position; it is not placed in another iframe. Compact or short viewports
 use its continuous progress control. Reduced motion snaps to complete states.
 
+Figure 2's fixed data panel follows the narrated quarter and compares both
+programs' current cases, cases four quarters earlier, absolute change and YoY,
+alongside the Ontario unemployment level and its YoY change in percentage points.
+The original unrounded values drive all calculations; displayed case counts are
+rounded to integers and represent case units, not individual beneficiaries.
+Previous-year values come directly from the bundle, including 2017 for the first
+comparable quarters in 2018.
+
+Visible points can be inspected from the tree stages onward. Hover or keyboard
+focus previews a quarter; click, tap, Enter or Space pins it in both programs.
+Left/Right moves between quarters in the focused program. The quarter selector
+offers the observations revealed so far. “Follow story” restores automatic
+selection; rewinding before a pinned observation is introduced also restores it.
+Morphing layouts do not accept point input until their positions settle.
+
+The nine stages end at progress 8: 6 groups the quarters into Before/During/After,
+7 groups by the signs of unemployment and caseload YoY, and 8 uses the shared
+scatter scales. Group labels use 32 quarters per program as the denominator and
+keep zero changes separate. Branch lengths in the grouping stages are structural;
+only the numerical radial stages and final scatter encode values by position.
+
 ```sh
 python3 q1/build.py
 python3 q1/tools/build-data.py --check --check-js
 python3 q1/tests/test_story.py
+python3 q1/tests/test_point_details.py
 python3 q1/tests/test_integration.py
 ```
 

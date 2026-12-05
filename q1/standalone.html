@@ -146,6 +146,73 @@
 @media(max-width:650px){#q1-tree-story #story-position{display:none}#q1-tree-story[data-mode=manual] .focus-sequence{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px}#q1-tree-story[data-mode=manual] .graphic-heading{min-height:98px}#q1-tree-story[data-mode=manual] .compact-copy{min-height:135px}}
 @media(prefers-reduced-motion:reduce){#q1-tree-story *{transition:none!important;animation:none!important}}
 
+/* A persistent ledger keeps the two program values beside the moving points. */
+#q1-tree-story .graphic-heading{min-height:48px}
+#q1-tree-story .phase-nav{margin-top:10px}
+#q1-tree-story .scene-caption{min-height:34px;line-height:1.5;margin-top:6px}
+#q1-tree-story .scrub-control{padding-top:3px}
+#q1-tree-story .point-details{flex-shrink:0;border:1px solid var(--story-line);border-radius:8px;padding:10px 14px 8px;background:#f7f9fa;font-variant-numeric:tabular-nums;margin:5px 0 8px}
+#q1-tree-story .detail-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#q1-tree-story .detail-heading>div:first-child{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+#q1-tree-story .detail-eyebrow{font-size:9px;letter-spacing:.12em;color:var(--story-muted)}
+#q1-tree-story #selected-label{font-size:20px;font-weight:500;line-height:1.3;white-space:nowrap}
+#q1-tree-story #selection-mode{font-size:11px;color:var(--story-muted)}
+#q1-tree-story .point-details .explore-controls{gap:5px;flex-wrap:nowrap}
+#q1-tree-story .point-details button,#q1-tree-story .point-details select{min-height:30px;font-size:11px;padding:4px 8px}
+#q1-tree-story .point-details select{padding-right:27px}
+#q1-tree-story .detail-pressure{font-size:12px;color:var(--story-muted);margin:4px 0 3px;display:flex;gap:5px 12px;flex-wrap:wrap;align-items:baseline}
+#q1-tree-story .detail-pressure strong{font-size:15px;font-weight:500;color:var(--story-ink)}
+#q1-tree-story .detail-pressure b{font-weight:500;color:var(--story-ink)}
+#q1-tree-story #point-detail-table{min-width:0;font-size:12px;line-height:1.5}
+#q1-tree-story #point-detail-table th,#q1-tree-story #point-detail-table td{padding:3px 5px;white-space:nowrap}
+#q1-tree-story #point-detail-table thead{font-size:10px;color:var(--story-muted)}
+#q1-tree-story #point-detail-table th:first-child{padding-left:0}
+#q1-tree-story #point-detail-table td:last-child{font-weight:600}
+#q1-tree-story #point-detail-table tr[data-detail-program=OW] th,#q1-tree-story #read-ow{color:var(--story-ow)}
+#q1-tree-story #point-detail-table tr[data-detail-program=ODSP] th,#q1-tree-story #read-odsp{color:#357736}
+#q1-tree-story .detail-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--story-ow);margin-right:6px;vertical-align:middle}
+#q1-tree-story .detail-dot.odsp{background:var(--story-odsp)}
+#q1-tree-story .detail-foot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:5px;font-size:10px;line-height:1.4;color:var(--story-muted)}
+#q1-tree-story .point-details[data-pinned=true]{border-color:#9aadb9}
+#q1-tree-story .story-dot-hit:focus-visible{outline:none;stroke:#24313b;stroke-width:1.5;stroke-dasharray:2 2}
+#q1-tree-story[data-mode=manual] .point-details{order:5;margin-top:12px}
+#q1-tree-story[data-mode=manual] .program-legend{order:6}
+#q1-tree-story[data-mode=manual] .scene-caption{order:7}
+@media(min-width:1000px) and (min-height:740px) and (max-height:879px){
+  #q1-tree-story[data-mode=scroll] .graphic-shell{top:8px;height:calc(100svh - 16px);padding:8px 0}
+  #q1-tree-story[data-mode=scroll] .graphic-heading{min-height:36px}
+  #q1-tree-story[data-mode=scroll] .graphic-heading h2{font-size:20px;line-height:1.2}
+  #q1-tree-story[data-mode=scroll] .graphic-heading .eyebrow{font-size:9px;margin-bottom:0}
+  #q1-tree-story[data-mode=scroll] .phase-nav{margin-top:6px}
+  #q1-tree-story[data-mode=scroll] .phase-nav button{font-size:10px;min-height:28px;padding:4px 7px}
+  #q1-tree-story[data-mode=scroll] .point-details{padding:6px 10px 5px;margin-bottom:4px}
+  #q1-tree-story[data-mode=scroll] .detail-eyebrow{display:none}
+  #q1-tree-story[data-mode=scroll] #selected-label{font-size:16px}
+  #q1-tree-story[data-mode=scroll] .point-details button,#q1-tree-story[data-mode=scroll] .point-details select{min-height:26px;padding-block:2px}
+  #q1-tree-story[data-mode=scroll] .detail-pressure{font-size:11px;margin:2px 0}
+  #q1-tree-story[data-mode=scroll] .detail-pressure strong{font-size:13px}
+  #q1-tree-story[data-mode=scroll] #point-detail-table{font-size:11px;line-height:1.2}
+  #q1-tree-story[data-mode=scroll] #point-detail-table td,#q1-tree-story[data-mode=scroll] #point-detail-table th{padding-block:2px}
+  #q1-tree-story[data-mode=scroll] .detail-foot{font-size:9px;margin-top:3px}
+  #q1-tree-story[data-mode=scroll] .program-legend,#q1-tree-story[data-mode=scroll] .scene-caption{display:none}
+  #q1-tree-story[data-mode=scroll] .scrub-control{padding-top:0}
+  #q1-tree-story[data-mode=scroll] .scrub-control label{font-size:11px}
+  #q1-tree-story[data-mode=scroll] input[type=range]{min-height:24px}
+}
+@media(max-width:1150px){#q1-tree-story .detail-eyebrow{display:none}#q1-tree-story #selection-mode{font-size:10px}}
+@media(max-width:650px){
+  #q1-tree-story .point-details{padding:12px 10px 10px}
+  #q1-tree-story .detail-heading{align-items:flex-start;flex-direction:column;gap:8px}
+  #q1-tree-story .point-details .explore-controls{margin:0;flex-wrap:wrap;width:100%}
+  #q1-tree-story .point-details button,#q1-tree-story .point-details select{min-height:44px;font-size:12px}
+  #q1-tree-story .point-details select{font-size:16px}
+  #q1-tree-story #point-detail-table{font-size:11px;margin-top:6px}
+  #q1-tree-story #point-detail-table td,#q1-tree-story #point-detail-table th{padding:5px 2px}
+  #q1-tree-story .detail-dot{display:none}
+  #q1-tree-story .detail-pressure{font-size:11px;margin-top:6px}
+  #q1-tree-story .detail-foot{gap:5px;font-size:10px}
+}
+
 </style>
   <style>
 /* Figure 3 preserves the cinematic study's light income-and-gap columns. */
@@ -280,14 +347,33 @@ html{scroll-behavior:smooth;background:#10181e;color-scheme:light;overscroll-beh
         <button type="button" data-phase="3" aria-pressed="false">All quarters</button>
         <button type="button" data-phase="4" aria-pressed="false">Read radii</button>
         <button type="button" data-phase="5" aria-pressed="false">Divergence</button>
-        <button type="button" data-phase="6" aria-pressed="false">Compare</button>
+        <button type="button" data-phase="6" aria-pressed="false">By period</button>
+        <button type="button" data-phase="7" aria-pressed="false">By direction</button>
+        <button type="button" data-phase="8" aria-pressed="false">Compare</button>
       </nav>
       <p id="compact-copy" class="compact-copy">In 2020 Q2, Ontario’s unemployment rate was 7.5 percentage points above a year earlier.</p>
       <div id="focus-sequence" class="focus-sequence" aria-label="Year-over-year unemployment and OW changes for four quarters; pp means percentage points" hidden></div>
       <div class="viz-space"><svg id="story-viz" role="img" aria-label="One quarter expands into trees grouped by year, then into unemployment and caseload plots with shared scales"></svg></div>
+      <aside id="point-details" class="point-details" aria-labelledby="selected-label">
+        <div class="detail-heading">
+          <div><span class="detail-eyebrow">QUARTER IN FOCUS</span><strong id="selected-label">2020 Q2</strong><span id="selection-mode">Following the story</span></div>
+          <div class="explore-controls">
+            <label for="selected-quarter" class="sr-only">Choose a visible quarter</label><select id="selected-quarter" disabled></select>
+            <button id="pin-quarter" type="button" aria-pressed="false" disabled>Pin quarter</button>
+            <button id="follow-story" type="button" disabled>Follow story</button>
+          </div>
+        </div>
+        <p class="detail-pressure">Ontario unemployment <strong id="detail-unemployment">12.97%</strong><span><b id="read-u">+7.5</b> pp from a year earlier</span></p>
+        <table id="point-detail-table"><caption class="sr-only">OW and ODSP cases in the selected quarter compared with the same quarter a year earlier</caption><thead><tr><th scope="col">Program</th><th scope="col">Cases</th><th scope="col">Year earlier</th><th scope="col">Change</th><th scope="col">YoY</th></tr></thead><tbody>
+          <tr data-detail-program="OW"><th scope="row"><i class="detail-dot ow"></i>OW</th><td id="detail-ow-current">235,208</td><td id="detail-ow-previous">243,119</td><td id="detail-ow-change">−7,911</td><td id="read-ow">−3.3%</td></tr>
+          <tr data-detail-program="ODSP"><th scope="row"><i class="detail-dot odsp"></i>ODSP</th><td id="detail-odsp-current">380,006</td><td id="detail-odsp-previous">375,475</td><td id="detail-odsp-change">+4,531</td><td id="read-odsp">+1.2%</td></tr>
+        </tbody></table>
+        <div class="detail-foot"><p id="explore-hint">Scroll to reveal the program points.</p><p>Year earlier: <span id="previous-quarter">2019 Q2</span> · Cases rounded; not people.</p></div>
+        <p id="selection-announcement" class="sr-only" role="status" aria-live="polite"></p>
+      </aside>
       <div class="program-legend"><span><i class="ow"></i>Ontario Works</span><span><i class="odsp"></i>ODSP</span><span class="legend-note">Color identifies the program</span></div>
       <p id="scene-caption" class="scene-caption">Unemployment change from a year earlier in 2020 Q2, in percentage points.</p>
-      <div class="scrub-control"><label for="story-progress"><span id="control-label">Move through the story</span><output id="progress-label" for="story-progress">0%</output></label><input type="range" id="story-progress" min="0" max="6" step="0.001" value="0" aria-label="Move continuously forward or backward through the visual story"></div>
+      <div class="scrub-control"><label for="story-progress"><span id="control-label">Move through the story</span><output id="progress-label" for="story-progress">0%</output></label><input type="range" id="story-progress" min="0" max="8" step="0.001" value="0" aria-label="Move continuously forward or backward through the visual story"></div>
       <p id="scene-announcement" class="sr-only" role="status" aria-live="polite"></p>
     </div>
 
@@ -298,20 +384,15 @@ html{scroll-behavior:smooth;background:#10181e;color-scheme:light;overscroll-beh
       <article class="story-step" data-step="3"><div><p class="eyebrow">THE FULL PERIOD</p><h3>Bring the other<br>quarters into view.</h3><p>The two trees expand by year to include <strong>all 32 comparable quarters from 2018 to 2025</strong>.</p><p>Put those four quarters in context: of the 31 quarters with nonzero unemployment changes, OW moved in the same direction in 21; ODSP did so in 20.</p></div></article>
       <article class="story-step" data-step="4"><div><p class="eyebrow">GIVE THE BRANCHES VALUES</p><h3>From the zero ring,<br>read growth and decline.</h3><p>Add a <strong>0% reference ring</strong>. Quarter leaves move with caseload changes from a year earlier: growth outside, decline inside.</p><p>A longer colored segment means a larger change. Both trees share a scale: OW varies more; ODSP stays closer to zero.</p></div></article>
       <article class="story-step" data-step="5"><div><p class="eyebrow">FOLLOW FOUR QUARTERS</p><h3>Unemployment above a year ago.<br>OW branches inside zero.</h3><p>In all four quarters, unemployment was above a year earlier and OW caseloads were below. OW’s decline widened from <strong>3.3% to 20.0%</strong>.</p><table class="focus-table"><caption>Two year-over-year changes in each quarter</caption><thead><tr><th>Quarter</th><th>Unemp. (pp)</th><th>OW (%)</th></tr></thead><tbody id="focus-table"></tbody></table><p>pp means percentage points. The two measures move in opposite directions; colored segment lengths show the size of caseload changes.</p></div></article>
-      <article class="story-step" data-step="6"><div><p class="eyebrow">COMPARE THE VALUES</p><h3>Beyond direction,<br>how large was the change?</h3><p>The same quarters unfold onto shared scales: unemployment changes horizontally, caseload changes vertically.</p><p>OW’s year-over-year changes range from about <strong>−21% to +21%</strong>; ODSP’s range from about <strong>−2% to +3%</strong>. Their changes differ substantially in size.</p></div></article>
+      <article class="story-step" data-step="6"><div><p class="eyebrow">REGROUP THE SAME QUARTERS</p><h3>Where do those<br>quarters belong?</h3><p>The same observations move into three time periods: <strong>8 before, 13 during, and 11 after</strong> the project’s pandemic classification.</p><p>Before: 2018–2019. During: 2020 Q1–2023 Q1. After: 2023 Q2–2025 Q4. These are comparison periods, not benefit eligibility dates.</p><p>Point to any leaf to read its actual cases and year-over-year change in both programs.</p></div></article>
+      <article class="story-step" data-step="7"><div><p class="eyebrow">LET THE RELATIONSHIP FORM THE BRANCHES</p><h3>Which changes<br>moved together?</h3><p>Now group the quarters by the direction of unemployment and caseload changes. Each label counts the leaves in that group, out of <strong>32 quarters per program</strong>.</p><p>During the project’s pandemic period, unemployment rose year over year in 5 quarters. OW cases fell in <strong>4 of those 5</strong>; ODSP cases fell in <strong>2 of those 5</strong>.</p><p>The zero-change quarter has its own branch. These patterns describe association, not policy effects or a success rate.</p></div></article>
+      <article class="story-step" data-step="8"><div><p class="eyebrow">COMPARE THE VALUES</p><h3>Beyond direction,<br>how large was the change?</h3><p>The same quarters unfold onto shared scales: unemployment changes horizontally, caseload changes vertically.</p><p>OW’s year-over-year changes range from about <strong>−21% to +21%</strong>; ODSP’s range from about <strong>−2% to +3%</strong>. Their changes differ substantially in size.</p></div></article>
     </div>
-  </section>
-
-  <section id="explorer" class="explorer" aria-labelledby="explore-title">
-    <div class="explorer-top"><div><p class="eyebrow">FOLLOW A QUARTER</p><h2 id="explore-title">Return to a specific quarter.</h2></div><div class="explore-controls"><label for="selected-quarter">Quarter<select id="selected-quarter" disabled></select></label><button id="pin-quarter" type="button" aria-pressed="false" disabled>Pin this quarter</button></div></div>
-    <p class="explore-hint" id="explore-hint">Move to “Compare” to explore any quarter.</p>
-    <div class="quarter-readout"><strong id="selected-label">2020 Q2</strong><span>Unemployment YoY <b id="read-u">+7.5</b> pp</span><span>OW caseload YoY <b id="read-ow">−3.3%</b></span><span>ODSP caseload YoY <b id="read-odsp">+1.2%</b></span></div>
-    <p id="selection-announcement" class="sr-only" role="status" aria-live="polite"></p>
   </section>
 
   <section class="closing"><p class="eyebrow">WHAT THIS TELLS US</p><h2>Direction, size,<br>and timing all matter.</h2><p>Economic pressure and recorded caseloads sometimes moved together and sometimes diverged. The size of those changes also differed by program. Caseload changes alone do not establish changes in need or whether support is adequate. Next, compare household income with a basic-needs benchmark. <a href="#enough">Continue to income and basic needs</a></p></section>
 
-  <footer class="sources"><details><summary>Data, definitions, and every quarter</summary><p>The common year-over-year (YoY) window is 2018 Q1–2025 Q4: 32 quarters. Unemployment-rate changes are in percentage points (pp); caseload changes are in percent. Cases are administrative units, not individual people. OW and ODSP serve different populations.</p><p>The radial trees group observations by program, year, and quarter; angle follows quarter order. In “Read radii” and “Divergence,” a leaf’s signed radial distance from the 0% ring represents caseload YoY: positive outside, negative inside. Both programs use a linear radial scale from −24% to +24%. Colored radial segments encode magnitude; the total path length of gray grouping branches does not. Earlier equal-radius trees only organize observations. The final plots use horizontal and vertical position for unemployment and caseload YoY. Transitions between layouts do not add observations.</p><p>Year-over-year windows overlap, so quarterly observations are not independent. This chart does not estimate causality, response lags, coverage, or policy success. <a href="https://github.com/mikuknightforever/sta313-project-docs/blob/main/design/q1/crisis-prototype/METHODS.md" target="_blank" rel="noreferrer">Read the methods and sources</a></p><div class="table-wrap"><table><caption>Year-over-year changes across 32 quarters</caption><thead><tr><th>Quarter</th><th>Unemployment (pp)</th><th>OW caseload (%)</th><th>ODSP caseload (%)</th></tr></thead><tbody id="data-rows"></tbody></table></div></details><div class="footer-line"><span>Q1 · MOVING TOGETHER?</span><a href="https://r2d3.us/visual-intro-to-machine-learning-part-2/" target="_blank" rel="noreferrer">Visual storytelling reference · R2D3</a></div></footer>
+  <footer class="sources"><details><summary>Data, definitions, and every quarter</summary><p>The common year-over-year (YoY) window is 2018 Q1–2025 Q4: 32 quarters. Unemployment-rate changes are in percentage points (pp); caseload changes are in percent. Cases are administrative units, not individual people. OW and ODSP serve different populations.</p><p>The radial trees group observations by program, year, and quarter; angle follows quarter order. In “Read radii” and “Divergence,” a leaf’s signed radial distance from the 0% ring represents caseload YoY: positive outside, negative inside. Both programs use a linear radial scale from −24% to +24%. Colored radial segments encode magnitude; the total path length of gray grouping branches does not. Earlier equal-radius trees only organize observations. “By period” and “By direction” regroup the same points; their branch lengths are structural, and group labels report counts out of 32 quarters per program. A zero change (within numerical precision) is kept separate. The detail panel compares unrounded source values with the same quarter one year earlier; only displayed case counts are rounded. The final plots use horizontal and vertical position for unemployment and caseload YoY. Transitions between layouts do not add observations.</p><p>Year-over-year windows overlap, so quarterly observations are not independent. This chart does not estimate causality, response lags, coverage, or policy success. <a href="https://github.com/mikuknightforever/sta313-project-docs/blob/main/design/q1/crisis-prototype/METHODS.md" target="_blank" rel="noreferrer">Read the methods and sources</a></p><div class="table-wrap"><table><caption>Year-over-year changes across 32 quarters</caption><thead><tr><th>Quarter</th><th>Unemployment (pp)</th><th>OW caseload (%)</th><th>ODSP caseload (%)</th></tr></thead><tbody id="data-rows"></tbody></table></div></details><div class="footer-line"><span>Q1 · MOVING TOGETHER?</span><a href="https://r2d3.us/visual-intro-to-machine-learning-part-2/" target="_blank" rel="noreferrer">Visual storytelling reference · R2D3</a></div></footer>
 </section>
 
 <div id="q1-adequacy">
@@ -380,6 +461,163 @@ html{scroll-behavior:smooth;background:#10181e;color-scheme:light;overscroll-beh
   let active = !embedded;
   let announced = false;
   const callbacks = new Set();
+  const entryCallbacks = new Set();
+  let scrollEntry = null, pinEnd = false, pinTimer = 0;
+  let entryRecovery = null;
+  let distance = 0, lastInput = 0, touchY = null;
+  let wheelTarget = null, wheelRemainder = 0;
+
+  const managed = () => document.documentElement.hasAttribute('data-chapter-scroll-managed');
+  const scrolling = () => document.scrollingElement || document.documentElement;
+  const maxScroll = () => Math.max(0, scrolling().scrollHeight - innerHeight);
+  const canScrollDocument = direction => direction < 0 ? scrollY > 2 : scrollY < maxScroll() - 2;
+  const editable = target => target instanceof Element && target.closest('input,select,textarea,[contenteditable="true"]');
+  function canScrollInside(target, direction) {
+    for (let node = target instanceof Element ? target : null; node && node !== document.body && node !== document.documentElement; node = node.parentElement) {
+      if (!/(auto|scroll)/.test(getComputedStyle(node).overflowY)) continue;
+      if (direction < 0 ? node.scrollTop > 2 : node.scrollTop + node.clientHeight < node.scrollHeight - 2) return true;
+    }
+    return false;
+  }
+  function scrollContent(delta, target) {
+    if (!active || !delta || editable(target)) return false;
+    const direction = Math.sign(delta);
+    let container = target instanceof Element ? target : null;
+    while (container && container !== document.body && container !== document.documentElement) {
+      if (/(auto|scroll)/.test(getComputedStyle(container).overflowY) &&
+          (direction < 0 ? container.scrollTop > 2 : container.scrollTop + container.clientHeight < container.scrollHeight - 2)) break;
+      container = container.parentElement;
+    }
+    if (!container || container === document.body || container === document.documentElement) {
+      if (!canScrollDocument(direction)) return false;
+      container = scrolling();
+    }
+    // Retain fractional trackpad pixels until they add up to a document pixel.
+    if (wheelTarget !== container || Math.sign(wheelRemainder) !== direction) wheelRemainder = 0;
+    wheelTarget = container;
+    const total = delta + wheelRemainder, pixels = Math.trunc(total);
+    wheelRemainder = total - pixels;
+    if (pixels) (container === scrolling() ? window : container).scrollBy({top: pixels, behavior: 'instant'});
+    return true;
+  }
+  function scrollQ1(delta, target) {
+    // Q1 has no wheel-operated chart. Its real wheel input has one scroll
+    // owner; Q2/Q3 keep their native chart and document routing.
+    return chapter === 'q1' && scrollContent(delta, target);
+  }
+  function receiveWheel(data) {
+    if (!active || ![data.delta, data.x, data.y].every(Number.isFinite) ||
+        data.x < 0 || data.x >= innerWidth || data.y < 0 || data.y >= innerHeight) return;
+    const target = document.elementFromPoint(data.x, data.y);
+    if (!target || editable(target)) return;
+    // Q3's registered regional frame owns its chart transitions and inner
+    // reading panels. Forward to that document at the actual pointer location.
+    if (childFrames().includes(target)) {
+      const bounds = target.getBoundingClientRect();
+      target.contentWindow.postMessage({type:'chapter:wheel', chapter, delta:data.delta,
+        x:data.x - bounds.left - target.clientLeft, y:data.y - bounds.top - target.clientTop}, origin);
+      return;
+    }
+    // A wheel latched to the parent never reached this document. Let its
+    // regular chart handlers consume it first, exactly once. Synthetic wheel
+    // events have no native scrolling default, so supply that only if unused.
+    const event = new WheelEvent('wheel', {bubbles:true, cancelable:true,
+      deltaY:data.delta, deltaMode:0, clientX:data.x, clientY:data.y});
+    if (target.dispatchEvent(event)) scrollContent(data.delta, target);
+  }
+  function releasePin() { pinEnd = false; clearTimeout(pinTimer); }
+  function rememberEntryInput(delta) {
+    if (!entryRecovery) return;
+    if (performance.now() > entryRecovery.until) { entryRecovery = null; return; }
+    entryRecovery.direction = Math.sign(delta);
+    entryRecovery.position = scrollY;
+  }
+  function recoverEntryScroll() {
+    if (!entryRecovery) return;
+    const state = entryRecovery;
+    if (!active || performance.now() > state.until || Math.abs(maxScroll() - state.maximum) > 2) {
+      entryRecovery = null;
+      return;
+    }
+    // A cached iframe can restore its entry offset after the first real wheel
+    // has already moved it. Correct only that exact stale offset, during the
+    // short entry window, with unchanged geometry and no reversing input.
+    if (state.direction && (scrollY - state.position) * state.direction < -2 &&
+        Math.abs(scrollY - state.edge) <= 2) {
+      scrollTo({top: state.position, behavior: 'instant'});
+    } else state.position = scrollY;
+  }
+  function placeAtEdge() {
+    if (pinEnd && active && !managed() && Math.abs(scrollY - maxScroll()) > 2) {
+      scrollTo({top: maxScroll(), behavior: 'instant'});
+    }
+  }
+  function receiveEntry(data) {
+    if (!['start', 'end', 'resume'].includes(data.edge) || ![1, -1].includes(data.direction)) return;
+    const cached = scrollEntry !== null;
+    scrollEntry = {edge: data.edge, direction: data.direction};
+    releasePin(); distance = 0; entryRecovery = null; wheelTarget = null; wheelRemainder = 0;
+    if (!managed() && data.edge !== 'resume') {
+      scrollTo({top: data.edge === 'end' ? maxScroll() : 0, behavior: 'instant'});
+      if (cached) entryRecovery = {edge: scrollY, position: scrollY, maximum: maxScroll(), direction: 0, until: performance.now() + 1000};
+      // Async chart layout can finish measuring after the document is ready.
+      pinEnd = data.edge === 'end';
+      if (pinEnd) { requestAnimationFrame(placeAtEdge); pinTimer = setTimeout(releasePin, 5000); }
+    }
+    entryCallbacks.forEach(callback => callback(scrollEntry));
+    document.dispatchEvent(new CustomEvent('chapter:scroll-entry', {detail: scrollEntry}));
+  }
+
+  function requestBoundary(direction, delta = direction * 80, child = null) {
+    if (!embedded || !active || ![1, -1].includes(direction)) return false;
+    const event = new CustomEvent('chapter:boundary', {cancelable: true, detail: {direction, delta, frame: child}});
+    if (!document.dispatchEvent(event)) return true;
+    // A content-sized child can have no inner scroll range. Its input belongs
+    // to the containing chapter until that chapter itself reaches an edge.
+    if (child && canScrollInside(child, direction)) {
+      distance = 0;
+      let node = child.parentElement;
+      while (node && !( /(auto|scroll)/.test(getComputedStyle(node).overflowY) &&
+          (direction < 0 ? node.scrollTop > 2 : node.scrollTop + node.clientHeight < node.scrollHeight - 2))) node = node.parentElement;
+      node?.scrollBy({top: delta, behavior: 'instant'});
+      return true;
+    }
+    if (child && canScrollDocument(direction)) {
+      rememberEntryInput(delta);
+      distance = 0; releasePin(); scrollBy({top: delta, behavior: 'instant'});
+      return true;
+    }
+    if (child && !nested) {
+      const now = performance.now();
+      if (now - lastInput > 220 || Math.sign(distance) !== direction) distance = 0;
+      lastInput = now; distance += delta;
+      if (Math.abs(distance) < 48) return true;
+      distance = 0;
+    }
+    parent.postMessage({type: 'chapter:boundary', chapter, direction, delta}, origin);
+    return true;
+  }
+
+  function boundaryInput(delta, target) {
+    if (!active || managed() || !delta || editable(target)) return false;
+    rememberEntryInput(delta);
+    releasePin();
+    const direction = Math.sign(delta);
+    if (canScrollInside(target, direction) || canScrollDocument(direction)) { distance = 0; return false; }
+    // Transfer every small trackpad delta out of a content-sized nested frame.
+    // Only the final chapter's bottom accumulates intent before returning to
+    // the film; a deliberate reversal at its top continues immediately.
+    if (nested) { requestBoundary(direction, delta); return true; }
+    // The reader is already at its top. An outward scroll should continue to
+    // the preceding film, even when a trackpad sends several small gestures.
+    // Requiring 48px within 220ms could swallow those gestures indefinitely.
+    if (direction < 0) { requestBoundary(direction, delta); return true; }
+    const now = performance.now();
+    if (now - lastInput > 220 || Math.sign(distance) !== direction) distance = 0;
+    lastInput = now; distance += delta;
+    if (Math.abs(distance) >= 48) { const total = distance; distance = 0; requestBoundary(direction, total); }
+    return true;
+  }
 
   function childFrames() {
     return chapter ? [...document.querySelectorAll('iframe[data-chapter-child]')]
@@ -395,6 +633,7 @@ html{scroll-behavior:smooth;background:#10181e;color-scheme:light;overscroll-beh
     if (document.body) document.body.dataset.chapterActive = String(next);
     if (next !== active) {
       active = next;
+      if (!active) { releasePin(); entryRecovery = null; wheelTarget = null; wheelRemainder = 0; }
       callbacks.forEach(callback => callback(active));
       document.dispatchEvent(new CustomEvent(active ? 'chapter:activate' : 'chapter:deactivate', {
         bubbles: true, detail: {chapter, active},
@@ -423,6 +662,13 @@ html{scroll-behavior:smooth;background:#10181e;color-scheme:light;overscroll-beh
     embedded, chapter, nested,
     get active() { return active; },
     requestClose,
+    requestBoundary,
+    onScrollEntry(callback) {
+      if (typeof callback !== 'function') return () => {};
+      entryCallbacks.add(callback);
+      if (scrollEntry) callback(scrollEntry);
+      return () => entryCallbacks.delete(callback);
+    },
     onActiveChange(callback) {
       if (typeof callback !== 'function') return () => {};
       callbacks.add(callback);
@@ -437,6 +683,8 @@ html{scroll-behavior:smooth;background:#10181e;color-scheme:light;overscroll-beh
   window.addEventListener('message', event => {
     if (event.origin !== origin || !event.data || event.data.chapter !== chapter) return;
     if (event.source === parent) {
+      if (event.data.type === 'chapter:scroll-entry') { receiveEntry(event.data); return; }
+      if (event.data.type === 'chapter:wheel') { receiveWheel(event.data); return; }
       if (!['chapter:activate', 'chapter:deactivate'].includes(event.data.type)) return;
       parentActive = event.data.type === 'chapter:activate';
       applyActive();
@@ -448,13 +696,52 @@ html{scroll-behavior:smooth;background:#10181e;color-scheme:light;overscroll-beh
     if (!child) return;
     if (event.data.type === 'chapter:ready') sendToChild(child);
     else if (event.data.type === 'chapter:close') requestClose();
+    else if (event.data.type === 'chapter:boundary' && [1, -1].includes(event.data.direction)) {
+      const delta = Number.isFinite(event.data.delta) ? Math.max(-innerHeight, Math.min(innerHeight, event.data.delta)) : event.data.direction * 80;
+      requestBoundary(event.data.direction, Math.abs(delta) * event.data.direction, child);
+    }
   });
+  // At the chapter's top, returning to the film takes precedence over a
+  // chart's wheel shortcut (notably Q2's year control). Inner scroll panels
+  // and editable controls still consume their own input first.
+  window.addEventListener('wheel', event => {
+    if (!active || managed() || event.defaultPrevented || event.ctrlKey || event.shiftKey ||
+        event.deltaY >= 0 || Math.abs(event.deltaX) > Math.abs(event.deltaY) ||
+        editable(event.target) || canScrollInside(event.target, -1) || canScrollDocument(-1)) return;
+    const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1);
+    if (boundaryInput(delta, event.target)) {
+      if (event.cancelable) event.preventDefault();
+      event.stopPropagation();
+    }
+  }, {capture:true, passive:false});
+  window.addEventListener('wheel', event => {
+    if (event.defaultPrevented || event.ctrlKey || (chapter === 'q1' && event.shiftKey) || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+    const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1);
+    if (boundaryInput(delta, event.target) || (event.cancelable && scrollQ1(delta, event.target))) event.preventDefault();
+  }, {passive: false});
+  window.addEventListener('touchstart', event => { touchY = event.touches.length === 1 ? event.touches[0].clientY : null; }, {passive: true});
+  window.addEventListener('touchmove', event => {
+    if (touchY === null || event.touches.length !== 1) return;
+    const y = event.touches[0].clientY, delta = touchY - y; touchY = y;
+    if (!event.defaultPrevented && boundaryInput(delta, event.target)) event.preventDefault();
+  }, {passive: false});
+  window.addEventListener('touchend', () => { touchY = null; }, {passive: true});
   window.addEventListener('keydown', event => {
+    releasePin();
+    entryRecovery = null;
     if (event.key === 'Escape' && !event.defaultPrevented && requestClose()) {
       event.preventDefault();
       event.stopPropagation();
     }
+    if (event.defaultPrevented || editable(event.target) || event.target.closest?.('button,a')) return;
+    const direction = {ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1, ' ': event.shiftKey ? -1 : 1}[event.key];
+    if (direction && boundaryInput(direction * (event.key.startsWith('Arrow') ? 64 : innerHeight * .85), event.target)) event.preventDefault();
   });
+  document.addEventListener('pointerdown', () => { releasePin(); entryRecovery = null; }, {passive: true});
+  // Some browsers restore an iframe's previous viewport shortly after it is
+  // made interactive. Keep a reverse entry at the end until real input starts.
+  window.addEventListener('scroll', () => { recoverEntryScroll(); placeAtEdge(); }, {passive: true});
+  document.addEventListener('DOMContentLoaded', () => { new ResizeObserver(placeAtEdge).observe(document.body); }, {once: true});
   document.addEventListener('click', event => {
     const target = event.target instanceof Element ? event.target.closest('[data-chapter-close], [data-close-q1]') : null;
     if (target && requestClose()) event.preventDefault();
@@ -1423,7 +1710,7 @@ window.Q1_DATA = {
   else init();
 })();
 
-/* Persistent SVG scene: one quarter → time trees → radial values → coordinates. */
+/* Persistent observations: time trees → radial values → groups → coordinates. */
 (function () {
   'use strict';
   const NS = 'http://www.w3.org/2000/svg';
@@ -1432,6 +1719,18 @@ window.Q1_DATA = {
   const FIRST = '2020 Q2';
   const FOUR = ['2020 Q2', '2020 Q3', '2020 Q4', '2021 Q1'];
   const TAU = Math.PI * 2;
+  const PERIODS = [
+    { key: 'pre', name: 'Before', subtitle: '2018–2019' },
+    { key: 'during', name: 'During', subtitle: '2020 Q1–2023 Q1' },
+    { key: 'post', name: 'After', subtitle: '2023 Q2–2025 Q4' },
+  ];
+  const RELATIONS = [
+    { key: 'up-up', name: 'Unemp. ↑', subtitle: 'Cases ↑' },
+    { key: 'up-down', name: 'Unemp. ↑', subtitle: 'Cases ↓' },
+    { key: 'down-up', name: 'Unemp. ↓', subtitle: 'Cases ↑' },
+    { key: 'down-down', name: 'Unemp. ↓', subtitle: 'Cases ↓' },
+    { key: 'zero', name: 'No change', subtitle: 'in either measure' },
+  ];
   const clamp = (v, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v));
   const ease = v => { const t = clamp(v); return t * t * (3 - 2 * t); };
   const mix = (a, b, t) => a + (b - a) * t;
@@ -1439,6 +1738,9 @@ window.Q1_DATA = {
   const polar = (c, r, a) => ({ x: c.x + Math.cos(a) * r, y: c.y + Math.sin(a) * r });
   const xy = p => `${p.x.toFixed(3)},${p.y.toFixed(3)}`;
   const sign = n => `${Math.abs(n) <= 1e-8 ? '' : n > 0 ? '+' : '−'}${Math.abs(n).toFixed(1)}`;
+  const count = n => Math.round(n).toLocaleString('en-CA');
+  const relation = (row, key) => Math.abs(row.unemploymentYoY) <= 1e-8 || Math.abs(row[key]) <= 1e-8
+    ? 'zero' : `${row.unemploymentYoY > 0 ? 'up' : 'down'}-${row[key] > 0 ? 'up' : 'down'}`;
   const attrs = (node, values) => { Object.entries(values).forEach(([k, v]) => node.setAttribute(k, String(v))); };
   function make(parent, tag, values, text) {
     const node = document.createElementNS(NS, tag);
@@ -1456,11 +1758,12 @@ window.Q1_DATA = {
   function create(svg, inputRows, onSelect) {
     const rows = inputRows.filter(r => Number.isFinite(r.unemploymentYoY) && Number.isFinite(r.owYoY) && Number.isFinite(r.odspYoY)).slice().sort((a, b) => a.quarter.localeCompare(b.quarter));
     const byQuarter = new Map(rows.map(r => [r.quarter, r]));
+    const allQuarters = new Map((window.Q1_DATA?.quarters || inputRows).map(r => [r.quarter, r]));
     const seed = byQuarter.get(FIRST) || rows[0];
     if (!seed) throw new Error('Q1TreeStory requires comparable quarterly rows.');
     const years = [...new Set(rows.map(r => r.year))];
     svg.replaceChildren();
-    attrs(svg, { role: 'img', 'aria-label': 'One quarter expands into time trees, then into plots with shared scales' });
+    attrs(svg, { role: 'group', 'aria-label': 'Quarterly observations: time trees, grouped trees, and relationship plots' });
     const title = make(svg, 'title', {}, 'One quarter, two program changes');
     const desc = make(svg, 'desc', {});
     const root = make(svg, 'g', { class: 'tree-story-root' });
@@ -1496,7 +1799,8 @@ window.Q1_DATA = {
       const p = { program, key, color: COLORS[program] };
       p.title = label(textLayer, 'story-program-title', 18, p.color);
       p.title.textContent = program;
-      p.readout = label(textLayer, 'story-selected-readout', 11, p.color);
+      p.readout = label(textLayer, 'story-selected-readout story-selection-label', 12, p.color);
+      p.selectionLeader = line(branchLayer, 'story-selection-leader', p.color, 1);
       p.rootDot = make(yearLayer, 'circle', { class: 'story-program-root', 'data-program': program, r: 7, fill: p.color });
       p.radialTicks = [-20, 0, 20].map(value => ({
         value,
@@ -1510,6 +1814,18 @@ window.Q1_DATA = {
         y.label.textContent = year;
         return y;
       });
+      p.groups = ['period', 'relation'].flatMap(kind => (kind === 'period' ? PERIODS : RELATIONS).map(group => {
+        const members = rows.filter(row => (kind === 'period' ? row.period : relation(row, key)) === group.key);
+        const metadata = { 'data-group-kind': kind, 'data-group-key': group.key, 'data-program': program,
+          'data-count': members.length, 'data-denominator': rows.length };
+        const node = make(yearLayer, 'circle', { class: 'story-group-node', ...metadata, r: 3, fill: '#8c989f' });
+        const text = label(textLayer, 'story-group-label', 11);
+        attrs(text, metadata);
+        make(text, 'tspan', { class: 'story-group-name' }, group.name);
+        make(text, 'tspan', { class: 'story-group-count', dy: 15 }, kind === 'period' || group.key === 'zero'
+          ? `${members.length} / ${rows.length} quarters` : `${group.subtitle} · ${members.length} / ${rows.length}`);
+        return { ...group, kind, members, node, text, path: line(branchLayer, 'story-group-branch') };
+      }));
       p.zeroX = line(axisLayer, 'story-zero-x', '#aab4bb', 1.1);
       p.zeroY = line(axisLayer, 'story-zero-y', '#aab4bb', 1.1);
       p.axes = line(axisLayer, 'story-axis-border', '#c2c9ce');
@@ -1522,17 +1838,38 @@ window.Q1_DATA = {
       p.points = rows.map((row, index) => {
         const common = { 'data-quarter': row.quarter, 'data-program': program, 'data-x-value': row.unemploymentYoY, 'data-y-value': row[key] };
         const dot = make(pointLayer, 'circle', { class: 'story-dot', ...common, r: 4.5, fill: p.color, stroke: '#fff', 'stroke-width': 1 });
-        make(dot, 'title', {}, `${row.quarter} · ${program}; unemployment YoY ${sign(row.unemploymentYoY)} pp; caseload YoY ${sign(row[key])}%`);
-        const hit = make(hitLayer, 'circle', { class: 'story-dot-hit', ...common, r: 10, fill: 'transparent', cursor: 'pointer' });
+        const caseKey = program === 'OW' ? 'ow' : 'odsp';
+        const previous = allQuarters.get(`${row.year - 1} Q${row.quarterNumber}`);
+        const previousText = previous ? `; same quarter last year ${count(previous[caseKey])} cases; change ${row[caseKey] - previous[caseKey] >= 0 ? '+' : '−'}${count(Math.abs(row[caseKey] - previous[caseKey]))} cases` : '';
+        const description = `${row.quarter} · ${program}; ${count(row[caseKey])} cases${previousText}; caseload YoY ${sign(row[key])}%; unemployment ${row.unemployment.toFixed(2)}%, YoY ${sign(row.unemploymentYoY)} percentage points. Counts rounded. Select to pin this quarter.`;
+        make(dot, 'title', {}, description);
+        const hit = make(hitLayer, 'circle', { class: 'story-dot-hit', ...common, r: 10, fill: 'transparent', cursor: 'pointer', role: 'button', tabindex: '-1', 'aria-label': description });
         const item = { row, index, dot, hit, branch: line(branchLayer, 'story-quarter-branch'), value: line(valueLayer, 'story-value-segment', p.color, 1.6), focusLeader: line(branchLayer, 'story-focus-leader', '#acbac3', .8), focusHalo: make(pointLayer, 'circle', { class: 'story-focus-halo', ...common, r: 7.8, fill: 'none', stroke: p.color, 'stroke-width': 1, 'pointer-events': 'none' }), label: label(textLayer, 'story-quarter-label', 11, p.color) };
         attrs(item.value, common);
         item.label.dataset.quarter = row.quarter;
         item.label.dataset.program = program;
-        const hover = e => { if (interactive && e.pointerType !== 'touch' && hoverQuarter !== row.quarter) { hoverQuarter = row.quarter; onSelect?.(row.quarter, { kind: 'hover' }); } };
-        const click = () => { if (interactive) onSelect?.(row.quarter, { kind: 'click' }); };
+        const available = () => interactive && hit.dataset.visible === 'true';
+        const hover = e => { if (available() && e.pointerType !== 'touch' && hoverQuarter !== row.quarter) { hoverQuarter = row.quarter; onSelect?.(row.quarter, { kind: 'hover' }); } };
+        const click = () => { if (available()) onSelect?.(row.quarter, { kind: 'click' }); };
+        const focus = () => { if (available()) onSelect?.(row.quarter, { kind: 'focus' }); };
+        const keyboard = event => {
+          if (!available()) return;
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault(); event.stopPropagation(); click(); return;
+          }
+          if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+          event.preventDefault(); event.stopPropagation();
+          const visible = p.points.filter(point => point.hit.dataset.visible === 'true');
+          const current = visible.indexOf(item);
+          const next = event.key === 'Home' ? 0 : event.key === 'End' ? visible.length - 1
+            : (current + (event.key === 'ArrowRight' ? 1 : -1) + visible.length) % visible.length;
+          visible[next]?.hit.focus({ preventScroll: true });
+        };
         hit.addEventListener('pointerenter', hover);
         hit.addEventListener('click', click);
-        item.cleanup = () => { hit.removeEventListener('pointerenter', hover); hit.removeEventListener('click', click); };
+        hit.addEventListener('focus', focus);
+        hit.addEventListener('keydown', keyboard);
+        item.cleanup = () => { hit.removeEventListener('pointerenter', hover); hit.removeEventListener('click', click); hit.removeEventListener('focus', focus); hit.removeEventListener('keydown', keyboard); };
         return item;
       });
       p.halo = make(pointLayer, 'circle', { class: 'story-selection-halo', 'data-program': program, fill: 'none', stroke: p.color, 'stroke-width': 1.1, r: 10.5, 'pointer-events': 'none' });
@@ -1540,24 +1877,25 @@ window.Q1_DATA = {
     });
     let interactive = false;
     let hoverQuarter = null;
-    const resetHover = () => { hoverQuarter = null; };
+    const resetHover = () => { hoverQuarter = null; onSelect?.(null, { kind: 'leave' }); };
     svg.addEventListener('pointerleave', resetHover);
-    function render({ progress = 0, quarter = FIRST, reducedMotion = false } = {}) {
-      const progressNumber = clamp(Number(progress) || 0, 0, 6);
+    function render({ progress = 0, quarter = FIRST, reducedMotion = false, selectionSource = 'story' } = {}) {
+      const progressNumber = clamp(Number(progress) || 0, 0, 8);
       const t1 = ease(progressNumber), t2 = ease(progressNumber - 1), t3 = ease(progressNumber - 2), t4 = ease(progressNumber - 3);
-      const t6 = ease(progressNumber - 5);
+      const tPeriod = ease(progressNumber - 5), tRelation = ease(progressNumber - 6), tScatter = ease(progressNumber - 7);
       const focusSweep = clamp((progressNumber - 4) * 4, 0, 4);
-      const focusMix = ease(focusSweep) * (1 - t6);
+      const focusMix = ease(focusSweep) * (1 - tPeriod);
       const bounds = svg.getBoundingClientRect();
       const width = Math.max(240, bounds.width || svg.clientWidth || 800);
       const height = Math.max(360, bounds.height || svg.clientHeight || 600);
       const stacked = width < 600;
       const chosen = byQuarter.get(quarter) || seed;
-      interactive = progressNumber >= 5.999;
+      const stable = Math.abs(progressNumber - Math.round(progressNumber)) < .025 || (progressNumber >= 4 && progressNumber <= 5);
+      interactive = progressNumber >= .999 && stable;
       attrs(svg, { viewBox: `0 0 ${width} ${height}` });
-      Object.assign(svg.dataset, { progress: progressNumber.toFixed(4), phase: String(Math.min(6, Math.floor(progressNumber + 1e-6))), rowCount: String(rows.length), selectedQuarter: chosen.quarter, focusQuarter: chosen.quarter, focusAll: String(progressNumber >= 5), focusCount: String(Math.min(4, Math.ceil(focusSweep))), numericPhase: t4.toFixed(4), layout: stacked ? 'stacked' : 'parallel', xDomain: '-4,8', yDomain: '-24,24', radialDomain: '-24,24', reducedMotion: String(Boolean(reducedMotion)), interactive: String(interactive), positionEncoding: progressNumber >= 5.999 ? 'unemployment-yoy,cases-yoy' : progressNumber > 5 || (progressNumber > 3 && progressNumber < 4) ? 'transition-not-values' : progressNumber >= 4 ? 'angle-time,radius-cases-yoy' : 'time-hierarchy' });
-      title.textContent = ['2020 Q2: the unemployment shock', 'Two programs in the same quarter', 'Four consecutive quarters', 'Time trees for all quarters', 'Read caseload YoY from radius', 'Divergence across four quarters', 'Relationship plots with shared scales'][Math.min(6, Math.round(progressNumber))];
-      desc.textContent = progressNumber < 1 ? `${seed.quarter}: unemployment was ${sign(seed.unemploymentYoY)} percentage points above a year earlier. Caseload changes are not yet revealed.` : progressNumber <= 3 ? 'Nodes unfold by program, year, and quarter. Blue is OW; green is ODSP. All quarter nodes have equal area. At this stage, equal-radius branches do not encode the size of changes.' : progressNumber < 4 ? 'The same quarter nodes move radially onto a shared caseload YoY scale. Transition positions do not represent observed values.' : progressNumber <= 5 ? 'Both trees use the same linear radial scale for caseload YoY, from −24% to +24%. Inside the 0% ring means decline; outside means growth. Colored radial segments run from zero to each observed value; gray branches show only the year and quarter hierarchy. In all four quarters from 2020 Q2 to 2021 Q1, unemployment was above a year earlier while OW caseloads were below.' : progressNumber < 6 ? 'The same quarter nodes move from radial values into relationship plots. Transition positions do not represent observed values.' : 'Both plots use identical scales: unemployment YoY from −4 to +8 percentage points horizontally, and caseload YoY from −24% to +24% vertically. Each point is a quarter and can be compared across programs. Association does not imply causation.';
+      Object.assign(svg.dataset, { progress: progressNumber.toFixed(4), phase: String(Math.min(8, Math.floor(progressNumber + 1e-6))), rowCount: String(rows.length), selectedQuarter: chosen.quarter, focusQuarter: chosen.quarter, focusAll: String(progressNumber >= 5), focusCount: String(Math.min(4, Math.ceil(focusSweep))), numericPhase: t4.toFixed(4), layout: stacked ? 'stacked' : 'parallel', xDomain: '-4,8', yDomain: '-24,24', radialDomain: '-24,24', reducedMotion: String(Boolean(reducedMotion)), interactive: String(interactive), positionEncoding: progressNumber >= 7.999 ? 'unemployment-yoy,cases-yoy' : !stable ? 'transition-not-values' : progressNumber >= 6.999 ? 'relationship-hierarchy' : progressNumber >= 5.999 ? 'period-hierarchy' : progressNumber >= 4 ? 'angle-time,radius-cases-yoy' : 'time-hierarchy' });
+      title.textContent = ['2020 Q2: the unemployment shock', 'Two programs in the same quarter', 'Four consecutive quarters', 'Time trees for all quarters', 'Read caseload YoY from radius', 'Divergence across four quarters', 'The same quarters grouped by period', 'The same quarters grouped by change direction', 'Relationship plots with shared scales'][Math.min(8, Math.round(progressNumber))];
+      desc.textContent = progressNumber < 1 ? `${seed.quarter}: unemployment was ${sign(seed.unemploymentYoY)} percentage points above a year earlier. Caseload changes are not yet revealed.` : progressNumber <= 3 ? 'Nodes unfold by program, year, and quarter. Blue is OW; green is ODSP. All quarter nodes have equal area. At this stage, equal-radius branches do not encode the size of changes.' : progressNumber < 4 ? 'The same quarter nodes move radially onto a shared caseload YoY scale. Transition positions do not represent observed values.' : progressNumber <= 5 ? 'Both trees use the same linear radial scale for caseload YoY, from −24% to +24%. Inside the 0% ring means decline; outside means growth. Colored radial segments run from zero to each observed value; gray branches show only the year and quarter hierarchy. In all four quarters from 2020 Q2 to 2021 Q1, unemployment was above a year earlier while OW caseloads were below.' : progressNumber < 8 ? 'The same 32 quarters per program regroup by period, then by the directions of unemployment and caseload changes. A separate group retains zero changes. Branch labels give counts out of all 32 quarters; geometric branch length only organizes the groups. Select a leaf for exact values. No observations are added.' : 'Both plots use identical scales: unemployment YoY from −4 to +8 percentage points horizontally, and caseload YoY from −24% to +24% vertically. Each point is a quarter and can be compared across programs. Association does not imply causation.';
       const seedCenter = { x: width / 2, y: stacked ? height * .35 : height * .42 };
       const pressure = { x: seedCenter.x, y: seedCenter.y - (stacked ? 108 : 112) };
       const seedOpacity = 1 - t2;
@@ -1571,21 +1909,21 @@ window.Q1_DATA = {
       const summaryColumns = stacked ? 2 : 4;
       attrs(pressureHeading, { x: width / 2, y: height - (stacked ? 59 : 43), opacity: summaryOpacity });
       pressureReadouts.forEach((node, i) => attrs(node, { x: width * ((i % summaryColumns) + .5) / summaryColumns, y: height - (stacked ? 37 : 20) + Math.floor(i / summaryColumns) * 19, opacity: summaryOpacity }));
-      structureCaption.textContent = progressNumber <= 3 ? 'Year → quarter · equal radii carry no values' : progressNumber < 4 ? 'Adding a radial scale · positions in transition' : progressNumber <= 5 ? 'Shared radius · color runs from zero to value' : progressNumber < 6 ? 'Unfolding the plots · positions in transition' : 'Shared scales · each point is a quarter';
+      structureCaption.textContent = progressNumber <= 3 ? 'Year → quarter · equal radii carry no values' : progressNumber < 4 ? 'Adding a radial scale · positions in transition' : progressNumber <= 5 ? 'Shared radius · color runs from zero to value' : progressNumber < 7 ? 'Period → quarter · branches organize, labels count' : progressNumber < 8 ? 'Change direction → quarter · all 32 quarters retained' : 'Shared scales · each point is a quarter';
       attrs(structureCaption, { x: width / 2, y: height - 9, opacity: progressNumber < 2 ? 0 : t3 });
       let visibleTotal = 0;
       panels.forEach((panel, pi) => {
-        const top = stacked ? 12 + pi * ((height - 78) / 2) : 42;
-        const panelHeight = stacked ? (height - 78) / 2 : height - 115;
+        const top = stacked ? 12 + pi * ((height - 58) / 2) : 30;
+        const panelHeight = stacked ? (height - 58) / 2 : height - 74;
         const left = stacked ? 0 : pi * width / 2;
         const panelWidth = stacked ? width : width / 2;
         const box = { left, right: left + panelWidth, top, bottom: top + panelHeight };
         const treeCenter = { x: left + panelWidth / 2, y: top + panelHeight / 2 + 15 };
-        const radius = Math.max(55, Math.min(panelWidth / 2 - (stacked ? 35 : 37), panelHeight / 2 - 65));
+        const radius = Math.max(55, Math.min(panelWidth / 2 - (stacked ? 43 : 45), panelHeight / 2 - 49));
         const radialR0 = .62 * radius;
         const radialK = .38 * radius / 24;
         const yrRadius = radius * mix(.51, .16, t4);
-        const radialOpacity = t4 * (1 - t6);
+        const radialOpacity = t4 * (1 - tPeriod);
         Object.assign(svg.dataset, { radialR0: String(radialR0), radialK: String(radialK), radialOuterRadius: String(radius) });
         panel.radialTicks.forEach(tick => {
           const tickRadius = mix(radius, radialR0 + radialK * tick.value, t4);
@@ -1596,15 +1934,16 @@ window.Q1_DATA = {
         attrs(panel.radialCaption, { x: treeCenter.x, y: box.bottom - 5, opacity: radialOpacity });
         const endpoint = { x: width * (pi === 0 ? .25 : .75), y: seedCenter.y + Math.min(125, height * .19) };
         const rootPosition = pos(seedCenter, treeCenter, t2);
-        const selectedReadoutOpacity = t3;
+        const selectedReadoutOpacity = t2;
         attrs(panel.title, { x: mix(endpoint.x, treeCenter.x, t2), y: mix(endpoint.y - 30, top + 17, t2), opacity: t1 });
         panel.readout.textContent = `${chosen.quarter}  ${sign(chosen[panel.key])}%`;
-        attrs(panel.readout, { x: treeCenter.x, y: top + 36, opacity: selectedReadoutOpacity });
-        attrs(panel.rootDot, { cx: rootPosition.x, cy: rootPosition.y, opacity: t2 * (1 - t6) });
+        attrs(panel.readout, { x: treeCenter.x, y: top + 36, opacity: selectedReadoutOpacity,
+          'data-quarter': chosen.quarter, 'data-program': panel.program, 'data-y-value': chosen[panel.key] });
+        attrs(panel.rootDot, { cx: rootPosition.x, cy: rootPosition.y, opacity: t2 * (1 - tScatter) });
         const plot = { left: left + 43, right: box.right - 22, top: top + 67, bottom: box.bottom - 45 };
         const sx = v => mix(plot.left, plot.right, (v + 4) / 12);
         const sy = v => mix(plot.bottom, plot.top, (v + 24) / 48);
-        const axisOpacity = ease((progressNumber - 5.15) / .85);
+        const axisOpacity = ease((progressNumber - 7.15) / .85);
         attrs(panel.axes, { d: `M${plot.left},${plot.top} L${plot.left},${plot.bottom} L${plot.right},${plot.bottom}`, opacity: axisOpacity });
         attrs(panel.zeroX, { d: `M${sx(0)},${plot.top} L${sx(0)},${plot.bottom}`, opacity: axisOpacity });
         attrs(panel.zeroY, { d: `M${plot.left},${sy(0)} L${plot.right},${sy(0)}`, opacity: axisOpacity });
@@ -1629,9 +1968,9 @@ window.Q1_DATA = {
           const shortPoint = shortIndices.length ? polar(treeCenter, yrRadius, shortAngle) : treeCenter;
           const point = pos(shortPoint, polar(treeCenter, yrRadius, fullAngle), t3);
           const displayed = pos(seedCenter, point, t2);
-          const yearOpacity = t2 * (shortIndices.length ? 1 : t3) * (1 - t6);
+          const yearOpacity = t2 * (shortIndices.length ? 1 : t3) * (1 - tPeriod);
           yearPositions.set(item.year, { point, displayed, opacity: yearOpacity });
-          const vanishPoint = pos(displayed, treeCenter, t6);
+          const vanishPoint = pos(displayed, treeCenter, tPeriod);
           attrs(item.path, { d: `M${xy(rootPosition)} L${xy(vanishPoint)}`, opacity: yearOpacity });
           attrs(item.dot, { cx: vanishPoint.x, cy: vanishPoint.y, opacity: yearOpacity });
           const isRight = point.x >= treeCenter.x;
@@ -1639,6 +1978,42 @@ window.Q1_DATA = {
           const yearLabelPoint = pos({ x: vanishPoint.x + (isRight ? 20 : -20), y: vanishPoint.y - 6 }, outerYear, t4);
           const labelFocusOpacity = (item.year === 2020 || item.year === 2021) ? 1 - focusMix : 1;
           attrs(item.label, { x: yearLabelPoint.x, y: yearLabelPoint.y, 'text-anchor': 'middle', opacity: yearOpacity * labelFocusOpacity });
+        });
+        const groupedPositions = { period: new Map(), relation: new Map() };
+        ['period', 'relation'].forEach(kind => {
+          const groups = panel.groups.filter(group => group.kind === kind);
+          const step = TAU / groups.length;
+          const groupOpacity = kind === 'period' ? tPeriod * (1 - tRelation) : tRelation * (1 - tScatter);
+          groups.forEach((group, groupIndex) => {
+            const startAngle = -Math.PI / 2 + groupIndex * step;
+            const middle = startAngle + step / 2;
+            const node = polar(treeCenter, radius * .35, middle);
+            const labelPoint = polar(treeCenter, radius + 21, middle);
+            // Equal angular slots make the same category easy to find in both
+            // programs. Dense groups use two rows of leaves, not a value radius.
+            group.members.forEach((row, index) => {
+              const twoRows = group.members.length > 7;
+              const outer = !twoRows || index % 2 === 0;
+              const rowCount = twoRows ? (outer ? Math.ceil(group.members.length / 2) : Math.floor(group.members.length / 2)) : group.members.length;
+              const rowIndex = twoRows ? Math.floor(index / 2) : index;
+              const angle = startAngle + step * (.14 + .72 * (rowIndex + .5) / rowCount);
+              // Keep category labels outside the leaf clusters; their line
+              // breaks and denominators must remain readable on short charts.
+              groupedPositions[kind].set(row.quarter, { location: polar(treeCenter, radius * (outer ? .81 : .63), angle), source: node, key: group.key });
+            });
+            attrs(group.path, { d: `M${xy(treeCenter)} L${xy(node)}`, opacity: groupOpacity });
+            attrs(group.node, { cx: node.x, cy: node.y, opacity: groupOpacity });
+            const labelX = clamp(labelPoint.x, box.left + 64, box.right - 64);
+            let labelY = clamp(labelPoint.y - 6, box.top + 57, box.bottom - 30);
+            if (stacked) {
+              // Narrow panels pull side labels inward. Move them into the
+              // vacant space above or below the fan instead of over its leaves.
+              if (kind === 'period' && group.key !== 'during') labelY = treeCenter.y - radius * .94;
+              if (kind === 'relation' && (group.key === 'up-down' || group.key === 'down-down')) labelY = treeCenter.y + radius * .72;
+            }
+            attrs(group.text, { x: labelX, y: labelY, opacity: groupOpacity });
+            group.text.querySelectorAll('tspan').forEach(span => span.setAttribute('x', labelX));
+          });
         });
         let visibleCount = 0;
         panel.points.forEach(item => {
@@ -1656,21 +2031,26 @@ window.Q1_DATA = {
           const numericRadius = radialR0 + radialK * row[panel.key];
           const numericPosition = polar(treeCenter, numericRadius, fullAngle);
           const radiusPosition = pos(grownPosition, numericPosition, t4);
-          const location = pos(radiusPosition, { x: sx(row.unemploymentYoY), y: sy(row[panel.key]) }, t6);
+          const periodPoint = groupedPositions.period.get(row.quarter);
+          const relationPoint = groupedPositions.relation.get(row.quarter);
+          const periodPosition = pos(radiusPosition, periodPoint.location, tPeriod);
+          const groupPosition = pos(periodPosition, relationPoint.location, tRelation);
+          const location = pos(groupPosition, { x: sx(row.unemploymentYoY), y: sy(row[panel.key]) }, tScatter);
           const baseOpacity = first ? (pi === 0 ? 1 : t1) : shortIndex >= 0 ? t2 : t3;
           const focused = shortIndex >= 0 ? ease(focusSweep - shortIndex) : 0;
-          const opacity = baseOpacity * (1 - focusMix * (1 - focused) * .84);
           const selected = chosen.quarter === row.quarter;
+          const opacity = baseOpacity * (selected ? 1 : 1 - focusMix * (1 - focused) * .6);
           const isVisible = opacity > .01;
           if (isVisible) visibleCount++;
           const fill = pi === 0 && progressNumber < 1 ? `rgb(${Math.round(mix(82, 28, t1))},${Math.round(mix(101, 79, t1))},${Math.round(mix(113, 131, t1))})` : panel.color;
-          attrs(item.dot, { cx: location.x, cy: location.y, fill, opacity, r: 4.5, 'data-visible': isVisible, 'data-selected': selected, 'data-focused': focused > .001 && focusMix > .001, 'data-focus-intensity': focused.toFixed(4), 'data-stage-opacity': opacity.toFixed(4), 'data-case-revealed': progressNumber > .01, 'data-angle': fullAngle, 'data-radius': Math.hypot(location.x - treeCenter.x, location.y - treeCenter.y), 'data-numeric-radius': numericRadius });
-          attrs(item.hit, { cx: location.x, cy: location.y, 'pointer-events': interactive ? 'all' : 'none', 'data-visible': isVisible, 'data-selected': selected });
-          const branchSource = pos(year.displayed, treeCenter, t6);
+          attrs(item.dot, { cx: location.x, cy: location.y, fill, opacity, r: selected ? 5.2 : 4.5, 'data-visible': isVisible, 'data-selected': selected, 'data-focused': focused > .001 && focusMix > .001, 'data-focus-intensity': focused.toFixed(4), 'data-stage-opacity': opacity.toFixed(4), 'data-case-revealed': progressNumber > .01, 'data-angle': fullAngle, 'data-radius': Math.hypot(location.x - treeCenter.x, location.y - treeCenter.y), 'data-numeric-radius': numericRadius,
+            'data-period': row.period, 'data-relation': relationPoint.key });
+          attrs(item.hit, { cx: location.x, cy: location.y, 'pointer-events': interactive && isVisible ? 'all' : 'none', tabindex: interactive && isVisible && selected ? '0' : '-1', 'aria-hidden': !interactive || !isVisible, 'aria-pressed': selected && selectionSource === 'pinned', 'data-visible': isVisible, 'data-selected': selected });
+          const branchSource = pos(pos(pos(year.displayed, periodPoint.source, tPeriod), relationPoint.source, tRelation), treeCenter, tScatter);
           const zeroPosition = polar(treeCenter, radialR0, fullAngle);
-          const hierarchyEndpoint = pos(pos(grownPosition, zeroPosition, t4), location, t6);
+          const hierarchyEndpoint = pos(pos(grownPosition, zeroPosition, t4), location, tPeriod);
           const branchControl = pos(branchSource, hierarchyEndpoint, .38);
-          attrs(item.branch, { d: `M${xy(branchSource)} Q${xy(branchControl)} ${xy(hierarchyEndpoint)}`, opacity: opacity * (1 - t6) * (first ? t1 : 1) * mix(1, .58, t4), stroke: selected ? '#8998a2' : '#cbd0d4', 'stroke-width': selected ? 1.25 : 1 });
+          attrs(item.branch, { d: `M${xy(branchSource)} Q${xy(branchControl)} ${xy(hierarchyEndpoint)}`, opacity: opacity * (1 - tScatter) * (first ? t1 : 1) * mix(1, .58, t4), stroke: selected ? panel.color : '#cbd0d4', 'stroke-width': selected ? 1.5 : 1 });
           attrs(item.value, { d: `M${xy(hierarchyEndpoint)} L${xy(location)}`, opacity: radialOpacity * opacity });
           attrs(item.focusHalo, { cx: location.x, cy: location.y, opacity: focused * focusMix });
           let labelOpacity = first ? t1 * (1 - t3) : shortIndex >= 0 ? t2 * (1 - t3) : 0;
@@ -1694,14 +2074,17 @@ window.Q1_DATA = {
           let labelX = mix(endpoint.x, lx + anchorOffset, t2), labelY = mix(endpoint.y + 24, ly, t2);
           const focusLabelOpacity = panel.program === 'OW' && shortIndex >= 0 ? focused * focusMix : 0;
           if (progressNumber >= 4 && shortIndex >= 0) {
-            item.label.textContent = row.quarter;
-            labelX = box.right - 34;
+            item.label.textContent = `${row.quarter}  ${sign(row[panel.key])}%`;
+            labelX = box.right - 72;
             labelY = treeCenter.y + 24 + shortIndex * 19;
             labelOpacity = focusLabelOpacity;
           }
           attrs(item.label, { x: labelX, y: labelY, 'text-anchor': 'middle', opacity: labelOpacity });
           attrs(item.focusLeader, { d: `M${xy(location)} L${labelX - 29},${labelY - 4}`, opacity: focusLabelOpacity });
-          if (selected) attrs(panel.halo, { cx: location.x, cy: location.y, opacity: opacity * (pi === 0 ? 1 : t1) });
+          if (selected) {
+            attrs(panel.halo, { cx: location.x, cy: location.y, opacity: opacity * (pi === 0 ? 1 : t1), 'data-quarter': row.quarter });
+            attrs(panel.selectionLeader, { d: `M${xy(location)} L${treeCenter.x},${top + 44}`, opacity: progressNumber >= 3 && progressNumber < 8 ? .25 : 0 });
+          }
         });
         visibleTotal += visibleCount;
         svg.dataset[pi === 0 ? 'visibleOwCount' : 'visibleOdspCount'] = String(visibleCount);
@@ -1722,10 +2105,13 @@ window.Q1_DATA = {
   const rows = window.Q1_DATA.quarters.filter(row => row.unemploymentYoY !== null);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const desktop = matchMedia('(min-width: 1000px) and (min-height: 740px)');
-  const LAST = 6;
+  const LAST = 8;
   const FOUR = ['2020 Q2','2020 Q3','2020 Q4','2021 Q1'];
   const clamp = value => Math.max(0, Math.min(LAST, value));
   const signed = value => (Math.abs(value) <= 1e-8 ? '' : value > 0 ? '+' : '−') + Math.abs(value).toFixed(1);
+  const integer = value => Math.round(value).toLocaleString('en-CA');
+  const signedInteger = value => (Math.abs(value) < .5 ? '' : value > 0 ? '+' : '−') + integer(Math.abs(value));
+  const byQuarter = new Map(window.Q1_DATA.quarters.map(row => [row.quarter,row]));
   const chapters = [
     {kicker:'ONE QUARTER',title:'Start with the shock.',period:'2020 Q2',copy:'In 2020 Q2, Ontario’s unemployment rate was 7.5 pp above a year earlier. How did OW and ODSP caseloads change?',caption:'Unemployment YoY is in percentage points (pp). Keep this quarter, then reveal both programs.'},
     {kicker:'ONE QUARTER, TWO PROGRAMS',title:'Two branches. Two directions.',period:'2020 Q2',copy:'In the same quarter, OW caseloads fell 3.3% from a year earlier and ODSP rose 1.2%. Two observations share one economic context.',caption:'Branches link observations from the same quarter. Labels show YoY values; branch length does not yet encode magnitude.'},
@@ -1733,26 +2119,44 @@ window.Q1_DATA = {
     {kicker:'THE FULL PERIOD',title:'Bring all quarters into view.',period:'2018–2025 · 32 quarters',copy:'Now include all 32 quarters. Of the 31 with nonzero unemployment YoY, OW moved in the same direction in 21; ODSP did so in 20.',caption:'Program → year → quarter: 32 quarters per program. Angle and branch length do not yet encode the size of changes.'},
     {kicker:'GIVE THE BRANCHES VALUES',title:'Read growth and decline.',period:'Shared radius · caseload YoY',copy:'From the 0% ring, outward means growth and inward means decline from a year earlier. Longer colored segments mean larger changes. Both trees share a scale.',caption:'Colored segments run from zero to each quarter’s caseload YoY: positive outside, negative inside.'},
     {kicker:'FOLLOW FOUR QUARTERS',title:'OW branches move inside zero.',period:'2020 Q2—2021 Q1',copy:'In all four quarters, unemployment was above a year earlier and OW caseloads below. OW’s decline widened from 3.3% to 20.0%, moving its leaves farther inside zero.',caption:'All four OW leaves fall progressively farther inside zero. Unemployment is above a year earlier in each quarter.'},
+    {kicker:'REGROUP THE SAME QUARTERS',title:'Where do the quarters belong?',period:'Before · During · After',copy:'The same 32 quarters regroup by time period: 8 before, 13 during, and 11 after the project’s pandemic classification. Point to a leaf to compare its actual values.',caption:'Branches group quarters by period. Counts are out of 32 per program; branch lengths in this layout do not encode values.'},
+    {kicker:'GROUP BY THE RELATIONSHIP',title:'Which changes moved together?',period:'Direction · 32 quarters per program',copy:'During the pandemic period, unemployment rose year over year in 5 quarters. OW cases fell in 4 of those 5; ODSP cases fell in 2. The tree groups all quarters by both changes’ directions.',caption:'U = unemployment YoY; C = caseload YoY. Each leaf is one quarter. A zero change has its own group. Direction is not a success rate.'},
     {kicker:'COMPARE THE VALUES',title:'How large were the changes?',period:'2018–2025 · 32 quarters',copy:'The same quarters unfold onto shared scales. OW changes range from about −21% to +21%; ODSP from −2% to +3%. Direction, size, and timing all matter.',caption:'Horizontal: unemployment YoY (pp). Vertical: caseload YoY (%). Both plots share scales; zero lines only separate directions.'},
   ];
   const state = {progress:clamp(Number(root.dataset.startProgress) || 0),quarter:'2020 Q2',pinned:false};
   let mode = '', frame = 0, animation = 0, lastPhase = -1, announce = false;
+  let inspection = null;
+  function visibleQuarters(position) {
+    return position >= 3 ? rows.map(row=>row.quarter) : position >= 2 ? FOUR : ['2020 Q2'];
+  }
+  function automaticQuarter(position) {
+    return position > 4 && position <= 5 ? FOUR[Math.min(3,Math.floor((position-4)*4))] : '2020 Q2';
+  }
   function restore(snapshot) {
     const value = snapshot?.privateContent || snapshot;
-    if (value?.view !== 'q1-radial-story' || value.version !== 2) return;
-    if (Number.isFinite(value.progress)) state.progress = clamp(value.progress);
+    if (value?.view !== 'q1-radial-story' || ![2,3].includes(value.version)) return;
+    if (Number.isFinite(value.progress)) state.progress = clamp(value.version===2 && value.progress>5 ? value.progress+2 : value.progress);
     if (rows.some(row => row.quarter === value.quarter)) state.quarter = value.quarter;
     if (typeof value.pinned === 'boolean') state.pinned = value.pinned;
   }
   restore(window.openai?.widgetState);
   function remember() {
-    if (window.openai?.setWidgetState) window.openai.setWidgetState({modelContent:{view:'q1-radial-story',stage:chapters[Number(root.dataset.phase) || 0].title,quarter:root.dataset.quarter || state.quarter},privateContent:{view:'q1-radial-story',version:2,...state}}).catch(() => {});
+    if (window.openai?.setWidgetState) window.openai.setWidgetState({modelContent:{view:'q1-radial-story',stage:chapters[Number(root.dataset.phase) || 0].title,quarter:root.dataset.quarter || state.quarter},privateContent:{view:'q1-radial-story',version:3,...state}}).catch(() => {});
   }
   const view = window.Q1TreeStory.create($('#story-viz'), rows, (quarter, event = {}) => {
-    if (state.progress < LAST - .001 || !rows.some(row => row.quarter === quarter)) return;
-    if (event.kind === 'hover' && state.pinned) return;
-    if (event.kind === 'click') { state.pinned = state.quarter === quarter ? !state.pinned : true; announce = true; }
-    state.quarter = quarter;
+    if (event.kind === 'leave') {
+      if (inspection?.kind === 'hover') { inspection=null; schedule(); }
+      return;
+    }
+    if (state.progress < 1 || !visibleQuarters(renderedProgress()).includes(quarter)) return;
+    if (['hover','focus'].includes(event.kind)) {
+      if (state.pinned) return;
+      inspection={quarter,kind:event.kind};
+      if (event.kind==='focus') announce=true;
+    } else if (event.kind === 'click') {
+      state.pinned = state.quarter === quarter ? !state.pinned : true;
+      state.quarter=quarter; inspection=null; announce=true;
+    }
     schedule();
     if (event.kind === 'click') remember();
   });
@@ -1763,13 +2167,18 @@ window.Q1_DATA = {
     const focusing = position > 4.001 && position <= 5;
     const focusIndex = Math.max(0,Math.min(3,Math.floor((position - 4) * 4)));
     const phase = focusing ? 5 : Math.round(position), chapter = chapters[phase];
-    const quarter = position >= LAST - .001 ? state.quarter : position > 4 ? FOUR[focusIndex] : '2020 Q2';
+    const available=visibleQuarters(position);
+    if (state.pinned && !available.includes(state.quarter)) state.pinned=false;
+    if (inspection && !available.includes(inspection.quarter)) inspection=null;
+    const source=state.pinned ? 'pinned' : inspection?.kind || 'story';
+    const quarter=state.pinned ? state.quarter : inspection?.quarter || automaticQuarter(position);
     const row = rows.find(item => item.quarter === quarter);
-    const focusCopy = `${quarter}: unemployment YoY ${signed(row.unemploymentYoY)} pp; OW caseload YoY ${signed(row.owYoY)}%. The leaf sits inside zero: fewer cases than a year earlier.`;
-    view.render({progress:position,quarter,reducedMotion:reduced.matches});
+    const focusRow=byQuarter.get(FOUR[focusIndex]);
+    const focusCopy = `${focusRow.quarter}: unemployment YoY ${signed(focusRow.unemploymentYoY)} pp; OW caseload YoY ${signed(focusRow.owYoY)}%. The leaf sits inside zero: fewer cases than a year earlier.`;
+    view.render({progress:position,quarter,reducedMotion:reduced.matches,selectionSource:source});
     $('#scene-kicker').textContent = chapter.kicker;
     $('#scene-title').textContent = chapter.title;
-    $('#story-position').textContent = focusing && position < 5 ? quarter : chapter.period;
+    $('#story-position').textContent = focusing && position < 5 ? focusRow.quarter : chapter.period;
     $('#compact-copy').textContent = focusing && position < 5 ? focusCopy : chapter.copy;
     const between = Math.abs(position - Math.round(position)) > .025;
     $('#scene-caption').textContent = focusing ? (position < 5 ? focusCopy : chapter.caption) : between ? 'The same observations change layout. Positions during the transition are not data values; each quarter’s values stay unchanged.' : chapter.caption;
@@ -1785,25 +2194,38 @@ window.Q1_DATA = {
     $('#progress-label').textContent = Math.round(state.progress / LAST * 100) + '%';
     $$('.phase-nav button[data-phase]').forEach(button => button.setAttribute('aria-pressed',String(Number(button.dataset.phase) === phase)));
     $$('.story-step').forEach(step => step.classList.toggle('is-active',Number(step.dataset.step) === phase));
-    const exploring = position >= LAST - .001;
-    $('#explorer').hidden = !exploring;
+    const exploring = position >= 1;
     $('#selected-quarter').disabled = !exploring;
     $('#pin-quarter').disabled = !exploring;
     $('#selected-quarter').value = quarter;
-    $('#pin-quarter').textContent = state.pinned ? 'Unpin quarter' : 'Pin this quarter';
+    [...$('#selected-quarter').options].forEach(option=>{option.disabled=!available.includes(option.value);});
+    $('#pin-quarter').textContent = state.pinned ? 'Unpin quarter' : 'Pin quarter';
     $('#pin-quarter').setAttribute('aria-pressed',String(state.pinned));
-    $('#explore-hint').textContent = exploring ? (state.pinned ? 'Quarter pinned. Select another quarter to continue comparing.' : 'Select or point to a quarter to locate it in both programs.') : 'Move to “Compare” to explore any quarter.';
+    $('#follow-story').disabled=source==='story';
+    $('#selection-mode').textContent=state.pinned ? 'Pinned quarter' : inspection ? 'Inspecting a point' : 'Following the story';
+    $('#point-details').dataset.pinned=String(state.pinned);
+    $('#point-details').dataset.quarter=quarter;
+    $('#explore-hint').textContent = exploring ? (state.pinned ? 'Pinned in both programs. Follow story to resume.' : 'Point to inspect · click or Enter to pin.') : 'Scroll to reveal the program points.';
     $('#selected-label').textContent = quarter;
     $('#read-u').textContent = signed(row.unemploymentYoY);
     $('#read-ow').textContent = signed(row.owYoY) + '%';
     $('#read-odsp').textContent = signed(row.odspYoY) + '%';
+    const previousQuarter=`${row.year-1} Q${row.quarterNumber}`;
+    const previous=byQuarter.get(previousQuarter);
+    $('#previous-quarter').textContent=previousQuarter;
+    $('#detail-unemployment').textContent=row.unemployment.toFixed(2)+'%';
+    for (const key of ['ow','odsp']) {
+      $('#detail-'+key+'-current').textContent=integer(row[key]);
+      $('#detail-'+key+'-previous').textContent=previous ? integer(previous[key]) : '—';
+      $('#detail-'+key+'-change').textContent=previous ? signedInteger(row[key]-previous[key]) : '—';
+    }
     if (announce) {
       $('#selection-announcement').textContent = `${quarter}: unemployment YoY ${signed(row.unemploymentYoY)} percentage points; OW caseload YoY ${signed(row.owYoY)}%; ODSP caseload YoY ${signed(row.odspYoY)}%.`;
       announce = false;
     }
     if (phase !== lastPhase && mode === 'manual') $('#scene-announcement').textContent = chapter.title + ' ' + chapter.copy;
     lastPhase = phase;
-    Object.assign(root.dataset,{progress:state.progress.toFixed(4),renderProgress:position.toFixed(4),phase:String(phase),quarter,focusQuarter:focusing ? quarter : '',focusIndex:focusing ? String(focusIndex) : '',pinned:String(state.pinned),reduced:String(reduced.matches)});
+    Object.assign(root.dataset,{progress:state.progress.toFixed(4),renderProgress:position.toFixed(4),phase:String(phase),quarter,selectionSource:source,focusQuarter:focusing ? FOUR[focusIndex] : '',focusIndex:focusing ? String(focusIndex) : '',pinned:String(state.pinned),reduced:String(reduced.matches)});
   }
   function anchors() { return $$('.story-step').map(step => scrollY + step.getBoundingClientRect().top + step.offsetHeight / 2 - innerHeight / 2); }
   function readScroll() {
@@ -1815,11 +2237,13 @@ window.Q1_DATA = {
     // Document scrolling lands on whole pixels. Treat subpixel keyframe
     // differences as the keyframe so its labels and numeric mode agree.
     if (Math.abs(value - Math.round(value)) < .001) value = Math.round(value);
+    if (Math.abs(state.progress-clamp(value))>.001) inspection=null;
     state.progress = clamp(value);
     schedule();
   }
   function go(value, smooth = true) {
     value = clamp(value);
+    inspection=null;
     cancelAnimationFrame(animation); animation = 0;
     if (mode === 'scroll') {
       const points = anchors(), lo = Math.floor(value), hi = Math.min(LAST,lo+1);
@@ -1867,8 +2291,9 @@ window.Q1_DATA = {
   $$('.phase-nav button[data-phase]').forEach(button=>button.addEventListener('click',()=>{go(Number(button.dataset.phase));remember();}));
   $('#story-progress').addEventListener('input',event=>go(Number(event.target.value),false));
   $('#story-progress').addEventListener('change',remember);
-  $('#selected-quarter').addEventListener('change',event=>{state.quarter=event.target.value;state.pinned=true;announce=true;schedule();remember();});
-  $('#pin-quarter').addEventListener('click',()=>{state.pinned=!state.pinned;schedule();remember();});
+  $('#selected-quarter').addEventListener('change',event=>{state.quarter=event.target.value;state.pinned=true;inspection=null;announce=true;schedule();remember();});
+  $('#pin-quarter').addEventListener('click',()=>{state.quarter=root.dataset.quarter;state.pinned=!state.pinned;inspection=null;announce=true;schedule();remember();});
+  $('#follow-story').addEventListener('click',()=>{state.pinned=false;inspection=null;announce=true;schedule();remember();});
   window.addEventListener('scroll',readScroll,{passive:true});
   desktop.addEventListener('change',setMode);
   reduced.addEventListener('change',()=>{cancelAnimationFrame(animation);animation=0;schedule();});
