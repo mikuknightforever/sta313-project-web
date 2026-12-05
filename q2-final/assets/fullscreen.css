@@ -58,7 +58,6 @@
   }
 }
 
-.map-assembly-button { margin-block: .35rem .7rem; }
 [data-map-assembly="running"] #f1 .blabels,
 [data-map-assembly="running"] #f1 .outl { visibility: hidden; }
 [data-map-assembly="running"] #f1 { pointer-events: none; }
