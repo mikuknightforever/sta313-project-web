@@ -4,7 +4,7 @@ html{scroll-behavior:smooth;background:var(--q1-paper);color:var(--q1-ink);color
 #q1-report a{text-underline-offset:5px}#q1-report a:focus-visible{outline:2px solid currentColor;outline-offset:5px}
 .report-header,.report-intro,.report-conclusion,.report-sources{padding-inline:max(24px,calc((100% - 1320px)/2))}
 .report-header{display:flex;align-items:center;gap:25px;justify-content:space-between;min-height:76px;color:var(--q1-ink);background:var(--q1-navigation);font-size:13px;border-bottom:1px solid var(--q1-rule)}
-.report-header a{color:inherit}.report-header nav{display:flex;gap:24px;flex-wrap:wrap}.report-header nav a{text-decoration:none}.report-header>span{color:var(--q1-muted)}
+.report-header a{color:inherit}.report-header nav{display:flex;gap:24px;flex-wrap:wrap}.report-header nav a{text-decoration:none}.report-header>span{color:#5c666e}
 .report-intro{background:var(--q1-paper);color:var(--q1-ink);padding-block:80px 75px}
 .report-eyebrow{font-size:12px;letter-spacing:.16em;margin:0 0 22px;color:#6b5149}
 .report-intro h1{font-size:clamp(42px,5.4vw,78px);font-weight:400;line-height:1.25;letter-spacing:-.04em;margin:0}
