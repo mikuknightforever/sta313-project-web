@@ -134,7 +134,7 @@ html:has(#regional-journey) { overflow: hidden; }
 #regional-load-status { position: absolute; z-index: 6; top: 45%; left: 50%; max-width: calc(100% - 32px); margin: 0; padding: 12px 18px; transform: translate(-50%, -50%); color: var(--ink2); background: var(--surface); font-size: 14px; text-align: center; }
 .entity-transition { position: absolute; inset: 0; z-index: 5; width: 100%; height: 100%; overflow: hidden; visibility: hidden; pointer-events: none; }
 .travelling-cma { stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-.travelling-label { fill: var(--ink); stroke: var(--page); stroke-width: 4px; stroke-linejoin: round; paint-order: stroke; font: 600 12px system-ui, sans-serif; }
+.travelling-label { fill: var(--ink); stroke: var(--page); stroke-width: 4px; stroke-linejoin: round; paint-order: stroke; font: 600 12px var(--q3-body-font); }
 
 @media (max-width: 1050px) {
   .regional-scene[data-scene="context"] .f5-grid { grid-template-columns: minmax(0, 1.4fr) minmax(250px, 1fr); gap: 24px; }
