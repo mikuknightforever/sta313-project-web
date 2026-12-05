@@ -126,7 +126,8 @@ window.addEventListener("scroll", queueSlide, { passive: true });
 window.addEventListener("resize", queueSlide);
 // Only the passage between panels takes one wheel gesture. Both charts scroll normally.
 window.addEventListener("wheel", event => {
-  if (!slideActive || !slideMotion.matches || event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+  // Year navigation and the embedded reader get first refusal on this gesture.
+  if (event.defaultPrevented || !slideActive || !slideMotion.matches || event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
   if (event.target.closest("input, select, textarea, [contenteditable=true], .tbl-wrap")) return;
   const position = progress();
   const direction = Math.sign(event.deltaY);
