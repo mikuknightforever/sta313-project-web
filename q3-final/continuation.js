@@ -167,6 +167,7 @@
       stage.dataset.scene = names[index];
       window.regionStory?.setScene(names[index]);
       heading.textContent = headings[index];
+      document.getElementById("regional-question-number").textContent = index === 2 ? "3" : "2";
       document.getElementById("tip").hidden = true;
     }
     const periods = window.regionStory?.periodIds;

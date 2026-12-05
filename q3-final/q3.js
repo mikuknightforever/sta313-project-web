@@ -1,13 +1,13 @@
 /* Q3 prototype v3 — OW assistance duration, Ontario and 15 CMAs.
    v3 = v2 (../archive/q3-prototype_2026-11-28_v2/) merged with extra version A (relief tiles, ../blocks-tiles/) for
-   Figure 2a and the unemployment extra version (../unemployment-prototype/) for Figure 5, then the group's review
-   changes: card wording, Figure 3 coloured by the Figure 2a classes, Figure 4 removed, Figure 5 re-laid out,
+   Figure 2a and the unemployment extra version (../unemployment-prototype/) for the unemployment chart, then the group's review
+   changes: card wording, Figure 3 coloured by the Figure 2a classes, Figure 4 removed, the unemployment chart re-laid out,
    Step 3 wording. Search "UR:" for the unemployment additions and "V3:" for the review changes.
    Reads the course CSVs and the 2021 CMA boundaries directly; every number in the text is computed here. */
 (() => {
   "use strict";
   const STORY = document.body.dataset.story === "regions";
-  let reliefProgress = 1, storyMapWidth = null, storyMapLayout = null;
+  let reliefProgress = 1, storyMapWidth = null;
   let storyScene = "map", storyActive = true;
   const DATA = "data/";
   const GEO = "data/";
@@ -376,7 +376,7 @@
   function selectCMA(code) {
     S.cma = code;
     if (STORY) document.body.classList.add("has-selection");
-    // UR: Figure 5 is restyled in applyHighlight, not redrawn, so a focused dot keeps keyboard focus.
+    // UR: the unemployment chart is restyled in applyHighlight, not redrawn, so a focused dot keeps keyboard focus.
     if (!STORY) renderF3();
     renderCard(); applyHighlight();
     storyChanged("selection");
@@ -388,7 +388,7 @@
     renderCard(); applyHighlight();
     storyChanged("hover");
   }
-  // Linked highlighting across the blocks, Figure 3 and Figure 5 (classes only; no re-render).
+  // Linked highlighting across the blocks, Figure 3 and the unemployment chart (classes only; no re-render).
   function applyHighlight() {
     const h = S.hover, s = S.cma;
     if (STORY) d3.selectAll("#f2map .blk").style("opacity", 1);
@@ -406,7 +406,7 @@
     rankingRows.selectAll("text").attr("class", d => d.code === s ? "lbl-strong" : "lbl");
     rankingRows.select(".f3dot").attr("r", d => d.code === s ? 7.5 : 5.5)
       .style("stroke", d => d.code === s ? "var(--ink)" : "var(--ink2)").style("stroke-width", d => d.code === s ? 2.5 : 1);
-    // UR: Figure 5 dots and labels (hit targets live in their own group, so tab order is kept)
+    // UR: the unemployment chart dots and labels (hit targets live in their own group, so tab order is kept)
     d3.selectAll("#f5a .f5dot").classed("hl", d => d.code === h && h !== s).classed("sel", d => d.code === s)
       .attr("r", d => (d.code === s ? 7 : 5.5)).filter(d => d.code === h || d.code === s).raise();
     d3.selectAll("#f5a .f5lbl").classed("hl", d => d.code === h && h !== s).classed("sel", d => d.code === s);
@@ -426,7 +426,7 @@
   function renderStory() {
     const s = S.steps.find(x => x.id === S.step);
     const el = document.getElementById("stepText");
-    if (!s.range) { el.innerHTML = "Explore freely: hover either chart for exact values, switch Figure 1a to shares, or click a duration band to put it on the baseline."; return; }
+    if (!s.range) { el.innerHTML = "Explore freely: hover either chart for exact values, switch the duration chart to shares, or click a duration band to put it on the baseline."; return; }
     const a = Q.get(s.range[0]), b = Q.get(s.range[1]);
     const seg = ONT.filter(d => d.date >= a.date && d.date <= b.date);
     const peak = d3.greatest(ONT, d => d.share), maxLt = d3.greatest(ONT, d => d.moa19);
@@ -485,7 +485,7 @@
     items.forEach(it => g.append("text").attr("class", it.strong ? "lbl-strong" : "lbl").attr("x", x0).attr("y", it.y).attr("dy", "0.32em").text(it.t));
   }
 
-  // ---------- Figure 1a / 1b (Ontario) ----------
+  // ---------- the duration chart / 1b (Ontario) ----------
   function renderF1() {
     const w = W("f1a"), n = narrow();
     const m = { t: 10, r: n ? 12 : 100, b: 22, l: 52 };
@@ -761,7 +761,6 @@
       svg.append("path").attr("class", "plate").attr("clip-path", "url(#mclip)").attr("d", Iso.landPath(OUTLINE, GM, S.turn, F));
     }
     const b = T.tbBox; svg.append("path").attr("class", "tbbox").attr("d", poly([P(b.x, b.y), P(b.x + b.w, b.y), P(b.x + b.w, b.y + b.h), P(b.x, b.y + b.h)]));
-    const [tlx, tly] = P(b.x + 4, b.y + b.h); svg.append("text").attr("class", "lbl tblbl").attr("x", tlx).attr("y", tly - 4).style("font-size", "10px").text("Thunder Bay (not to position)");
     const nodes = T.shapes.map(s => ({ ...s, code: s.id, ...by.get(s.id) }));
     if (filled && !top) {
       // Fill the visible ground between displaced surfaces in the tilted view.
@@ -796,80 +795,53 @@
     };
     pits.forEach(draw); raised.forEach(draw);
     svg.append("path").attr("class", "outl hl"); svg.append("path").attr("class", "outl sel");
-    if (!top) { // scale band above the map, and a north arrow
-      const rg = svg.append("g").attr("class", "ruler"), x0 = pad + 4, s = 16, yb = pad + 34 + (REL ? 10 : 40) * kz;
-      rg.append("text").attr("class", "lbl").attr("x", x0).attr("y", pad + 10).style("font-size", "11px").text(REL ? "Height = difference from Ontario" : "Height = long-term share");
-      if (REL) {
-        const [tx, ty] = cube(rg, x0, yb, s, 10 * kz, F.c); rg.append("text").attr("class", "lbl").attr("x", tx).attr("y", ty).attr("text-anchor", "middle").style("font-size", "10.5px").text("+10 pp");
-        const [px, py] = pitCube(rg, defs, x0 + 64, yb, s, 10 * kz, F.c); rg.append("text").attr("class", "lbl").attr("x", px).attr("y", py).attr("text-anchor", "middle").style("font-size", "10.5px").text("−10 pp");
-      } else {
-        [20, 40].forEach((v, i) => { const [tx, ty] = cube(rg, x0 + i * (s + 26), yb, s, v * kz, F.c); rg.append("text").attr("class", "lbl").attr("x", tx).attr("y", ty).attr("text-anchor", "middle").style("font-size", "10.5px").text(`${v}%`); });
-        rg.append("text").attr("class", "lbl").attr("x", x0 + 2 * (s + 26) + 4).attr("y", yb - 6).style("font-size", "10.5px").text("- - - Ontario's share, on every block");
-      }
-      const [nx, ny] = Iso.northMap(S.turn, GM, F), cxn = REL ? x0 + 150 : x0 + 2 * (s + 26) + 250, cyn = pad + RB / 2;
-      const ng = svg.append("g").attr("class", "northa");
-      ng.append("line").attr("x1", cxn - nx * 10).attr("y1", cyn - ny * 10).attr("x2", cxn + nx * 12).attr("y2", cyn + ny * 12);
-      ng.append("path").attr("d", `M${cxn + nx * 16},${cyn + ny * 16}L${cxn + nx * 8 - ny * 4},${cyn + ny * 8 + nx * 4}L${cxn + nx * 8 + ny * 4},${cyn + ny * 8 - nx * 4}Z`);
-      ng.append("text").attr("class", "lbl").attr("x", cxn + nx * 24).attr("y", cyn + ny * 24).attr("dy", "0.35em").attr("text-anchor", "middle").style("font-size", "11px").text("N");
-    }
     const lab = svg.append("g").attr("class", "labels").selectAll("text").data(nodes.slice().sort((a, c) => (c.code === S.cma) - (a.code === S.cma) || c.area - a.area || a.code.localeCompare(c.code)))
       .join("text").attr("class", "maplbl").attr("text-anchor", "middle").attr("x", d => d.lx[0]).attr("y", d => d.lx[1] - 4).style("font-size", (n ? 10.5 : 11) + "px");
     lab.append("tspan").attr("x", d => d.lx[0]).attr("dy", "-0.2em").text(d => shortName(d.code));
     lab.append("tspan").attr("class", "v").attr("x", d => d.lx[0]).attr("dy", "1.15em").text(d => (REL ? pp(d.diff) : pct(d.share)));
     declutter([...svg.selectAll(".ruler text, .northa text, text.tblbl").nodes(), ...lab.nodes()], 1);
     if (filled) {
-      // Keep Thunder Bay beside the main map's upper-left edge, below the height key.
+      // Put the inset in the left margin; it never pushes the main map down.
       const inset = svg.append("g").attr("class", "tb-inset");
       const tbLabel = lab.filter(d => d.tb).style("display", null);
-      for (const node of [
-        svg.select(".tbbox").node(), gb.select('g.blk[data-code="595"]').node(),
-        tbLabel.node(), svg.select(".tblbl").node(),
-      ]) inset.node().appendChild(node);
-      // Once the introduction settles, reserve the same canvas and inset space
-      // for every period. Data heights must not change the geographic framing.
-      const stable = STORY && reliefProgress === 1 ? storyMapLayout : null;
-      const measuredBox = inset.node().getBBox();
-      const box = stable ? stable.box : measuredBox;
-      const mainTop = stable ? stable.mainTop : d3.min(gb.selectAll("g.blk").nodes(), node => node.getBBox().y);
-      if (STORY && reliefProgress === 1 && !storyMapLayout) {
-        storyMapLayout = {box: {x:box.x, y:box.y, width:box.width, height:box.height}, mainTop, tbLabelY: nodes.find(d => d.tb).lx[1]};
+      for (const node of [svg.select(".tbbox").node(), gb.select('g.blk[data-code="595"]').node(), tbLabel.node()]) {
+        inset.node().appendChild(node);
       }
-      const keyBottom = top ? 0 : d3.max(svg.selectAll(".ruler, .northa").nodes(),
-        node => { const b = node.getBBox(); return b.y + b.height; });
-      const insetTop = Math.max(pad + keyBottom, mainTop - box.height - 12);
-      const dx = pad - box.x, dy = insetTop - box.y;
-      inset.attr("transform", `translate(${dx},${dy})`);
-      const mainParts = svg.selectAll(".map-ground, .blocks, .labels, .outl");
-      const shift = Math.max(0, insetTop + box.height + 12 - mainTop);
-      if (shift) {
-        const main = svg.insert("g", ".tb-inset").attr("transform", `translate(0,${shift})`);
-        mainParts.each(function () { main.node().appendChild(this); });
-        svg.attr("height", F.h + shift);
-      }
-      // Both main-map and inset highlights are drawn inside the main-map group.
+      const box = svg.select(".tbbox").node().getBBox();
+      const ground = svg.select(".map-ground").node();
+      const land = (ground || gb.node()).getBBox();
+      const mainTop = land.y - (top ? 0 : zfull), mainBottom = land.y + land.height + 12;
+      const height = mainBottom - mainTop;
+      const rail = n ? 155 : 185;
+      const canvasWidth = w + 2 * rail;
+      const hostHeight = host.node().clientHeight || height;
+      const screenScale = Math.min(host.node().clientWidth / canvasWidth, hostHeight / (height + 32));
+      const labelSize = Math.min(22, Math.max(15, 12 / screenScale));
       const tb = nodes.find(d => d.tb);
+      const dx = -rail + 12 - box.x, dy = mainTop + 12 - box.y;
+      inset.attr("transform", `translate(${dx},${dy})`);
+      // Keep selection outlines in the same coordinates as the main blocks.
       inset.select("g.blk").attr("data-outline", Iso.lid(tb, Math.max(0, tb.diff * kz), {
-        P: (x, y, z) => { const p = P(x, y, z); return [p[0] + dx, p[1] + dy - shift]; },
+        P: (x, y, z) => { const p = P(x, y, z); return [p[0] + dx, p[1] + dy]; },
       }));
-      // Reserve side gutters for every main-map label, ordered vertically on each side.
+      const tx = box.x + 6, ty = box.y + box.height + labelSize * 1.1;
+      tbLabel.attr("x", tx).attr("y", ty).attr("text-anchor", "start").style("font-size", labelSize + "px");
+      tbLabel.selectAll("tspan").attr("x", tx);
+      // Two ordered label rails preserve every region without adding page height.
       lab.filter(d => !d.tb).remove();
-      const gutter = n ? 85 : 105;
-      const rail = gutter * w / (w - 2 * gutter), height = +svg.attr("height");
-      const scale = w / (w + 2 * rail);
-      const labelSize = parseFloat(getComputedStyle(document.querySelector(".map-column .note")).fontSize) / scale;
       const callouts = svg.append("g").attr("class", "map-callouts");
       const ordered = nodes.filter(d => !d.tb).sort((a, b) => a.lx[0] - b.lx[0]);
-      const firstY = mainTop + shift + 12;
-      const lastY = Math.max(height - 20, firstY + 6 * labelSize * 3.4);
       [ordered.slice(0, 7), ordered.slice(7)].forEach((side, sideIndex) => {
-        side.sort((a, b) => STORY ? Iso.shapeCentre(a, 0, F)[1] - Iso.shapeCentre(b, 0, F)[1] : a.lx[1] - b.lx[1]);
+        side.sort((a, b) => Iso.shapeCentre(a, 0, F)[1] - Iso.shapeCentre(b, 0, F)[1]);
+        const left = sideIndex === 0;
+        const firstY = mainTop + (left ? box.height + labelSize * 3.7 + 26 : labelSize + 6);
+        const lastY = mainBottom - labelSize * 2;
         side.forEach((d, i) => {
-          const left = sideIndex === 0, x = left ? -12 : w + 12;
+          const x = left ? -16 : w + 16;
           const y = firstY + i * (lastY - firstY) / (side.length - 1);
-          const anchor = [d.lx[0], d.lx[1] + shift];
+          const anchor = d.lx;
           callouts.append("path").attr("d", `M${anchor}L${left ? 0 : w},${y}L${x},${y}`)
-            .attr("fill", "none").attr("stroke", "var(--ink2)").attr("stroke-width", 0.8)
-            .attr("pointer-events", "none");
+            .attr("fill", "none").attr("stroke", "var(--ink2)").attr("stroke-width", 0.8).attr("pointer-events", "none");
           callouts.append("circle").attr("cx", anchor[0]).attr("cy", anchor[1]).attr("r", 2)
             .attr("fill", "var(--ink2)").attr("pointer-events", "none");
           const label = callouts.append("text").attr("x", x).attr("y", y - 3)
@@ -877,22 +849,13 @@
             .style("font-size", labelSize + "px").style("cursor", "pointer")
             .on("pointerenter", () => setHover(d.code)).on("pointerleave", () => setHover(null))
             .on("click", () => selectCMA(d.code));
-          const name = shortName(d.code);
-          const names = d.code === "541" ? ["Kitchener–", "Waterloo"] : [name];
-          names.forEach((part, index) => label.append("tspan").attr("x", x)
-            .attr("dy", index ? "1.15em" : 0).text(part));
-          label.append("tspan").attr("x", x).attr("dy", "1.2em").text(pp(d.diff));
+          const names = d.code === "541" ? ["Kitchener–", "Waterloo"] : [shortName(d.code)];
+          names.forEach((part, index) => label.append("tspan").attr("x", x).attr("dy", index ? "1.1em" : 0).text(part));
+          label.append("tspan").attr("x", x).attr("dy", "1.15em").text(pp(d.diff));
         });
       });
-      // The inset label sits beside its block as well.
-      const tx = box.x + box.width + 14, ty = STORY && reliefProgress === 1 ? storyMapLayout.tbLabelY : tb.lx[1];
-      tbLabel.attr("x", tx).attr("y", ty).attr("text-anchor", "start").style("font-size", labelSize + "px");
-      tbLabel.selectAll("tspan").attr("x", tx);
-      inset.insert("path", ".maplbl").attr("d", `M${tb.lx}L${tx - 4},${ty}`)
-        .attr("stroke", "var(--ink2)").attr("fill", "none").attr("pointer-events", "none");
-      const canvasHeight = Math.max(height, lastY + labelSize * 2.5);
-      svg.attr("viewBox", `${-rail} 0 ${w + 2 * rail} ${canvasHeight}`)
-        .attr("height", canvasHeight * w / (w + 2 * rail));
+      svg.attr("viewBox", `${-rail} ${mainTop - 16} ${canvasWidth} ${height + 32}`)
+        .attr("height", hostHeight).attr("preserveAspectRatio", "xMidYMid meet");
     }
     if (STORY) {
       d3.select("#mapLegend").style("opacity", reliefProgress);
@@ -911,11 +874,9 @@
     const lg = d3.select("#mapLegend"); lg.selectAll("*").remove();
     lg.append("span").attr("class", "ttl").text("Top colour: long-term share minus Ontario's");
     DIV_VARS.forEach((v, i) => lg.append("span").attr("class", "k").html(`<i style="background:var(${v})"></i>${DIV_LABELS[i]}`));
-    lg.append("span").text(S.view === "top" ? "· Top view: heights not drawn" : REL ? "· Height: difference from Ontario (pp). Raised = higher; sunk = lower."
-      : "· Height: long-term share · dashed line: Ontario's share");
-    if (!REL && S.view !== "top" && S.shape !== "filled") lg.append("span").text(S.shape === "map"
-      ? "· Shapes: CMA boundaries (location only)" : "· Footprint: average OW cases in the period");
-    if (S.shape === "filled") lg.append("span").attr("class", "map-boundary-note").text("Illustrative regions, not CMA boundaries. Thunder Bay shown as an inset.");
+    const note = document.getElementById("map-method-note");
+    if (note) note.hidden = S.shape !== "filled";
+
   }
 
   // Greedy label placement: 12 directions × 6 distances; the closest position that collides with
@@ -972,7 +933,7 @@
     const p3 = PERIOD3.map(([id, lab]) => { const s = rankedStats(periodById(id).range).find(x => x.code === code); return { id, lab, diff: s.diff, rank: s.rank }; });
     const above = quartersAbove(code), sw = `background:${divColor(d.diff)}`;
     const el = d3.select("#card"); el.selectAll("*").remove();
-    el.append("p").attr("class", "mode").text(preview ? "Figure 2b · Preview · click the block to select" : "Figure 2b");
+    el.append("p").attr("class", "mode").text(preview ? "Preview · click the region to select" : "CMA details");
     el.append("h3").text(d.name);
     el.append("p").attr("class", "per").text(periodText(S.period));
     el.append("dl").attr("class", "stats").html(
@@ -1002,7 +963,7 @@
       (partial ? `<dt>Long-term share, same quarters</dt><dd>${pct(u.share)}</dd>` : ""));
     ub.append("p").attr("class", "hint2").text(
       (partial ? `Unemployment data start in ${monthFmt(UR_DATES[0])}, so this uses ${U.ov.n} of the period's ${U.ov.total} quarters. ` : "") +
-      `People unemployed ÷ labour force; not OW cases. Figure 5 compares all 15 CMAs.${ottawaNote(code)}`);
+      `People unemployed ÷ labour force; not OW cases. The unemployment chart compares all 15 CMAs.${ottawaNote(code)}`);
   }
   const joinP = arr => arr.length === 1 ? arr[0] : arr.length === 2 ? `${arr[0]} and ${arr[1]}` : `${arr.slice(0, -1).join(", ")} and ${arr[arr.length - 1]}`;
   const SPARK_MAX = () => Math.ceil(d3.max(CMA, d => Math.abs(d.dev)) / 5) * 5; // shared scale across CMAs
@@ -1120,7 +1081,7 @@
       .data(d => [d.name, pct(d.share), pct(d.min), pct(d.max), pp(d.share - ont), int(d.avgCases)]).join("td").text(d => d);
   }
 
-  // ---------- UR: Figure 5, unemployment rate × long-term share (same hover / select logic as the blocks) ----------
+  // ---------- UR: the unemployment chart, unemployment rate × long-term share (same hover / select logic as the blocks) ----------
   function renderF5() {
     if (W("f5a") <= 0) return;
     document.getElementById("f5aPeriod").textContent = periodText(S.period);
@@ -1266,11 +1227,11 @@
         `${per[0].toUpperCase() + per.slice(1)}, the highest shares were in ${names(st.slice(0, 3))}; the lowest in ${names(st.slice(-2))} (Ontario: ${pct(ont)}).`,
         `${joinP(below90.map(d => NAMES.get(d.code)))} had a lower long-term share than Ontario in at least 90% of quarters.`,
         `Rankings shift: ${mover.name} ranked ${rank(pre, mover.code)} of 15 before the pandemic and ${rank(post, mover.code)} of 15 after it.`,
-        // V3: review wording; the numbers in brackets are the evidence (Figure 5)
+        // V3: review wording; the numbers in brackets are the evidence (the unemployment chart)
         (changes ? "The association between local unemployment and long-term OW case shares varies across periods. Unemployment alone is not a consistent indicator of regional long-term OW patterns"
           : "The association between local unemployment and long-term OW case shares has the same direction in all three periods, but with 15 CMAs it is a loose pattern") +
           ` (Spearman rank correlation ${sgn2(urP[0].rho)} before, ${sgn2(urP[1].rho)} during and ${sgn2(urP[2].rho)} after the pandemic` +
-          (urP[0].ov.n < urP[0].ov.total ? `; before = ${ovText(urP[0].ov)}, when unemployment data exist; Figure 5).` : "; Figure 5).")] },
+          (urP[0].ov.n < urP[0].ov.total ? `; before = ${ovText(urP[0].ov)}, when unemployment data exist; the unemployment chart).` : "; the unemployment chart).")] },
       { h: "The data do not show", li: [
         "Why the total caseload fell in 2020–2021, or why it grew afterwards.",
         "How long a new case will last, or how likely any person is to stay on assistance.",
@@ -1280,12 +1241,12 @@
       { h: "Priorities for further policy investigation", li: [
         aboveAll.length ? `Above Ontario before, during and after the pandemic: ${joinP(aboveAll.map(d => NAMES.get(d.code)))}${aboveAll.some(d => d.margin < 2) ? " (in at least one period by under 2 pp)" : ""}.` : "No CMA stayed above Ontario before, during and after the pandemic.",
         `Large rank changes, such as ${mover.name}, before reading any single quarter's ranking as stable.`,
-        `Why the Ontario long-term share has risen again since ${d3.least(ONT.filter(d => d.date > peak.date), d => d.share).label} (compare with case counts in Figure 1a).`,
+        `Why the Ontario long-term share has risen again since ${d3.least(ONT.filter(d => d.date > peak.date), d => d.share).label} (compare with case counts in the duration chart).`,
         hiLow.length
           ? `Why some CMAs, such as ${hiLow[0].name}, have high long-term OW case shares despite relatively low unemployment rates ` +
             `(after the pandemic: ${pct(hiLow[0].share)}, ${shareRank(hiLow[0].code) === 1 ? "the highest of the 15" : `rank ${shareRank(hiLow[0].code)} of 15`}, ` +
-            `with the ${ordinalLow(hiLow[0])} unemployment rate, ${pct(hiLow[0].ur)}${hiLow[0].urTie ? ", tied" : ""}; Figure 5).`
-          : "Which CMAs combine a high long-term share with a low unemployment rate after the pandemic (none is at least 2 pp above Ontario with an unemployment rate in the lowest third; Figure 5)."] },
+            `with the ${ordinalLow(hiLow[0])} unemployment rate, ${pct(hiLow[0].ur)}${hiLow[0].urTie ? ", tied" : ""}; the unemployment chart).`
+          : "Which CMAs combine a high long-term share with a low unemployment rate after the pandemic (none is at least 2 pp above Ontario with an unemployment rate in the lowest third; the unemployment chart)."] },
     ];
     d3.select("#cards").selectAll("div.card").data(cards).join("div").attr("class", "card")
       .html(c => `<h3>${c.h}</h3><ul>${c.li.map(l => `<li>${l}</li>`).join("")}</ul>`);
