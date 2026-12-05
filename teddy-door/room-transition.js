@@ -48,6 +48,31 @@
       cameraScale: 1.12, cameraPosition: "anchor", duration: 1160, easing: "cubic-bezier(.39,.13,.22,1)",
       backgroundColor: "#c39d6a", maskShape: "inset(.8% .8% round .5%)",
       lightingOverlay: "linear-gradient(135deg,#ffd99c4a,transparent 50%,#51281222)",
+      ribbonMorph: {
+        duration: 2600, artWidth: 960, artHeight: 540, picture: [231, 79, 496, 384],
+        titleSelector: "#q1-conclusion", bodySelector: ".report-conclusion p:not(.report-eyebrow)",
+        bodyStart: 140, titleStart: 410, compress: 225, flowStart: 300, mergeStart: 720,
+        gatherEnd: 1300, foldStart: 900, foldEnd: 1820, colorStart: 300, colorEnd: 2100,
+        artStart: 1730, artEnd: 2090, revealStart: 1600, revealEnd: 2180, settleEnd: 2400,
+        paperColor: "#a3947d", neutralPaper: "#e5d5c0",
+        timing: { uiEnd: 400, mapStart: 1600, mapEnd: 2400, navStart: 2300,
+          motionEasing: "cubic-bezier(.39,.13,.22,1)" },
+        // Both strand and handoff silhouette are in original still coordinates.
+        bows: [
+          { x: 381, y: 277, width: 9, span: 53, delay: 0, color: [103, 102, 107],
+            shade: [90, 86, 87], light: [109, 108, 113],
+            path: "M354 315 C360 301 372 281 381 278 C351 264 337 263 337 278 C335 294 362 282 381 278 C402 264 419 263 420 277 C422 292 400 283 381 278 Q389 301 406 314",
+            outline: "M332 265 Q348 258 373 267 Q383 263 392 266 Q413 258 433 266 L432 289 L414 290 L433 307 L403 325 Q393 313 386 287 L376 287 Q368 314 357 325 L329 310 L345 291 Q331 294 328 284Z" },
+          { x: 578, y: 280, width: 9, span: 52, delay: 36, color: [106, 106, 112],
+            shade: [88, 86, 89], light: [125, 126, 131],
+            path: "M550 317 C558 296 569 285 578 280 C559 267 536 268 537 282 C538 292 558 288 578 280 C602 269 622 265 621 281 C621 295 598 286 578 280 Q584 299 604 316",
+            outline: "M531 266 Q551 263 569 270 Q578 266 590 270 Q611 264 625 268 L629 287 Q626 299 610 294 L628 313 L596 326 Q588 313 584 292 L573 290 Q569 313 561 326 L529 311 L545 294 Q532 294 529 286Z" },
+          { x: 480, y: 333, width: 5.2, span: 31, delay: 78, color: [111, 110, 116],
+            shade: [90, 89, 95], light: [123, 124, 129],
+            path: "M463 355 Q468 340 480 333 C468 325 452 324 454 337 C458 343 471 336 480 333 C493 325 507 323 507 335 C505 342 494 337 480 333 Q486 347 497 354",
+            outline: "M453 326 Q466 322 475 326 Q481 323 487 326 Q502 321 509 325 L511 337 Q509 344 501 342 L511 354 L493 360 Q486 351 485 342 L475 341 Q471 353 466 359 L449 353 L458 343 Q450 344 450 336Z" },
+        ],
+      },
       contentExitSequence: [
         { selector: ".report-conclusion p, .report-conclusion a, .report-sources, .report-header, .annual-details", end: .38 },
         { selector: "#q1-conclusion", start: .31, end: .82 },
@@ -97,7 +122,7 @@
     };
   }
 
-  function materialLayer(dialog, profile) {
+  function materialLayer(dialog, profile, layered) {
     const material = profile.transitionType.map(type => materialStyles[type]).find(Boolean);
     if (!material) return null;
     const layer = document.createElement("div");
@@ -113,7 +138,7 @@
       [loaded.get(profile.artwork)?.naturalWidth ? `url("${profile.artwork}")` : null,
         `${100 / width}% ${100 / height}%`, `${100 * x / (1 - width)}% ${100 * y / (1 - height)}%`],
     ].filter(([image]) => image);
-    const surface = profile.timing ? document.createElement("div") : layer;
+    const surface = layered ? document.createElement("div") : layer;
     if (surface !== layer) {
       surface.style.cssText = "position:absolute;inset:0;background-repeat:no-repeat";
       layer.append(surface);
@@ -158,16 +183,19 @@
   }
 
   window.startRoomTransition = (dialog, entering, complete, { reader, ready = () => true } = {}) => {
-    if (!dialog.animate || (reduced.matches && dialog.dataset.chapter !== "q2")) return null;
+    if (!dialog.animate || (reduced.matches && !["q1", "q2"].includes(dialog.dataset.chapter))) return null;
     const simple = reduced.matches;
     const profile = sceneProfiles[dialog.dataset.chapter];
     const spatial = !simple && profile && profile.transitionType.some(type => ["object-zoom", "shared-element", "paper-reveal", "portrait-reveal", "page-turn", "light-reveal", "path-reveal"].includes(type)) && supportsSpatial() && (!entering || profile.reverseTransition);
+    const ribbon = spatial ? profile.ribbonMorph : null;
+    let morph = ribbon && window.createSceneRibbonMorph?.(reader, media, ribbon, ribbon.duration, loaded.get(profile.artwork));
+    const ribbonActive = Boolean(morph);
+    const timing = spatial ? profile.timing || (ribbonActive ? ribbon.timing : null) : null;
     const style = getComputedStyle(dialog);
-    const duration = simple ? 180 : spatial ? profile.duration : Number(style.getPropertyValue("--room-transition-duration")) || 1050;
-    const easing = simple ? "ease-out" : spatial ? profile.easing : style.getPropertyValue("--room-transition-easing").trim() || "ease-in-out";
+    const duration = simple ? 180 : spatial ? (ribbonActive ? ribbon.duration : profile.duration) : Number(style.getPropertyValue("--room-transition-duration")) || 1050;
+    const easing = simple ? "ease-out" : spatial ? (ribbonActive ? "linear" : profile.easing) : style.getPropertyValue("--room-transition-easing").trim() || "ease-in-out";
     const options = { duration, easing, fill: "both", direction: entering ? "reverse" : "normal" };
-    const material = spatial ? materialLayer(dialog, profile) : null;
-    const timing = spatial ? profile.timing : null;
+    const material = spatial ? materialLayer(dialog, profile, Boolean(timing)) : null;
     const offset = ms => ms / duration;
     const motion = timing?.motionEasing;
     const animations = [];
@@ -201,9 +229,13 @@
         if (timing) {
           animations.push(material.animate([
             { opacity: 0 }, { opacity: 0, offset: offset(timing.uiEnd - 100) },
-            { opacity: 1, offset: offset(profile.pathMorph.gatherEnd) }, { opacity: 1 },
+            { opacity: 1, offset: offset((ribbonActive ? ribbon : profile.pathMorph).gatherEnd) }, { opacity: 1 },
           ], options));
-          animations.push(material.firstElementChild.animate([
+          if (ribbonActive) {
+            material.style.borderColor = "transparent";
+            material.style.boxShadow = "none";
+            material.firstElementChild.style.visibility = "hidden";
+          } else animations.push(material.firstElementChild.animate([
             { opacity: 0 }, { opacity: 0, offset: offset(timing.mapStart), easing: motion },
             { opacity: 1, offset: offset(timing.mapEnd) }, { opacity: 1 },
           ], options));
@@ -230,7 +262,7 @@
       { opacity: 0 }, { opacity: 0, offset: timing ? offset(timing.navStart) : .66 }, { opacity: 1 },
     ], options)));
 
-    let reversed = false, finished = false, waitFrame = 0, morphFrame = 0, morph = null;
+    let reversed = false, finished = false, waitFrame = 0, morphFrame = 0;
     function cleanUp() {
       if (finished) return false;
       finished = true;
@@ -257,25 +289,32 @@
     function play() {
       if (timing && material) {
         const doc = reader?.contentDocument;
-        const chart = doc?.querySelector("#scG");
+        const chart = doc?.querySelector(ribbonActive ? ".report-conclusion" : "#scG");
         const start = [chart, doc?.body, dialog].filter(Boolean)
           .map(node => node.ownerDocument.defaultView.getComputedStyle(node).backgroundColor)
           .find(color => !["transparent", "rgba(0, 0, 0, 0)"].includes(color));
         const color = value => CSS.supports("color", "oklab(from white l a b)") ? `oklab(from ${value} l a b)` : value;
-        const { colorStart, colorEnd } = profile.pathMorph;
+        const { colorStart, colorEnd } = ribbonActive ? ribbon : profile.pathMorph;
+        const neutralPaper = ribbonActive ? ribbon.neutralPaper : profile.neutralPaper;
+        const paperColor = ribbonActive ? ribbon.paperColor : profile.backgroundColor;
         animations.push(material.animate([
-          { backgroundColor: color(start || profile.neutralPaper) },
-          { backgroundColor: color(start || profile.neutralPaper), offset: offset(colorStart), easing: motion },
-          { backgroundColor: color(profile.neutralPaper), offset: offset((colorStart + colorEnd) / 2) },
-          { backgroundColor: color(profile.backgroundColor), offset: offset(colorEnd) },
-          { backgroundColor: color(profile.backgroundColor) },
+          { backgroundColor: color(start || neutralPaper) },
+          { backgroundColor: color(start || neutralPaper), offset: offset(colorStart), easing: motion },
+          { backgroundColor: color(neutralPaper), offset: offset((colorStart + colorEnd) / 2) },
+          { backgroundColor: color(paperColor), offset: offset(colorEnd) },
+          { backgroundColor: color(paperColor) },
         ], options));
       }
       if (spatial) {
-        animations.push(...sequence(reader, entering ? profile.contentEnterSequence : profile.contentExitSequence, options));
+        const sequenceSteps = ribbonActive ? [
+          { selector: ".report-conclusion .report-eyebrow, .report-conclusion a, .report-sources, .report-header, .annual-details", endMs: timing.uiEnd },
+          { selector: ribbon.bodySelector, start: offset(ribbon.bodyStart), endMs: ribbon.bodyStart + 100 },
+          { selector: ribbon.titleSelector, start: offset(ribbon.titleStart), endMs: ribbon.titleStart + 100 },
+        ] : entering ? profile.contentEnterSequence : profile.contentExitSequence;
+        animations.push(...sequence(reader, sequenceSteps, options));
         if (profile.pathMorph) morph = window.createScenePathMorph?.(reader, media, profile.pathMorph, duration);
         if (morph) {
-          animations.push(...sequence(reader, [{ selector: ".sc-dots, .sc-ont", start: offset(profile.pathMorph.proxyStart), end: offset(profile.pathMorph.proxyEnd) }], options));
+          if (profile.pathMorph) animations.push(...sequence(reader, [{ selector: ".sc-dots, .sc-ont", start: offset(profile.pathMorph.proxyStart), end: offset(profile.pathMorph.proxyEnd) }], options));
           animations.push(dialog.querySelector(".chapter-reader-header").animate([
             { opacity: 1, offset: 0 }, { opacity: 0, offset: offset(timing.uiEnd) }, { opacity: 0, offset: 1 },
           ], options));
@@ -308,7 +347,7 @@
 
     return {
       advance(delta) {
-        // A scroll burst must not seek past the scatter-to-path handoff.
+        // Scroll bursts must not seek past a morph in progress.
         if (finished || reversed || entering || morph) return;
         const next = Math.min(duration - 60, Number(animations[0].currentTime) + Math.min(140, Math.abs(delta) * .7));
         if (next > animations[0].currentTime) animations.forEach(animation => { animation.currentTime = next; });

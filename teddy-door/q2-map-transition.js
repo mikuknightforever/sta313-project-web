@@ -167,23 +167,31 @@
     canvas.setAttribute("aria-hidden", "true");
     canvas.style.cssText = "position:absolute;inset:0;z-index:4;width:100%;height:100%;pointer-events:auto";
     dialog.dataset.q2Transition = "paper";
+    const previousAnimation = dialog.style.animation;
     dialog.style.animation = "none";
     dialog.append(canvas);
     frame.inert = true;
     frame.dataset.paperEntry = "true";
-    dialog.addEventListener("close", () => dialog.style.removeProperty("animation"), { once: true });
     let request, start, elapsed = 0, blocks = [], lastWidth = 0, lastHeight = 0;
     let landingScroll = null;
     let rootStyle;
     const opened = performance.now();
-    const finish = () => {
+    let finished = false;
+    const cleanUp = () => {
+      if (finished) return false;
+      finished = true;
       cancelAnimationFrame(request);
       motion.removeEventListener("change", onMotion);
       canvas.remove();
       delete frame.dataset.paperEntry;
       if (rootStyle) rootStyle.removeProperty("overflow-anchor");
-      if (dialog.open) frame.inert = false;
+      dialog.style.animation = previousAnimation;
       delete dialog.dataset.q2Transition;
+      return true;
+    };
+    const finish = () => {
+      if (!cleanUp()) return;
+      if (dialog.open) frame.inert = false;
       onFinish();
     };
     const onMotion = () => { if (motion.matches) finish(); };
@@ -274,7 +282,7 @@
       request = requestAnimationFrame(draw);
     }
 
-    draw(opened);
-    return true;
+    request = requestAnimationFrame(draw);
+    return { cancel: cleanUp };
   };
 })();
