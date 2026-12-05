@@ -186,12 +186,27 @@
     Object.assign(root.dataset,{progress:state.progress.toFixed(4),renderProgress:position.toFixed(4),phase:String(phase),quarter,selectionSource:source,focusQuarter:focusing ? FOUR[focusIndex] : '',focusIndex:focusing ? String(focusIndex) : '',pinned:String(state.pinned),reduced:String(reduced.matches)});
   }
   function anchors() { return $$('.story-step').map(step => scrollY + step.getBoundingClientRect().top + step.offsetHeight / 2 - innerHeight / 2); }
+  function scrollStops() {
+    const centers=anchors();
+    // The direction step adds 70vh of reading space. Spend that space on
+    // its completed layout, preserving the neighboring morph distances.
+    const halfHold=Math.min(innerHeight*.35,(centers[6]-centers[5])*.45,(centers[7]-centers[6])*.45);
+    return centers.flatMap((y,progress)=>progress===6
+      ? [{y:y-halfHold,progress},{y:y+halfHold,progress}]
+      : [{y,progress}]);
+  }
   function readScroll() {
     if (mode !== 'scroll') return;
-    const points = anchors(), y = scrollY;
+    const points = scrollStops(), y = scrollY;
     let value = 0;
-    if (y >= points[LAST]) value = LAST;
-    else if (y > points[0]) for (let i=0;i<LAST;i++) if (y >= points[i] && y < points[i+1]) { value = i + (y-points[i])/(points[i+1]-points[i]); break; }
+    if (y >= points[points.length-1].y) value = LAST;
+    else if (y > points[0].y) for (let i=0;i<points.length-1;i++) {
+      const start=points[i],end=points[i+1];
+      if (y >= start.y && y < end.y) {
+        value=start.progress+(end.progress-start.progress)*(y-start.y)/(end.y-start.y);
+        break;
+      }
+    }
     // Document scrolling lands on whole pixels. Treat subpixel keyframe
     // differences as the keyframe so its labels and numeric mode agree.
     if (Math.abs(value - Math.round(value)) < .001) value = Math.round(value);
@@ -205,8 +220,14 @@
     hideTooltip();
     cancelAnimationFrame(animation); animation = 0;
     if (mode === 'scroll') {
-      const points = anchors(), lo = Math.floor(value), hi = Math.min(LAST,lo+1);
-      const top = points[lo] + (points[hi]-points[lo])*(value-lo);
+      const points=scrollStops();
+      const upper=points.findIndex(point=>point.progress>=value);
+      let top=points[0].y;
+      if (value===6) top=anchors()[6];
+      else if (upper>0) {
+        const start=points[upper-1],end=points[upper];
+        top=start.y+(end.y-start.y)*(value-start.progress)/(end.progress-start.progress);
+      }
       scrollTo({top,behavior:smooth && !reduced.matches ? 'smooth' : 'instant'});
       if (!smooth || reduced.matches) { state.progress=value; schedule(); }
     } else if (!smooth || reduced.matches) { state.progress=value; schedule(); }

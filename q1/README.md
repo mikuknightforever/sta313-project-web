@@ -75,6 +75,10 @@ they move from radial values into direction groups: OW has four in unemployment-
 cases-down; ODSP has two there and two in unemployment-up, cases-up. Focus counts
 use four as their denominator; all-quarter group counts still use 32. Other
 quarters are muted but remain inspectable, then regain prominence in the scatter.
+The completed direction layout has a 70vh scroll hold (roughly a second of
+ordinary scrolling, depending on reading speed). Extra section height preserves
+the adjacent morph distances. The hold works in both directions, and stage
+navigation lands in its center; it does not lock scrolling or use a timer.
 Branch lengths in the grouping stages are structural;
 only the numerical radial stages and final scatter encode values by position.
 

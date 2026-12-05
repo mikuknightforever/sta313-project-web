@@ -115,15 +115,24 @@ class PointDetailsTests(unittest.TestCase):
           Number(document.querySelector('#story-viz').dataset.progress)-v)<.005""", arg=value)
 
     def stage(self, value):
-        if self.page.locator('#q1-tree-story').get_attribute('data-mode') == 'scroll':
-            self.page.evaluate("""v=>{
-              const centers=[...document.querySelectorAll('#q1-tree-story .story-step')]
-                .map(n=>{const b=n.getBoundingClientRect();return scrollY+b.top+b.height/2-innerHeight/2});
-              const lo=Math.min(centers.length-2,Math.floor(v));
-              scrollTo({top:centers[lo]+(centers[lo+1]-centers[lo])*(v-lo),behavior:'instant'});
-            }""", value)
+        # Let public controls resolve scroll holds rather than duplicating
+        # the page's position-to-progress mapping in the test harness.
+        if float(value).is_integer():
+            self.page.locator(f'#q1-tree-story .phase-nav button[data-phase="{int(value)}"]').click()
         else:
-            self.page.locator(f'#q1-tree-story .phase-nav button[data-phase="{value}"]').click()
+            self.page.locator('#story-progress').evaluate("""(input,value)=>{
+              input.value=String(value);input.dispatchEvent(new Event('input',{bubbles:true}));
+            }""", value)
+        self.progress(value)
+        if float(value).is_integer():
+            self.page.wait_for_function("v=>Number(document.querySelector('#story-viz').dataset.progress)===v",arg=value)
+        if self.page.locator('#q1-tree-story').get_attribute('data-mode') == 'scroll':
+            self.page.evaluate("""()=>new Promise(resolve=>{
+              let last=scrollY,stable=0;
+              function check(){stable=scrollY===last?stable+1:0;last=scrollY;
+                if(stable>=4)resolve();else requestAnimationFrame(check);}
+              requestAnimationFrame(check);
+            })""")
         self.progress(value)
 
     def text(self, selector, expected):

@@ -36,6 +36,7 @@
 #q1-tree-story .compact-copy{display:none}
 #q1-tree-story .focus-sequence{display:none}
 #q1-tree-story .story-step[data-step="5"]{min-height:160svh}
+#q1-tree-story .story-step[data-step="6"]{min-height:170svh}
 #q1-tree-story .focus-table{min-width:0;font-size:12px;margin-top:20px}
 #q1-tree-story .focus-table caption{font-size:11px;margin:12px 0}
 #q1-tree-story .focus-table th,#q1-tree-story .focus-table td{padding:9px 2px;white-space:nowrap}
