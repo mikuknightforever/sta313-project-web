@@ -247,7 +247,10 @@
     sendEntry(active);
     showStatus(active);
     const paperEntry = active.id === "q2" && active.entryEdge === "start";
-    const animating = paperEntry && window.startQ2MapTransition?.(dialog, active.frame, finishTransition);
+    const chapter = active;
+    const animating = chapter.id === "q1"
+      ? window.startQ1PortraitTransition?.(dialog, chapter.frame, chapter.entryEdge, () => !chapter.entryPending, finishTransition)
+      : paperEntry && window.startQ2MapTransition?.(dialog, chapter.frame, finishTransition);
     if (!reduced.matches && !animating) transitionTimer = setTimeout(finishTransition, 350);
     active.frame.focus({ preventScroll: true });
   }
