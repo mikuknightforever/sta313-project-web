@@ -285,3 +285,10 @@ main.page { padding-top: 22px; }
   #map .key .key-t { display: inline-flex; gap: 6px; }
   #map #card { position: relative; top: auto; right: auto; width: auto; margin-top: 10px; box-shadow: none; }
 }
+/* Map depth: the ground plate floats on a soft shadow, location slabs and blocks cast a light shadow on it, and
+   each block top gets a thin light edge so neighbouring tops read as separate pieces. */
+#f1 .plate { filter: drop-shadow(0 16px 20px rgba(20, 47, 68, .16)); }
+#f1 .slabs { filter: drop-shadow(0 3px 4px rgba(20, 47, 68, .14)); }
+#f1 .blocks { filter: drop-shadow(2px 6px 7px rgba(20, 47, 68, .22)); }
+#f1 path.mk:not(.on):not(.hov) { stroke: rgba(255, 255, 255, .8); stroke-width: 1px; stroke-linejoin: round; }
+#f1 .blk .wall { stroke: rgba(255, 255, 255, .45); }
