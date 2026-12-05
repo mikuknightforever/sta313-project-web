@@ -6,6 +6,27 @@
   --sans: "Lora", Georgia, "Times New Roman", serif;
 }
 
+/* Chapter palette: #F4F9FC page, #D7EFFF light blue for controls and rules, #194F79 navy for selection and headings.
+   Only interface colours change; data colours (OW blue, ODSP orange, the block and highlight ramps) stay as they were. */
+:root {
+  --pal-page: #F4F9FC;
+  --pal-light: #D7EFFF;
+  --pal-navy: #194F79;
+  --page: var(--pal-page);
+  --surface: var(--pal-page);
+  --tile: var(--pal-light);
+  --btn: var(--pal-light);
+  --btn-on: var(--pal-navy);
+  --btn-on-ink: #ffffff;
+  --sel: var(--pal-navy);
+  --d19: var(--pal-navy);
+  --grid: var(--pal-light);
+  --axis: #9fc3df;
+  --ring: rgba(25, 79, 121, .16);
+}
+
+h1, h2, h3, h4 { color: var(--pal-navy); }
+
 body {
   font-size: 16px;
   font-family: var(--sans);
