@@ -44,7 +44,7 @@
     const light = options.theme === 'light';
     const ink = light ? '#202b2d' : COLORS.ink;
     const quiet = light ? '#52605b' : COLORS.quiet;
-    const paper = light ? '#f0eee7' : '#101619';
+    const paper = light ? '#FFFAF8' : '#101619';
     const ow = light ? '#1c4f83' : COLORS.ow, odsp = light ? '#4c9850' : COLORS.odsp;
     const mobile = w < 520, left = mobile ? 28 : 48, right = w - (mobile ? 16 : 28);
     const top = 51, bottom = h - 69, span = bottom - top;
