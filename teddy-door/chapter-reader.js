@@ -21,6 +21,7 @@
   let savedProgress = 0, lastScroll = 0, lastFrame = 0, transitionTimer = 0;
   let enteredAt = 0, exitDirection = 1;
   let backgroundState = null;
+  let pendingTouch = null;
   const focusDocuments = new WeakSet();
   dialog.dataset.entryState = "armed";
   dialog.dataset.transition = "closed";
@@ -165,9 +166,27 @@
 
   function positionAtFocus(chapter = pending) {
     if (!chapter) return;
-    // Scroll offsets round to CSS pixels. Round forward, including the last frame.
+    // Dock the document near the cue. story.js seeks the configured film
+    // position independently of the browser's physical-pixel rounding.
     const top = Math.ceil(journey.offsetTop + range() * chapter.focus);
     if (Math.abs(scrollY - top) > 0.5) scrollTo({ top, behavior: "instant" });
+  }
+
+  function cancelPending(direction) {
+    if (!pending || ![1, -1].includes(direction) || direction === pending.direction) return false;
+    const chapter = pending;
+    pending = null;
+    chapter.entryPending = false;
+    opener = null;
+    dialog.dataset.entryState = "armed";
+    // Reversing while the decoder catches up returns to the side we entered
+    // from. Late frame confirmations can no longer open the cancelled reader.
+    const focusTop = journey.offsetTop + range() * chapter.focus;
+    scrollTo({top: direction < 0 ? Math.floor(focusTop) - 2 : Math.ceil(focusTop) + 2,
+      behavior: "instant"});
+    lastScroll = currentProgress();
+    dispatchEvent(new Event("scroll"));
+    return true;
   }
 
   function requestChapter(chapter, source = null, direction = 1) {
@@ -304,6 +323,8 @@
   // not duplicate normal iframe input. The receiving bridge dispatches to the
   // real chart target before supplying any missing document scroll.
   addEventListener("wheel", event => {
+    if (!event.defaultPrevented && !event.ctrlKey && !event.shiftKey &&
+        Math.abs(event.deltaY) > Math.abs(event.deltaX)) cancelPending(Math.sign(event.deltaY));
     if (!dialog.open || !active?.ready || active.frame.inert ||
         dialog.dataset.transition !== "ready" || !event.cancelable || event.defaultPrevented || event.ctrlKey || event.shiftKey ||
         !event.deltaY || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
@@ -314,6 +335,35 @@
       x: event.clientX - bounds.left, y: event.clientY - bounds.top}, location.origin);
     event.preventDefault();
   }, {passive: false});
+
+  // Waiting for a film frame must never trap a reader who changes direction.
+  // These handlers leave native scrolling intact, just like the wheel path.
+  addEventListener("touchstart", event => {
+    const touch = event.touches.length === 1 ? event.touches[0] : null;
+    pendingTouch = touch ? {x: touch.clientX, y: touch.clientY} : null;
+  }, {passive: true});
+  addEventListener("touchmove", event => {
+    const touch = event.touches.length === 1 ? event.touches[0] : null;
+    if (touch && pendingTouch && !event.defaultPrevented) {
+      const dx = pendingTouch.x - touch.clientX, dy = pendingTouch.y - touch.clientY;
+      if (Math.abs(dy) > Math.abs(dx)) cancelPending(Math.sign(dy));
+    }
+    pendingTouch = touch ? {x: touch.clientX, y: touch.clientY} : null;
+  }, {passive: true});
+  for (const type of ["touchend", "touchcancel"]) addEventListener(type, () => { pendingTouch = null; }, {passive: true});
+  addEventListener("keydown", event => {
+    if (!pending || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey ||
+        event.target.closest?.('input,select,textarea,[contenteditable="true"]')) return;
+    if (event.key === "Escape") {
+      cancelPending(-pending.direction);
+      event.preventDefault();
+      return;
+    }
+    if (event.key === " " && event.target.closest?.('button,a[href],summary')) return;
+    const direction = {ArrowUp: -1, PageUp: -1, Home: -1, ArrowDown: 1, PageDown: 1, End: 1,
+      " ": event.shiftKey ? -1 : 1}[event.key];
+    if (direction) cancelPending(direction);
+  });
 
   addEventListener("story:frame", event => {
     const { progress, chapter: scene } = event.detail;
