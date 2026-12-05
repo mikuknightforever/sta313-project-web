@@ -1,5 +1,40 @@
+/* Chapter typefaces: Fraunces for the page title, DM Serif Display for subheadings and controls, Lora for body text.
+   Loaded from Google Fonts in index.html; Georgia is the fallback when they are unavailable. */
+:root {
+  --title: "Fraunces", Georgia, "Times New Roman", serif;
+  --serif: "DM Serif Display", Georgia, "Times New Roman", serif;
+  --sans: "Lora", Georgia, "Times New Roman", serif;
+}
+
 body {
   font-size: 16px;
+  font-family: var(--sans);
+}
+
+h1 {
+  font-family: var(--title);
+  font-weight: 600;
+  font-optical-sizing: auto;
+  letter-spacing: -.01em;
+}
+
+/* DM Serif Display has a single regular weight; keep it at 400 so the browser does not fake a bold. */
+h2, h3, h4,
+.card-panel h3,
+.step-card h3,
+.scl.big {
+  font-family: var(--serif);
+  font-weight: 400;
+}
+
+.seg button,
+.ghost,
+.legend button,
+select,
+.now {
+  font-family: var(--serif);
+  font-weight: 400;
+  letter-spacing: .01em;
 }
 
 .page {
