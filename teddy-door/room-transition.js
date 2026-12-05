@@ -13,24 +13,29 @@
       anchorElement: [113 / 960, 110 / 540, 698 / 960, 378 / 540],
       artwork: "media/toronto-map.jpg",
       transitionType: ["object-zoom", "shared-element", "paper-reveal"],
-      cameraScale: 1.025, cameraPosition: "anchor", duration: 1320, easing: "cubic-bezier(.39,.13,.22,1)",
-      backgroundColor: "#dec49d", maskShape: "inset(1% 1% round 1.2%)",
+      cameraScale: 1.025, cameraPosition: "anchor", duration: 2600, easing: "linear",
+      timing: { uiEnd: 400, mapStart: 1600, mapEnd: 2400, navStart: 2300, fallbackDuration: 1320,
+        motionEasing: "cubic-bezier(.39,.13,.22,1)" },
+      backgroundColor: "#c6b194", neutralPaper: "#eee7da", maskShape: "inset(1% 1% round 1.2%)",
       lightingOverlay: "linear-gradient(140deg,#fff4d13d,transparent 45%,#62432026)",
       // Art coordinates on toronto-map.jpg at 960 × 540; these paths are
       // illustrations, independent of chart values and geographic data.
+      // Route sourceColor can override the live marks; end colors sample the still.
       pathMorph: {
         artWidth: 960, artHeight: 540,
-        gatherStart: .25, traceStart: .56, traceEnd: .77, settleStart: .81, settleEnd: .98,
+        proxyStart: 100, proxyEnd: 300, gatherStart: 300, gatherEnd: 1300, stagger: 90,
+        traceStart: 800, traceEnd: 1900, mergeStart: 1250, colorStart: 300, colorEnd: 2100,
+        settleStart: 2020, settleEnd: 2400,
         routes: [
-          { selector: ".scd.ow:not(.g), .sc-a.ow, .sc-z.ow", color: "rgb(110, 153, 151)", width: 10,
+          { selector: ".scd.ow:not(.g), .sc-a.ow, .sc-z.ow", color: [160, 166, 147], edgeColor: [130, 149, 137], edgeWidth: 10, width: 7,
             path: "M133 347 C176 369 204 370 244 352 S285 320 317 334 S385 360 431 348 S475 305 516 295 S571 300 609 300 S659 282 702 280 S735 267 753 248 S780 233 797 232" },
-          { selector: ".scd.od:not(.g), .sc-a.od, .sc-z.od", color: "rgb(151, 78, 63)", width: 3, dash: [8, 6],
+          { selector: ".scd.od:not(.g), .sc-a.od, .sc-z.od", color: [146, 73, 50], width: 3, dash: [8, 6],
             path: "M240 309 C272 298 286 287 318 302 S358 283 390 286 S425 309 434 330 S465 352 491 329 S531 308 572 323 S617 307 650 311 S679 320 704 302" },
         ],
       },
       contentExitSequence: [
-        { selector: ".scplot .axis, .scplot .grid, .sc-ann, .sc-ln, .sc-band, .sc-med, .sc-gaps, .sc-covid, .sc-covid-q, .zip, #scCap, #scSteps, #scCard, #scTools, .map-key, .map-year-controls, .card-panel, .map-toolbar, .chart-tools", end: .39 },
-        { selector: "#fig1 figcaption, .q-head, .note", end: .62 },
+        { selector: ".scplot .axis, .scplot .grid, .sc-ann, .sc-ln, .sc-band, .sc-med, .sc-gaps, .sc-covid, .sc-covid-q, .zip, #scCap, #scSteps, #scCard, #scTools, .map-key, .map-year-controls, .card-panel, .map-toolbar, .chart-tools", endMs: 400 },
+        { selector: "#fig1 figcaption, .q-head, .note", endMs: 400 },
       ],
       contentEnterSequence: [{ selector: "#fig1 svg", end: .72 }],
       reverseTransition: true,
@@ -107,7 +112,12 @@
       [loaded.get(profile.artwork)?.naturalWidth ? `url("${profile.artwork}")` : null,
         `${100 / width}% ${100 / height}%`, `${100 * x / (1 - width)}% ${100 * y / (1 - height)}%`],
     ].filter(([image]) => image);
-    [layer.style.backgroundImage, layer.style.backgroundSize, layer.style.backgroundPosition] =
+    const surface = profile.timing ? document.createElement("div") : layer;
+    if (surface !== layer) {
+      surface.style.cssText = "position:absolute;inset:0;background-repeat:no-repeat";
+      layer.append(surface);
+    }
+    [surface.style.backgroundImage, surface.style.backgroundSize, surface.style.backgroundPosition] =
       [0, 1, 2].map(index => layers.map(l => l[index]).join(", "));
     dialog.append(layer);
     return layer;
@@ -135,12 +145,12 @@
 
   function sequence(reader, steps, options) {
     const doc = reader?.contentDocument;
-    return steps.flatMap(({ selector, start = 0, end }) =>
+    return steps.flatMap(({ selector, start = 0, end, endMs }) =>
       [...(doc?.querySelectorAll(selector) || [])].map(node => {
         const opacity = Number(doc.defaultView.getComputedStyle(node).opacity);
         return node.animate([
           { opacity, offset: 0 }, { opacity, offset: start },
-          { opacity: 0, offset: end }, { opacity: 0, offset: 1 },
+          { opacity: 0, offset: endMs ? endMs / options.duration : end }, { opacity: 0, offset: 1 },
         ], options);
       }),
     );
@@ -156,6 +166,9 @@
     const easing = simple ? "ease-out" : spatial ? profile.easing : style.getPropertyValue("--room-transition-easing").trim() || "ease-in-out";
     const options = { duration, easing, fill: "both", direction: entering ? "reverse" : "normal" };
     const material = spatial ? materialLayer(dialog, profile) : null;
+    const timing = spatial ? profile.timing : null;
+    const offset = ms => ms / duration;
+    const motion = timing?.motionEasing;
     const animations = [];
     const transformOrigin = media.style.transformOrigin;
     dialog.dataset.narrativeTransition = spatial ? profile.sceneId : "crossfade";
@@ -169,15 +182,31 @@
         const bounds = media.getBoundingClientRect();
         media.style.transformOrigin = `${x - bounds.left + width * sx / 2}px ${y - bounds.top + height * sy / 2}px`;
       }
-      animations.push(dialog.animate([
-        { opacity: 1, transform: "none", transformOrigin: "0 0", clipPath: "inset(0)" },
-        { opacity: .98, transform: approach, transformOrigin: "0 0", clipPath: profile.maskShape, offset: .44 },
-        { opacity: .78, transform: move, transformOrigin: "0 0", clipPath: profile.maskShape, offset: .76 },
-        { opacity: 0, transform: move, transformOrigin: "0 0", clipPath: profile.maskShape },
+      const full = { opacity: 1, transform: "none", transformOrigin: "0 0", clipPath: "inset(0)" };
+      const anchored = { transform: move, transformOrigin: "0 0", clipPath: profile.maskShape };
+      animations.push(dialog.animate(timing ? [
+        full,
+        { ...full, transform: "scale(.98)", transformOrigin: "50% 50%", offset: offset(timing.mapStart), easing: motion },
+        { ...anchored, opacity: 0, offset: offset(timing.mapEnd) },
+        { ...anchored, opacity: 0 },
+      ] : [
+        full,
+        { ...anchored, opacity: .98, transform: approach, offset: .44 },
+        { ...anchored, opacity: .78, offset: .76 },
+        { ...anchored, opacity: 0 },
       ], options));
       if (material) {
         const reveal = profile.transitionType.includes("light-reveal") ? .17 : .30;
-        animations.push(material.animate([
+        if (timing) {
+          animations.push(material.animate([
+            { opacity: 0 }, { opacity: 0, offset: offset(timing.uiEnd - 100) },
+            { opacity: 1, offset: offset(profile.pathMorph.gatherEnd) }, { opacity: 1 },
+          ], options));
+          animations.push(material.firstElementChild.animate([
+            { opacity: 0 }, { opacity: 0, offset: offset(timing.mapStart), easing: motion },
+            { opacity: 1, offset: offset(timing.mapEnd) }, { opacity: 1 },
+          ], options));
+        } else animations.push(material.animate([
           { opacity: 0, offset: 0 }, { opacity: 0, offset: reveal }, { opacity: .15, offset: .49 },
           { opacity: 1, offset: .82 }, { opacity: 1, offset: 1 },
         ], options));
@@ -189,9 +218,15 @@
         ? [{ opacity: 1 }, { opacity: 0 }]
         : [{ opacity: 1, scale: 1 }, { opacity: 0, scale: .98 }], options));
     }
-    if (!simple) animations.push(media.animate([{ scale: spatial ? profile.cameraScale : 1.025 }, { scale: 1 }], options));
+    if (!simple) {
+      const closeScale = { scale: spatial ? profile.cameraScale : 1.025 };
+      animations.push(media.animate(timing ? [
+        closeScale, { ...closeScale, offset: offset(timing.mapStart), easing: motion },
+        { scale: 1, offset: offset(timing.mapEnd) }, { scale: 1 },
+      ] : [closeScale, { scale: 1 }], options));
+    }
     animations.push(...controls.map(node => node.animate([
-      { opacity: 0 }, { opacity: 0, offset: .66 }, { opacity: 1 },
+      { opacity: 0 }, { opacity: 0, offset: timing ? offset(timing.navStart) : .66 }, { opacity: 1 },
     ], options)));
 
     let reversed = false, finished = false, waitFrame = 0, morphFrame = 0, morph = null;
@@ -219,13 +254,29 @@
     }
     function onMotion() { if (reduced.matches) finish(); }
     function play() {
+      if (timing && material) {
+        const doc = reader?.contentDocument;
+        const chart = doc?.querySelector("#scG");
+        const start = [chart, doc?.body, dialog].filter(Boolean)
+          .map(node => node.ownerDocument.defaultView.getComputedStyle(node).backgroundColor)
+          .find(color => !["transparent", "rgba(0, 0, 0, 0)"].includes(color));
+        const color = value => CSS.supports("color", "oklab(from white l a b)") ? `oklab(from ${value} l a b)` : value;
+        const { colorStart, colorEnd } = profile.pathMorph;
+        animations.push(material.animate([
+          { backgroundColor: color(start || profile.neutralPaper) },
+          { backgroundColor: color(start || profile.neutralPaper), offset: offset(colorStart), easing: motion },
+          { backgroundColor: color(profile.neutralPaper), offset: offset((colorStart + colorEnd) / 2) },
+          { backgroundColor: color(profile.backgroundColor), offset: offset(colorEnd) },
+          { backgroundColor: color(profile.backgroundColor) },
+        ], options));
+      }
       if (spatial) {
         animations.push(...sequence(reader, entering ? profile.contentEnterSequence : profile.contentExitSequence, options));
-        if (profile.pathMorph) morph = window.createScenePathMorph?.(reader, media, profile.pathMorph);
+        if (profile.pathMorph) morph = window.createScenePathMorph?.(reader, media, profile.pathMorph, duration);
         if (morph) {
-          animations.push(...sequence(reader, [{ selector: ".sc-dots, .sc-ont", start: .19, end: .44 }], options));
+          animations.push(...sequence(reader, [{ selector: ".sc-dots, .sc-ont", start: offset(profile.pathMorph.proxyStart), end: offset(profile.pathMorph.proxyEnd) }], options));
           animations.push(dialog.querySelector(".chapter-reader-header").animate([
-            { opacity: 1, offset: 0 }, { opacity: 0, offset: .33 }, { opacity: 0, offset: 1 },
+            { opacity: 1, offset: 0 }, { opacity: 0, offset: offset(timing.uiEnd) }, { opacity: 0, offset: 1 },
           ], options));
         }
       }
@@ -234,7 +285,10 @@
         morph.draw(animations[0].effect.getComputedTiming().progress);
         morphFrame = requestAnimationFrame(drawMorph);
       }
-      animations.forEach(animation => animation.play());
+      animations.forEach(animation => {
+        if (timing && !entering && !morph) animation.updatePlaybackRate(duration / timing.fallbackDuration);
+        animation.play();
+      });
       if (morph) morphFrame = requestAnimationFrame(drawMorph);
       Promise.allSettled(animations.map(animation => animation.finished)).then(finish);
     }
@@ -253,7 +307,8 @@
 
     return {
       advance(delta) {
-        if (finished || reversed || entering) return;
+        // A scroll burst must not seek past the scatter-to-path handoff.
+        if (finished || reversed || entering || morph) return;
         const next = Math.min(duration - 60, Number(animations[0].currentTime) + Math.min(140, Math.abs(delta) * .7));
         if (next > animations[0].currentTime) animations.forEach(animation => { animation.currentTime = next; });
       },
