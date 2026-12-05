@@ -78,8 +78,9 @@
     const fadeIn = [{ opacity: 0 }, { opacity: 1 }];
     const navigation = { ...options, delay: 240, duration: 300 };
     const animations = [header.animate(fadeIn, navigation)];
-    if (section.matches(".report-intro")) {
-      animations.push(section.previousElementSibling.animate(fadeIn, navigation));
+    if (!section.matches(".report-conclusion")) {
+      const reportHeader = section.ownerDocument.querySelector(".report-header");
+      if (reportHeader) animations.push(reportHeader.animate(fadeIn, navigation));
     }
     for (const [index, node] of [...section.children].entries()) {
       animations.push(node.animate([
@@ -92,12 +93,14 @@
 
   function exposeText(dialog, frame, section, canvas) {
     const styles = frame.contentDocument.createElement("style");
-    const landing = section.matches(".report-intro") ? ".report-intro" : ".report-conclusion";
-    // Keep the actual iframe at its landing offset. Only its text and
+    const landing = section.id === "q1-comparison" ? "#q1-comparison"
+      : section.matches(".report-intro") ? ".report-intro" : ".report-conclusion";
+    // Keep the actual iframe at its landing offset. Only its content and
     // navigation paint over the moving canvas until the sheet fills the view.
     styles.textContent = `
       html, body, #q1-report > ${landing} { background: transparent; }
       #q1-report > :not(${landing}, .report-header) { visibility: hidden; }
+      ${landing} .trend-sticky { background: transparent; }
     `;
     const header = dialog.querySelector(".chapter-reader-header");
     const slot = frame.parentElement;
@@ -221,7 +224,7 @@
         const conclusion = doc?.querySelector(".report-conclusion");
         const bounds = conclusion?.getBoundingClientRect();
         const section = edge === "end" || edge === "resume" && bounds?.top < frame.clientHeight && bounds.bottom > 0
-          ? conclusion : doc?.querySelector(".report-intro");
+          ? conclusion : doc?.querySelector("#q1-comparison") || doc?.querySelector(".report-intro");
         if (!section) return finish();
         animations = reveal(dialog, section);
         if (time < 1.5) restoreLayers = exposeText(dialog, frame, section, canvas);

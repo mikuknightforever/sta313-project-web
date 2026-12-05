@@ -1,0 +1,85 @@
+/* Local faces also embedded by build.py in the downloadable chapter. */
+@font-face {
+  font-family: "Fraunces";
+  src: url("assets/fonts/fraunces-latin-wght-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "DM Serif Display";
+  src: url("assets/fonts/dm-serif-display-latin-400-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Lora";
+  src: url("assets/fonts/lora-latin-wght-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+:root {
+  --q1-font-title: "Fraunces", Georgia, serif;
+  --q1-font-control: "DM Serif Display", Georgia, serif;
+  --q1-font-body: "Lora", Georgia, serif;
+}
+
+#q1-report,
+#q1-comparison,
+#q1-tree-story,
+#q1-adequacy {
+  font-family: var(--q1-font-body);
+}
+
+/* Subheadings and controls use DM Serif Display's genuine regular face. */
+#q1-report .report-header h1,
+#q1-report .report-header nav,
+#q1-report summary,
+#q1-report caption,
+#q1-report th,
+#q1-report .report-eyebrow,
+#q1-comparison .pressure-title h3,
+#q1-comparison .story-step h3,
+#q1-comparison .step-kicker,
+#q1-tree-story .graphic-heading h2,
+#q1-tree-story .story-step h3,
+#q1-tree-story .explorer h2,
+#q1-tree-story .eyebrow,
+#q1-tree-story .tooltip-heading > strong,
+#q1-tree-story #selected-label,
+#q1-adequacy .eyebrow,
+#q1-adequacy .section-description,
+#q1-adequacy .benchmark-value > span,
+#q1-comparison button,
+#q1-tree-story button,
+#q1-tree-story select,
+#q1-adequacy button {
+  font-family: var(--q1-font-control);
+  font-weight: 400;
+  font-synthesis: none;
+  letter-spacing: 0;
+}
+
+/* Keep both opening headlines prominent and all display headings at 400. */
+#q1-comparison .question-context .context-lead,
+#q1-comparison .figure-top #trend-title,
+#q1-tree-story .response-title,
+#q1-tree-story .closing h2,
+#q1-adequacy #enough-title,
+#q1-report .report-conclusion h2 {
+  font-family: var(--q1-font-title);
+  font-weight: 400;
+  font-synthesis: none;
+  letter-spacing: -.025em;
+}
+
+/* Numerals remain part of the reading layer, with stable widths while changing. */
+#q1-report .trend-readout,
+#q1-report .point-details,
+#q1-report .point-tooltip,
+#q1-report table {
+  font-variant-numeric: lining-nums tabular-nums;
+}

@@ -1,13 +1,28 @@
 #!/usr/bin/env python3
 """Compose the three selected charts into one dependency-free Q1 chapter."""
 from pathlib import Path
+import base64
 import re
 
 ROOT = Path(__file__).resolve().parent
 parts = ['page-head.html','trend.html','tree.html','adequacy.html','page-foot.html']
 document = '\n'.join((ROOT/name).read_text() for name in parts)
 (ROOT/'index.html').write_text(document)
-standalone = re.sub(r'<link rel="stylesheet" href="([^"]+)">',lambda m:'<style>\n'+(ROOT/m[1]).read_text()+'\n</style>',document)
+def inline_styles(match):
+    stylesheet = ROOT / match[1]
+    css = stylesheet.read_text()
+    def embed_font(font):
+        data = base64.b64encode((stylesheet.parent / font[2]).read_bytes()).decode('ascii')
+        return f'url("data:font/woff2;base64,{data}")'
+    css = re.sub(r'''url\((["']?)([^)"']+\.woff2)\1\)''', embed_font, css)
+    return '<style>\n' + css + '\n</style>'
+
+standalone = re.sub(r'<link rel="stylesheet" href="([^"]+)">', inline_styles, document)
+licenses = '\n'.join(
+    '<!-- Bundled font license: ' + path.name + '\n' + path.read_text().replace('--', '—') + '\n-->'
+    for path in sorted((ROOT / 'assets/fonts').glob('*-OFL.txt'))
+)
+standalone = standalone.replace('</head>', licenses + '\n</head>')
 scripts = re.findall(r'<script defer src="([^"]+)"></script>',standalone)
 standalone = re.sub(r'  <script defer src="[^"]+"></script>\n','',standalone)
 code = '\n'.join((ROOT/name).read_text().replace('</script','<\\/script') for name in scripts)

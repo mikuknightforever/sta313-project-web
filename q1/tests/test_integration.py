@@ -143,6 +143,30 @@ class IntegrationTests(unittest.TestCase):
         frame.wait_for_function(
             "([s,v])=>document.querySelector(s).textContent.trim()===v", arg=[selector,expected])
 
+    def select_trend_quarter(self, frame, quarter):
+        """Read any exact quarter through the chart's real keyboard interface."""
+        year, part = quarter.split(' Q')
+        index = (int(year) - 2017) * 4 + int(part) - 1
+        self.assertTrue(0 <= index <= 35)
+        chart = frame.locator('#trend-chart')
+        chart.scroll_into_view_if_needed()
+        at_end = index > 17
+        chart.press('End' if at_end else 'Home')
+        for _ in range(35 - index if at_end else index):
+            chart.press('ArrowLeft' if at_end else 'ArrowRight')
+        self.text(frame, '#trend-date', quarter)
+        self.assertEqual(chart.get_attribute('data-selected-quarter'), quarter)
+        self.assertEqual(frame.locator('#pressure-chart').get_attribute('data-selected-quarter'), quarter)
+
+    def phase_centered(self, frame, phase):
+        frame.wait_for_function("""phase=>{
+          const wheel=document.querySelector('#q1-tree-story .phase-wheel');
+          const active=wheel.querySelector('button[aria-pressed="true"]');
+          const a=active.getBoundingClientRect(),b=wheel.getBoundingClientRect();
+          return active.dataset.phase===String(phase)
+            &&Math.abs(a.top+a.height/2-b.top-b.height/2)<1;
+        }""", arg=phase)
+
     def english_ui(self, frame, label):
         """Audit rendered copy and accessible names, including SVG descriptions."""
         evidence=frame.evaluate("""()=>({
@@ -266,11 +290,11 @@ class IntegrationTests(unittest.TestCase):
         self.page.set_viewport_size({'width':850,'height':1000})
         self.open()
         frame = self.q1()
-        frame.locator('#trend-quarter').select_option('2021 Q3')
+        self.select_trend_quarter(frame, '2021 Q3')
         self.text(frame,'#ow-index-change','−24.0%')
         self.text(frame,'#odsp-index-change','−1.7%')
         self.assertIn('22.3',frame.locator('#index-gap').inner_text())
-        frame.locator('#trend-quarter').select_option('2020 Q2')
+        self.select_trend_quarter(frame, '2020 Q2')
         self.text(frame,'#pressure-value','13.0%')
         for phase in [4,5,6,7]:
             frame.locator(f'#q1-tree-story .phase-nav button[data-phase="{phase}"]').click()
@@ -331,23 +355,28 @@ class IntegrationTests(unittest.TestCase):
         self.english_ui(self.page,'Standalone opening')
         self.context.set_offline(True)
 
-        self.page.locator('#trend-quarter').select_option('2021 Q3')
+        self.select_trend_quarter(self.page, '2021 Q3')
         self.text(self.page,'#ow-index-change','−24.0%')
         self.text(self.page,'#odsp-index-change','−1.7%')
-        self.page.locator('#trend-quarter').select_option('2020 Q2')
+        self.select_trend_quarter(self.page, '2020 Q2')
         self.text(self.page,'#pressure-value','13.0%')
 
         self.assertEqual(self.page.locator('#q1-tree-story').get_attribute('data-mode'),'manual')
-        slider = self.page.locator('#story-progress')
-        slider.scroll_into_view_if_needed()
-        bounds = slider.bounding_box()
-        self.page.mouse.click(bounds['x']+8+(bounds['width']-16)*(3.5/7),bounds['y']+bounds['height']/2)
+        self.assertEqual(self.page.locator('#q1-tree-story input[type="range"],.scrub-control').count(),0)
+        nav = self.page.locator('#q1-tree-story .phase-nav')
+        nav.locator('button[data-phase="3"]').click()
+        self.page.wait_for_function('Number(document.querySelector("#story-viz").dataset.progress)===3')
+        self.phase_centered(self.page,3)
+        nav.locator('button[data-phase="4"]').press('Enter')
         self.page.wait_for_function("""()=>{
           const progress=Number(document.querySelector('#story-viz').dataset.progress);
           return progress>3.3&&progress<3.7&&!Number.isInteger(progress);
         }""")
-        self.page.locator('#q1-tree-story .phase-nav button[data-phase="7"]').click()
+        self.page.wait_for_function('Number(document.querySelector("#story-viz").dataset.progress)===4')
+        self.phase_centered(self.page,4)
+        nav.locator('button[data-phase="7"]').click()
         self.page.wait_for_function('Number(document.querySelector("#story-viz").dataset.progress)===7')
+        self.phase_centered(self.page,7)
         self.assertEqual(self.page.locator('#story-viz .story-dot[data-visible="true"]').count(),64)
         self.page.locator('#selected-quarter').select_option('2021 Q3')
         self.text(self.page,'#read-ow','−16.0%')
@@ -364,7 +393,7 @@ class IntegrationTests(unittest.TestCase):
         self.page.wait_for_function("location.hash==='#q1-title'")
         self.assertEqual(self.requests,[url], 'Interactions must not fetch runtime resources')
 
-    def test_07_english_copy_accessibility_and_focus_slider_stays_in_place(self):
+    def test_07_english_copy_accessibility_and_stage_wheel_stays_centered(self):
         self.page.set_viewport_size({'width':390,'height':844})
         self.open(reduced=True)
         for seconds,chapter in FILM_CHAPTERS:
@@ -377,7 +406,7 @@ class IntegrationTests(unittest.TestCase):
                 self.close_escape(self.reader(gate,automatic=True))
         frame=self.q1()
         for quarter in ['2020 Q2','2021 Q3','2025 Q4']:
-            frame.locator('#trend-quarter').select_option(quarter)
+            self.select_trend_quarter(frame, quarter)
             self.english_ui(frame,'Trend '+quarter)
         for phase in range(8):
             frame.locator(f'#q1-tree-story .phase-nav button[data-phase="{phase}"]').click()
@@ -395,24 +424,26 @@ class IntegrationTests(unittest.TestCase):
             self.page.set_viewport_size({'width':width,'height':height})
             frame.locator('#q1-tree-story .phase-nav button[data-phase="4"]').click()
             frame.wait_for_function('Number(document.querySelector("#story-viz").dataset.progress)===4')
-            slider=frame.locator('#story-progress')
-            slider.scroll_into_view_if_needed()
-            start_y=slider.evaluate('n=>n.getBoundingClientRect().top+scrollY')
-            start_view_y=slider.bounding_box()['y']
-            for progress in [4.125,4.375,4.625,4.875,5]:
-                bounds=slider.bounding_box()
-                current=float(slider.input_value())
-                self.page.mouse.move(bounds['x']+8+(bounds['width']-16)*(current/7),bounds['y']+bounds['height']/2)
-                self.page.mouse.down()
-                self.page.mouse.move(bounds['x']+8+(bounds['width']-16)*(progress/7),bounds['y']+bounds['height']/2)
-                self.page.mouse.up()
-                frame.wait_for_function('p=>Math.abs(Number(document.querySelector("#story-viz").dataset.progress)-p)<.04',arg=progress)
-                self.assertAlmostEqual(slider.evaluate('n=>n.getBoundingClientRect().top+scrollY'),start_y,delta=1,
-                                       msg=f'{width}px focus text must not move the slider')
-                self.assertAlmostEqual(slider.bounding_box()['y'],start_view_y,delta=1,
-                                       msg=f'{width}px focus text must not move the reader viewport')
-                self.english_ui(frame,f'{width}px focus {progress}')
-                self.no_overflow(frame,f'{width}px focus {progress}')
+            wheel=frame.locator('#q1-tree-story .phase-wheel')
+            wheel.scroll_into_view_if_needed()
+            self.phase_centered(frame,4)
+            start_scroll=frame.evaluate('scrollY')
+            start_view_y=wheel.bounding_box()['y']
+            for key,phase in [('ArrowDown',5),('ArrowDown',6),('ArrowDown',7),('ArrowUp',6),('ArrowUp',5),('ArrowUp',4)]:
+                wheel.locator('button[aria-pressed="true"]').press(key)
+                if phase==5 and key=='ArrowDown':
+                    frame.wait_for_function("""()=>{
+                      const p=Number(document.querySelector('#story-viz').dataset.progress);
+                      return p>4&&p<5;
+                    }""")
+                frame.wait_for_function('p=>Number(document.querySelector("#story-viz").dataset.progress)===p',arg=phase)
+                self.phase_centered(frame,phase)
+                self.assertAlmostEqual(frame.evaluate('scrollY'),start_scroll,delta=1,
+                                       msg=f'{width}px stage navigation must not move the reader viewport')
+                self.assertAlmostEqual(wheel.bounding_box()['y'],start_view_y,delta=1,
+                                       msg=f'{width}px focus text must not move the stage wheel')
+                self.english_ui(frame,f'{width}px phase {phase}')
+                self.no_overflow(frame,f'{width}px phase {phase}')
             self.page.screenshot(path=str(SHOTS/f'english-focus-{width}.png'),animations='disabled')
 
     def test_08_q2_year_scroll_and_cached_scene7(self):

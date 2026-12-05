@@ -39,6 +39,21 @@ class StoryTests(unittest.TestCase):
 
     def setUp(self):
         self.context = self.browser.new_context(viewport={'width':1440,'height':1000})
+        # Isolate canonical geometry from ambient drift without changing the
+        # real scroll/morph clocks or adding a production testing interface.
+        self.context.add_init_script("""(()=>{
+          let renderer;
+          Object.defineProperty(window,'Q1TreeStory',{configurable:true,
+            get:()=>renderer,set:value=>{
+              const create=value.create;
+              value.create=(...args)=>{
+                const scene=create(...args),setMotion=scene.setMotion;
+                scene.setMotion=options=>setMotion({...options,enabled:false});
+                return scene;
+              };
+              renderer=value;
+            }});
+        })();""")
         self.page = self.context.new_page()
         self.page.set_default_timeout(8000)
         self.errors, self.requests = [], []
@@ -56,23 +71,27 @@ class StoryTests(unittest.TestCase):
         response=self.page.goto(BASE+name,wait_until='load')
         self.assertEqual(response.status,200)
         self.page.wait_for_function("document.querySelector('#q1-tree-story').dataset.ready==='true'")
-        # Exact-coordinate regression checks exercise the public motion
-        # control; reduced-motion remains free to test morph accessibility.
-        motion = self.page.locator('#toggle-tree-motion')
-        if motion.get_attribute('aria-pressed') == 'true' and motion.is_enabled():
-            motion.click()
 
     def progress(self,value,tolerance=.005):
         self.page.wait_for_function("([v,t])=>Math.abs(Number(document.querySelector('#story-viz').dataset.progress)-v)<t",arg=[value,tolerance])
 
     def scroll_progress(self,value,expected=None):
-        # Public navigation controls request the scroll position. Tests must
-        # not assume every narrative stage occupies the same scroll distance.
+        # Whole phases use the visible navigation. Intermediate states use
+        # document scroll and the measured story anchors, never a chart API.
         if float(value).is_integer():
             self.page.locator(f'#q1-tree-story .phase-nav button[data-phase="{int(value)}"]').click()
         else:
-            self.page.locator('#story-progress').evaluate("""(input,value)=>{
-              input.value=String(value);input.dispatchEvent(new Event('input',{bubbles:true}));
+            self.assertEqual(self.page.locator('#q1-tree-story').get_attribute('data-mode'),'scroll')
+            self.page.evaluate("""value=>{
+              const centers=[...document.querySelectorAll('#q1-tree-story .story-step')]
+                .map(step=>scrollY+step.getBoundingClientRect().top+step.offsetHeight/2-innerHeight/2);
+              // By direction holds its completed state for 70vh, bounded
+              // by its adjacent intervals; morphs occupy the remaining span.
+              const hold=Math.min(innerHeight*.35,(centers[6]-centers[5])*.45,(centers[7]-centers[6])*.45);
+              const lower=Math.floor(value),upper=Math.ceil(value);
+              const start=centers[lower]+(lower===6 ? hold : 0);
+              const end=centers[upper]-(upper===6 ? hold : 0);
+              scrollTo({top:start+(end-start)*(value-lower),behavior:'instant'});
             }""",value)
         target=value if expected is None else expected
         self.progress(target,tolerance=.0001 if float(target).is_integer() else .005)
@@ -290,28 +309,38 @@ class StoryTests(unittest.TestCase):
         self.selected('2025 Q4')
         self.assertEqual(self.page.locator('#data-rows tr').count(),32)
 
-    def test_04_mobile_range_is_continuous_and_reduced_motion_snaps(self):
+    def test_04_mobile_phase_navigation_morphs_with_keyboard_and_reduced_motion_snaps(self):
         self.page.set_viewport_size({'width':390,'height':844})
         self.open()
         self.assertEqual(self.page.locator('#q1-tree-story').get_attribute('data-mode'),'manual')
+        nav=self.page.locator('#q1-tree-story .phase-nav')
+        self.assertEqual(nav.locator('button[data-phase]').count(),8)
+        self.assertEqual(self.page.locator('#story-progress,.scrub-control').count(),0)
         self.remember_nodes()
         self.stage(5);before=self.geometry()
         self.stage(FINAL_PHASE);after=self.geometry()
-        slider=self.page.locator('#story-progress')
-        slider.scroll_into_view_if_needed()
-        box=slider.bounding_box()
-        # Native range interaction, including its thumb inset.
-        self.page.mouse.click(box['x']+8+(box['width']-16)*(5.5/FINAL_PHASE),box['y']+box['height']/2)
+        self.stage(5)
+        # A real keyboard activation must animate the same nodes through
+        # intermediate geometry even though the direct scrubber is gone.
+        nav.locator(f'button[data-phase="{FINAL_PHASE}"]').press('Enter')
         self.page.wait_for_function("()=>{const p=Number(document.querySelector('#story-viz').dataset.progress);return p>5.3&&p<5.7}")
         middle=self.geometry()
         self.assertNotEqual(middle['dots'],before['dots'])
         self.assertNotEqual(middle['dots'],after['dots'])
         self.assertNotEqual(middle['branches'],before['branches'])
         self.same_nodes()
+        self.progress(FINAL_PHASE)
+        self.assertEqual(nav.locator('button[aria-pressed="true"]').get_attribute('data-phase'),str(FINAL_PHASE))
+        nav.locator('button[data-phase="5"]').press('Space')
+        self.progress(5)
+        self.assert_geometry_equal(self.geometry(),before)
         self.page.emulate_media(reduced_motion='reduce')
         self.page.wait_for_function("Number.isInteger(Number(document.querySelector('#story-viz').dataset.progress))")
-        self.assertEqual(slider.get_attribute('step'),'1')
         self.stage(2);self.counts(4,4)
+        for key,phase in [('Home',0),('End',7),('ArrowUp',6),('ArrowDown',7)]:
+            nav.locator('button[aria-pressed="true"]').press(key)
+            self.progress(phase,tolerance=.0001)
+            self.assertEqual(nav.locator('button[aria-pressed="true"]').get_attribute('data-phase'),str(phase))
         self.same_nodes()
         self.page.set_viewport_size({'width':1440,'height':1000})
         self.page.wait_for_function("document.querySelector('#q1-tree-story').dataset.mode==='scroll'")
@@ -331,7 +360,7 @@ class StoryTests(unittest.TestCase):
                 self.no_overflow(f'{name} phase {phase}')
                 if phase in (4,5,6,7):
                     if self.page.locator('#q1-tree-story').get_attribute('data-mode')=='scroll':
-                        for selector in ['.graphic-shell','#story-viz','.program-legend','#scene-caption','.scrub-control','#point-details']:
+                        for selector in ['.graphic-shell','#story-viz','.program-legend','#scene-caption','.phase-nav','#point-details']:
                             if not self.page.locator(selector).is_visible():
                                 continue
                             bounds=self.page.locator(selector).bounding_box()
@@ -418,14 +447,11 @@ class StoryTests(unittest.TestCase):
         self.same_nodes()
         self.page.screenshot(path=str(SHOTS/'direction-scroll-hold.png'))
 
-        # A range change must use the same mapping in both directions;
-        # phase 6 goes to the middle of its reading interval.
+        # Direct document scroll and navigation must reach the same positions
+        # in both directions; phase 6 goes to the middle of its reading interval.
         positions=[]
         for value in (5.5,6,6.5,6,5.5):
-            self.page.locator('#story-progress').evaluate("""(input,value)=>{
-              input.value=String(value);input.dispatchEvent(new Event('input',{bubbles:true}));
-            }""",value)
-            self.progress(value)
+            self.scroll_progress(value)
             self.page.evaluate('()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))')
             positions.append(self.page.evaluate('scrollY'))
             if value==6:

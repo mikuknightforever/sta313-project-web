@@ -92,6 +92,21 @@ class PointDetailsTests(unittest.TestCase):
             self.context.close()
         self.context = self.browser.new_context(viewport={'width': width, 'height': height},
                                                 has_touch=mobile, is_mobile=mobile)
+        # Keep exact label/branch checks deterministic while the real
+        # scrolling, stage morphs and point interactions remain active.
+        self.context.add_init_script("""(()=>{
+          let renderer;
+          Object.defineProperty(window,'Q1TreeStory',{configurable:true,
+            get:()=>renderer,set:value=>{
+              const create=value.create;
+              value.create=(...args)=>{
+                const scene=create(...args),setMotion=scene.setMotion;
+                scene.setMotion=options=>setMotion({...options,enabled:false});
+                return scene;
+              };
+              renderer=value;
+            }});
+        })();""")
         self.page = self.context.new_page()
         self.page.set_default_timeout(10000)
         self.page.on('pageerror', lambda error: self.errors.append(str(error)))
@@ -109,24 +124,26 @@ class PointDetailsTests(unittest.TestCase):
     def open(self):
         self.page.goto(BASE, wait_until='load')
         self.page.locator('#q1-tree-story[data-ready="true"]').wait_for()
-        # Exact-coordinate regression checks exercise the public motion
-        # control; reduced-motion remains free to test morph accessibility.
-        motion = self.page.locator('#toggle-tree-motion')
-        if motion.get_attribute('aria-pressed') == 'true' and motion.is_enabled():
-            motion.click()
 
     def progress(self, value):
         self.page.wait_for_function("""v=>Math.abs(
           Number(document.querySelector('#story-viz').dataset.progress)-v)<.005""", arg=value)
 
     def stage(self, value):
-        # Let public controls resolve scroll holds rather than duplicating
-        # the page's position-to-progress mapping in the test harness.
+        # Whole phases use navigation; fractional phases exercise the actual
+        # document position between measured story anchors.
         if float(value).is_integer():
             self.page.locator(f'#q1-tree-story .phase-nav button[data-phase="{int(value)}"]').click()
         else:
-            self.page.locator('#story-progress').evaluate("""(input,value)=>{
-              input.value=String(value);input.dispatchEvent(new Event('input',{bubbles:true}));
+            self.assertEqual(self.page.locator('#q1-tree-story').get_attribute('data-mode'), 'scroll')
+            self.page.evaluate("""value=>{
+              const centers=[...document.querySelectorAll('#q1-tree-story .story-step')]
+                .map(step=>scrollY+step.getBoundingClientRect().top+step.offsetHeight/2-innerHeight/2);
+              const hold=Math.min(innerHeight*.35,(centers[6]-centers[5])*.45,(centers[7]-centers[6])*.45);
+              const lower=Math.floor(value),upper=Math.ceil(value);
+              const start=centers[lower]+(lower===6 ? hold : 0);
+              const end=centers[upper]-(upper===6 ? hold : 0);
+              scrollTo({top:start+(end-start)*(value-lower),behavior:'instant'});
             }""", value)
         self.progress(value)
         if float(value).is_integer():

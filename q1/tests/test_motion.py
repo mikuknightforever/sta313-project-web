@@ -2,8 +2,8 @@
 """Browser checks for gentle tree motion that preserves quantitative values.
 
 Run against the repository server using Q1_TREE_STORY_URL. These tests leave
-ambient motion enabled; coordinate-regression suites switch it off through
-the visible control. Uses Chromium, not native Safari.
+ambient motion enabled; coordinate-regression suites isolate canonical
+geometry with test-only renderer instrumentation. Uses Chromium, not native Safari.
 """
 import math
 import os
@@ -115,20 +115,19 @@ class MotionTests(unittest.TestCase):
         self.page.mouse.move(box['x'] + box['width']/2, box['y'] + box['height']/2)
 
     def test_01_time_and_direction_trees_move_gently_without_rigid_rotation(self):
-        self.assertEqual(self.page.locator('#toggle-tree-motion').get_attribute('aria-pressed'), 'true')
+        self.assertEqual(self.page.locator('#toggle-tree-motion').count(), 0)
         for phase in (3, 6):
             self.stage(phase)
             before, after = self.moving(1200)
             # Measure the actual envelope against the canonical layout,
             # not merely the distance between two nearby animation frames.
-            control = self.page.locator('#toggle-tree-motion')
-            control.click()
+            self.page.emulate_media(reduced_motion='reduce')
             self.motion('disabled')
             canonical = self.positions()
             for sample in (before, after):
                 self.assertLessEqual(max(self.displacement(canonical, sample)), 8.05,
                                      'Each leaf must stay within 8 px of its canonical position')
-            control.click()
+            self.page.emulate_media(reduced_motion='no-preference')
             self.page.mouse.move(1435, 120)
             self.motion('running')
             # Translation or rigid rotation preserves every pair distance.
@@ -158,7 +157,7 @@ class MotionTests(unittest.TestCase):
             self.assertEqual(self.page.locator('#point-details').inner_text(), values)
             self.same_nodes()
 
-    def test_03_inspection_and_pin_freeze_motion_and_public_toggle_controls_it(self):
+    def test_03_inspection_and_pin_freeze_motion_and_resume_automatically(self):
         self.stage(6)
         self.moving(700)
         before_hover = self.positions()
@@ -180,16 +179,6 @@ class MotionTests(unittest.TestCase):
         self.motion('paused')
         self.still()
         self.page.locator('#follow-story').click()
-        self.page.mouse.move(1435, 120)
-        self.moving(700)
-
-        control = self.page.locator('#toggle-tree-motion')
-        control.click()
-        self.assertEqual(control.get_attribute('aria-pressed'), 'false')
-        self.motion('disabled')
-        self.still()
-        control.click()
-        self.assertEqual(control.get_attribute('aria-pressed'), 'true')
         self.page.mouse.move(1435, 120)
         self.moving(700)
 
@@ -237,7 +226,7 @@ class MotionTests(unittest.TestCase):
         self.page.locator('#point-tooltip').wait_for(state='hidden')
         self.motion('paused')
         self.still(250)
-        self.page.locator('#toggle-tree-motion').focus()
+        self.page.locator('#q1-tree-story .phase-nav button[aria-pressed="true"]').focus()
         self.moving(400)
 
 

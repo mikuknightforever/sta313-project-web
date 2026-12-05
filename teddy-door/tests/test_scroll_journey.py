@@ -101,7 +101,12 @@ class ScrollJourneyTests(unittest.TestCase):
         self.assertGreater(bottom, top, 'Target frame must be on screen')
         return left + (right - left) * x, top + (bottom - top) * y
 
-    def wheel(self, delta, frame=None, x=.08, y=.55):
+    def wheel(self, delta, frame=None, x=None, y=.55):
+        # Q3's left rail now owns wheel input for the period picker. General
+        # reading gestures belong over its content; explicit coordinates still
+        # allow the picker and other local controls to be tested independently.
+        if x is None:
+            x = .6 if frame is not None and urlparse(frame.url).path.endswith('/q3-final/regions.html') else .08
         self.page.mouse.move(*self.point(frame, x, y))
         self.page.mouse.wheel(0, delta)
         self.page.wait_for_timeout(260)
