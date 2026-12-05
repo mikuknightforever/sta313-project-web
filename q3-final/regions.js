@@ -64,7 +64,7 @@
         if (!clipped.length) continue;
         const temp=overlay.append('path').attr('d',polygon(clipped)).node();
         const source=sample(temp,path.getScreenCTM());temp.remove();
-        pieces.push({source,color:path.getAttribute('fill')});
+        pieces.push({source,color:getComputedStyle(path).fill});
       }
     });
     return pieces;
@@ -111,7 +111,7 @@
       overlay.attr('hidden',null);
       const papers=pieces.map((piece,i)=>{
         const target=targets[i%targets.length];
-        return {...piece,target:sample(target,target.getScreenCTM(),rect.left,rect.top),node:overlay.append('path').attr('d',polygon(piece.source)).attr('fill',piece.color).attr('stroke','#d9e8f0').attr('stroke-width',.5)};
+        return {...piece,target:sample(target,target.getScreenCTM(),rect.left,rect.top),node:overlay.append('path').attr('d',polygon(piece.source)).attr('fill',piece.color).attr('stroke','#eae3f0').attr('stroke-width',.5)};
       });
       heldBands.remove();
       await new Promise(resolve=>{
@@ -126,7 +126,7 @@
               const spin=[centre[0]+x*Math.cos(angle)-y*Math.sin(angle),centre[1]+x*Math.sin(angle)+y*Math.cos(angle)-Math.sin(t*Math.PI)*(45+i%4*15)];
               return [spin[0]*(1-move)+p.target[k][0]*move,spin[1]*(1-move)+p.target[k][1]*move];
             });
-            p.node.attr('d',polygon(points)).attr('fill',d3.interpolateRgb(p.color,'#76abe2')(move));
+            p.node.attr('d',polygon(points)).attr('fill',d3.interpolateRgb(p.color,'#6a507d')(move));
           });
           if(t<1)requestAnimationFrame(tick);else resolve();
         }requestAnimationFrame(tick);
