@@ -272,7 +272,7 @@ class IntegrationTests(unittest.TestCase):
         self.assertIn('22.3',frame.locator('#index-gap').inner_text())
         frame.locator('#trend-quarter').select_option('2020 Q2')
         self.text(frame,'#pressure-value','13.0%')
-        for phase in [4,5,6,7,8]:
+        for phase in [4,5,6,7]:
             frame.locator(f'#q1-tree-story .phase-nav button[data-phase="{phase}"]').click()
             frame.wait_for_function('p=>Math.abs(Number(document.querySelector("#story-viz").dataset.progress)-p)<.005',arg=phase)
         frame.locator('#selected-quarter').select_option('2021 Q3')
@@ -341,13 +341,13 @@ class IntegrationTests(unittest.TestCase):
         slider = self.page.locator('#story-progress')
         slider.scroll_into_view_if_needed()
         bounds = slider.bounding_box()
-        self.page.mouse.click(bounds['x']+8+(bounds['width']-16)*(3.5/8),bounds['y']+bounds['height']/2)
+        self.page.mouse.click(bounds['x']+8+(bounds['width']-16)*(3.5/7),bounds['y']+bounds['height']/2)
         self.page.wait_for_function("""()=>{
           const progress=Number(document.querySelector('#story-viz').dataset.progress);
           return progress>3.3&&progress<3.7&&!Number.isInteger(progress);
         }""")
-        self.page.locator('#q1-tree-story .phase-nav button[data-phase="8"]').click()
-        self.page.wait_for_function('Number(document.querySelector("#story-viz").dataset.progress)===8')
+        self.page.locator('#q1-tree-story .phase-nav button[data-phase="7"]').click()
+        self.page.wait_for_function('Number(document.querySelector("#story-viz").dataset.progress)===7')
         self.assertEqual(self.page.locator('#story-viz .story-dot[data-visible="true"]').count(),64)
         self.page.locator('#selected-quarter').select_option('2021 Q3')
         self.text(self.page,'#read-ow','−16.0%')
@@ -379,7 +379,7 @@ class IntegrationTests(unittest.TestCase):
         for quarter in ['2020 Q2','2021 Q3','2025 Q4']:
             frame.locator('#trend-quarter').select_option(quarter)
             self.english_ui(frame,'Trend '+quarter)
-        for phase in range(7):
+        for phase in range(8):
             frame.locator(f'#q1-tree-story .phase-nav button[data-phase="{phase}"]').click()
             frame.wait_for_function('p=>Number(document.querySelector("#story-viz").dataset.progress)===p',arg=phase)
             self.english_ui(frame,f'Tree stage {phase}')
@@ -402,9 +402,9 @@ class IntegrationTests(unittest.TestCase):
             for progress in [4.125,4.375,4.625,4.875,5]:
                 bounds=slider.bounding_box()
                 current=float(slider.input_value())
-                self.page.mouse.move(bounds['x']+8+(bounds['width']-16)*(current/8),bounds['y']+bounds['height']/2)
+                self.page.mouse.move(bounds['x']+8+(bounds['width']-16)*(current/7),bounds['y']+bounds['height']/2)
                 self.page.mouse.down()
-                self.page.mouse.move(bounds['x']+8+(bounds['width']-16)*(progress/8),bounds['y']+bounds['height']/2)
+                self.page.mouse.move(bounds['x']+8+(bounds['width']-16)*(progress/7),bounds['y']+bounds['height']/2)
                 self.page.mouse.up()
                 frame.wait_for_function('p=>Math.abs(Number(document.querySelector("#story-viz").dataset.progress)-p)<.04',arg=progress)
                 self.assertAlmostEqual(slider.evaluate('n=>n.getBoundingClientRect().top+scrollY'),start_y,delta=1,

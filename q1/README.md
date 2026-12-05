@@ -5,8 +5,8 @@ This chapter combines the user-selected designs:
 - Figure 1: the revised `q1-comparison` indexed difference-area chart, including
   all 36 quarters and an aligned unemployment panel.
 - Figure 2: the accepted `q1-radial-story` continuous temporal tree, numerical
-  radial encoding, four-quarter divergence sequence, regrouping by time period
-  and direction, and final shared scatter axes. The same 64 program-quarter
+  radial encoding, four-quarter divergence sequence, regrouping by change
+  direction, and final shared scatter axes. The same 64 program-quarter
   nodes persist throughout; regrouping does not add observations.
 - Figure 3: the cinematic income/MBM columns, showing 2020 and 2024 as separate
   Toronto model-household snapshots. The default is 2024.
@@ -61,10 +61,21 @@ offers the observations revealed so far. “Follow story” restores automatic
 selection; rewinding before a pinned observation is introduced also restores it.
 Morphing layouts do not accept point input until their positions settle.
 
-The nine stages end at progress 8: 6 groups the quarters into Before/During/After,
-7 groups by the signs of unemployment and caseload YoY, and 8 uses the shared
-scatter scales. Group labels use 32 quarters per program as the denominator and
-keep zero changes separate. Branch lengths in the grouping stages are structural;
+Selected leaves carry nearby two-line quarter/YoY labels with short leaders.
+Hover and keyboard focus show a styled, viewport-clamped card containing the
+quarter's exact display values instead of a browser-native SVG title bubble.
+The card can be hovered, dismissed with Escape, and closes on scrolling or a
+stage change. Its color identifies the program, not whether a change is good.
+Pinned comparisons stay fixed in the ledger while another point is inspected.
+
+The eight stages end at progress 7: 6 groups by the signs of unemployment and
+caseload YoY, and 7 uses the shared scatter scales. Group labels use 32 quarters per program as the denominator and
+keep zero changes separate. The four 2020 Q2–2021 Q1 observations stay ringed as
+they move from radial values into direction groups: OW has four in unemployment-up,
+cases-down; ODSP has two there and two in unemployment-up, cases-up. Focus counts
+use four as their denominator; all-quarter group counts still use 32. Other
+quarters are muted but remain inspectable, then regain prominence in the scatter.
+Branch lengths in the grouping stages are structural;
 only the numerical radial stages and final scatter encode values by position.
 
 ```sh

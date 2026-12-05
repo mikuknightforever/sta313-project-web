@@ -22,7 +22,7 @@ ROWS = [row for row in json.loads(source_text[source_text.index('{'):].rstrip().
         if row['unemploymentYoY'] is not None]
 FOUR_ORDER = ['2020 Q2', '2020 Q3', '2020 Q4', '2021 Q1']
 FOUR = set(FOUR_ORDER)
-FINAL_PHASE = 8
+FINAL_PHASE = 7
 
 
 class StoryTests(unittest.TestCase):
@@ -201,8 +201,8 @@ class StoryTests(unittest.TestCase):
         self.assertEqual(self.page.locator('#q1-tree-story').get_attribute('data-mode'),'scroll')
         self.remember_nodes()
         snapshots={}
-        self.assertEqual(self.page.locator('#q1-tree-story .story-step').count(),9)
-        for phase,expected in [(0,(1,0)),(1,(1,1)),(2,(4,4)),(3,(32,32)),(4,(32,32)),(5,(32,32)),(6,(32,32)),(7,(32,32)),(8,(32,32))]:
+        self.assertEqual(self.page.locator('#q1-tree-story .story-step').count(),8)
+        for phase,expected in [(0,(1,0)),(1,(1,1)),(2,(4,4)),(3,(32,32)),(4,(32,32)),(5,(32,32)),(6,(32,32)),(7,(32,32))]:
             self.scroll_progress(phase)
             self.counts(*expected)
             self.same_nodes()
@@ -215,7 +215,7 @@ class StoryTests(unittest.TestCase):
                 self.page.screenshot(path=str(SHOTS/f'desktop-phase-{phase}.png'))
         # Actual document scrolling is the animation clock. These
         # comparisons include geometry, so an opacity-only swap cannot pass.
-        for value in [.5,1.5,2.5,3.5,5.5,6.5,7.5]:
+        for value in [.5,1.5,2.5,3.5,5.5,6.5]:
             self.scroll_progress(value)
             middle=self.geometry()
             lo=int(value)
@@ -234,7 +234,7 @@ class StoryTests(unittest.TestCase):
         self.assertEqual(self.chart().locator('.story-structure-caption').text_content(),
                          'Shared radius · color runs from zero to value')
         self.assert_geometry_equal(self.geometry(),snapshots[4])
-        for phase in [8,7,6,5,4,3,2,1,0]:
+        for phase in [7,6,5,4,3,2,1,0]:
             self.scroll_progress(phase)
             self.assertEqual(self.geometry(),snapshots[phase])
             self.same_nodes()
@@ -313,10 +313,10 @@ class StoryTests(unittest.TestCase):
         for name,width,height in [('desktop',1440,1000),('desktop-900',1440,900),('desktop-short',1440,800),('laptop',1024,768),('tablet',850,1000),('mobile',390,844),('narrow',320,740)]:
             self.page.set_viewport_size({'width':width,'height':height})
             self.page.wait_for_timeout(100)
-            for phase in [0,1,2,3,4,5,6,7,8]:
+            for phase in [0,1,2,3,4,5,6,7]:
                 self.stage(phase)
                 self.no_overflow(f'{name} phase {phase}')
-                if phase in (4,5,6,7,8):
+                if phase in (4,5,6,7):
                     if self.page.locator('#q1-tree-story').get_attribute('data-mode')=='scroll':
                         for selector in ['.graphic-shell','#story-viz','.program-legend','#scene-caption','.scrub-control','#point-details']:
                             if not self.page.locator(selector).is_visible():

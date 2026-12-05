@@ -210,22 +210,21 @@ class PointDetailsTests(unittest.TestCase):
             self.selected(quarter, 'story')
             self.detail_values(quarter)
             self.same_nodes()
-        geometries = []
-        for phase, kind in ((6, 'period'), (7, 'relation')):
+        self.stage(5)
+        before = self.page.locator('#story-viz .story-dot').evaluate_all(
+            "nodes=>nodes.map(n=>[n.getAttribute('cx'),n.getAttribute('cy')])")
+        for phase, kind in ((6, 'relation'),):
             self.stage(phase)
             self.same_nodes()
             self.assertEqual(self.page.locator('.story-dot[data-visible="true"]').count(), 64)
-            geometries.append(self.page.locator('#story-viz .story-dot').evaluate_all(
-                "nodes=>nodes.map(n=>[n.getAttribute('cx'),n.getAttribute('cy')])"))
+            after = self.page.locator('#story-viz .story-dot').evaluate_all(
+                "nodes=>nodes.map(n=>[n.getAttribute('cx'),n.getAttribute('cy')])")
             for program in ('OW', 'ODSP'):
-                if kind == 'period':
-                    expected = Counter(row['period'] for row in ROWS.values())
-                else:
-                    expected = Counter()
-                    for row in ROWS.values():
-                        u, cases = direction(row['rate_change']), direction(row[program]['yoy'])
-                        key = 'zero' if not u or not cases else ('up' if u > 0 else 'down') + '-' + ('up' if cases > 0 else 'down')
-                        expected[key] += 1
+                expected = Counter()
+                for row in ROWS.values():
+                    u, cases = direction(row['rate_change']), direction(row[program]['yoy'])
+                    key = 'zero' if not u or not cases else ('up' if u > 0 else 'down') + '-' + ('up' if cases > 0 else 'down')
+                    expected[key] += 1
                 labels = self.page.locator(f'.story-group-label[data-group-kind="{kind}"][data-program="{program}"]')
                 actual = {}
                 for label in labels.all():
@@ -240,7 +239,9 @@ class PointDetailsTests(unittest.TestCase):
                 if kind == 'relation':
                     self.assertEqual(actual['zero'], 1, '2023 Q2 unemployment change must not enter a directional bin')
             self.page.locator('.graphic-shell').screenshot(path=str(OUT / f'grouping-{kind}.png'))
-        self.assertNotEqual(geometries[0], geometries[1], 'The same observations must visibly regroup')
+        self.assertNotEqual(before, after, 'The same observations must visibly regroup')
+        self.assertNotIn('By period', self.page.locator('#q1-tree-story .phase-nav').inner_text())
+        self.assertEqual(self.page.locator('#q1-tree-story .story-step').count(), 8)
         self.page.locator('#selected-quarter').select_option('2018 Q1')
         self.stage(6)
         self.selected('2018 Q1', 'pinned')
@@ -267,6 +268,169 @@ class PointDetailsTests(unittest.TestCase):
         self.assertEqual(offenders, [], 'Mobile details must remain within the viewport')
         self.assertEqual(self.page.locator('.story-dot').count(), 64)
         self.page.locator('#point-details').screenshot(path=str(OUT / 'mobile-quarter-details.png'))
+
+    def inspect_point(self, program, quarter, keyboard=False):
+        point = self.hit(program, quarter)
+        # Playwright hover scrolls clipped targets first. Finish that scroll
+        # before entering, because scrolling deliberately dismisses a card.
+        point.scroll_into_view_if_needed()
+        self.page.evaluate('()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))')
+        if keyboard:
+            point.focus()
+        else:
+            point.hover()
+
+    def tooltip_values(self, program, quarter):
+        tooltip = self.page.locator('#point-tooltip')
+        tooltip.wait_for(state='visible')
+        self.assertEqual(tooltip.get_attribute('role'), 'tooltip')
+        self.assertEqual(tooltip.get_attribute('data-quarter'), quarter)
+        self.assertEqual(tooltip.get_attribute('data-program'), program)
+        contents = tooltip.inner_text()
+        row = ROWS[quarter]
+        for value in (quarter, program, numeric(row[program]['current']),
+                      numeric(row[program]['previous']), numeric(row[program]['change'], signed=True),
+                      numeric(row[program]['yoy'], 1, signed=True) + '%'):
+            self.assertIn(value, contents)
+        bounds = tooltip.bounding_box()
+        viewport = self.page.viewport_size
+        self.assertGreaterEqual(bounds['x'], 0)
+        self.assertGreaterEqual(bounds['y'], 0)
+        self.assertLessEqual(bounds['x'] + bounds['width'], viewport['width'])
+        self.assertLessEqual(bounds['y'] + bounds['height'], viewport['height'])
+
+    def test_05_custom_tooltip_values_keyboard_dismissal_and_viewport_fit(self):
+        self.make_page(850, 1000)
+        self.page.emulate_media(reduced_motion='reduce')
+        self.open()
+        self.stage(3)
+        self.assertEqual(self.page.locator('#story-viz title, #story-viz [title]').count(), 0,
+                         'Native tooltips must not reappear over the custom card')
+        self.page.evaluate('document.activeElement.blur()')
+        self.inspect_point('OW', '2020 Q2')
+        self.tooltip_values('OW', '2020 Q2')
+        self.assertEqual(self.page.evaluate('document.activeElement.tagName'), 'BODY')
+        self.page.screenshot(path=str(OUT / 'custom-tooltip-ow.png'))
+        self.page.keyboard.press('Escape')
+        self.page.locator('#point-tooltip').wait_for(state='hidden')
+        self.inspect_point('ODSP', '2020 Q2')
+        self.tooltip_values('ODSP', '2020 Q2')
+        self.page.locator('#q1-tree-story .phase-nav').hover()
+        self.page.locator('#point-tooltip').wait_for(state='hidden')
+        self.inspect_point('ODSP', '2018 Q3', keyboard=True)
+        self.tooltip_values('ODSP', '2018 Q3')
+        self.page.keyboard.press('Escape')
+        self.page.locator('#point-tooltip').wait_for(state='hidden')
+        self.inspect_point('OW', '2025 Q4')
+        self.tooltip_values('OW', '2025 Q4')
+        self.stage(6)
+        self.page.locator('#point-tooltip').wait_for(state='hidden')
+        self.inspect_point('ODSP', '2020 Q2')
+        self.tooltip_values('ODSP', '2020 Q2')
+        self.stage(7)
+        self.page.locator('#point-tooltip').wait_for(state='hidden')
+        self.page.set_viewport_size({'width': 320, 'height': 740})
+        self.stage(3)
+        self.inspect_point('OW', '2018 Q1', keyboard=True)
+        self.tooltip_values('OW', '2018 Q1')
+        self.page.screenshot(path=str(OUT / 'custom-tooltip-narrow.png'))
+
+    def test_06_selected_labels_stay_local_without_crossing_the_tree(self):
+        self.page.emulate_media(reduced_motion='reduce')
+        self.open()
+        for width, height in ((1440, 1000), (375, 812)):
+            self.page.set_viewport_size({'width': width, 'height': height})
+            for phase in (3, 4, 6, 7):
+                self.stage(phase)
+                for quarter in ('2018 Q1', '2020 Q2', '2022 Q1', '2025 Q4'):
+                    self.page.locator('#selected-quarter').select_option(quarter)
+                    self.selected(quarter, 'pinned')
+                    geometry = self.page.locator('#story-viz').evaluate("""svg=>{
+                      const bounds=svg.getBoundingClientRect();
+                      return {
+                        leaders:[...svg.querySelectorAll('.story-selection-leader')]
+                          .filter(n=>Number(n.getAttribute('opacity'))>.1)
+                          .map(n=>n.getTotalLength()),
+                        labels:[...svg.querySelectorAll('.story-selection-label')]
+                          .filter(n=>Number(n.getAttribute('opacity'))>.1)
+                          .map(n=>{const b=n.getBoundingClientRect();return {
+                            text:n.textContent,left:b.left-bounds.left,right:b.right-bounds.left,
+                            top:b.top-bounds.top,bottom:b.bottom-bounds.top};}),
+                        width:bounds.width,height:bounds.height
+                      };
+                    }""")
+                    self.assertEqual(len(geometry['labels']), 2)
+                    for length in geometry['leaders']:
+                        self.assertLessEqual(length, 60,
+                            f'{width}px phase {phase} {quarter}: the callout leader must stay beside its point')
+                    for label in geometry['labels']:
+                        self.assertGreaterEqual(label['left'], -1)
+                        self.assertLessEqual(label['right'], geometry['width'] + 1)
+                        self.assertGreaterEqual(label['top'], -1)
+                        self.assertLessEqual(label['bottom'], geometry['height'] + 1)
+                self.page.locator('.graphic-shell').screenshot(path=str(OUT / f'local-labels-{width}-{phase}.png'))
+
+    def test_07_four_quarter_cohort_survives_direction_morph_and_scatter_restores_context(self):
+        self.open()
+        self.page.mouse.move(1, 1)
+        self.page.evaluate("window.__detailTestNodes=[...document.querySelectorAll('#story-viz .story-dot')]")
+        for progress in (5, 5.25, 5.5, 5.75, 6):
+            self.stage(progress)
+            self.same_nodes()
+            for program in ('OW', 'ODSP'):
+                points = self.page.locator(f'.story-dot[data-program="{program}"]')
+                evidence = points.evaluate_all("""nodes=>nodes.map(n=>({
+                    quarter:n.dataset.quarter,focused:n.dataset.focused==='true',
+                    opacity:Number(n.getAttribute('opacity'))}))""")
+                focus = [point for point in evidence if point['focused']]
+                context = [point for point in evidence if not point['focused']]
+                self.assertEqual({point['quarter'] for point in focus}, set(FOUR),
+                                 f'{program} must keep the same four quarters highlighted at {progress}')
+                self.assertEqual(len(context), 28)
+                self.assertGreater(min(point['opacity'] for point in focus),
+                                   max(point['opacity'] for point in context))
+                for quarter in FOUR:
+                    halo = self.page.locator(
+                        f'.story-focus-halo[data-program="{program}"][data-quarter="{quarter}"]')
+                    self.assertGreater(float(halo.get_attribute('opacity')), .9)
+        self.assertEqual(self.page.locator('#story-viz').get_attribute('data-interactive'), 'true')
+        self.assertEqual(self.page.locator('.story-dot-hit[data-visible="true"]').count(), 64)
+        for program in ('OW', 'ODSP'):
+            expected = Counter()
+            for quarter in FOUR:
+                row = ROWS[quarter]
+                u, cases = direction(row['rate_change']), direction(row[program]['yoy'])
+                key = 'zero' if not u or not cases else ('up' if u > 0 else 'down') + '-' + ('up' if cases > 0 else 'down')
+                expected[key] += 1
+                point = self.page.locator(f'.story-dot[data-program="{program}"][data-quarter="{quarter}"]')
+                self.assertEqual(point.get_attribute('data-relation'), key)
+            actual = {}
+            labels = self.page.locator(f'.story-group-label[data-program="{program}"]')
+            for label in labels.all():
+                key = label.get_attribute('data-group-key')
+                focused = int(label.get_attribute('data-focus-count'))
+                self.assertEqual(label.get_attribute('data-focus-denominator'), '4')
+                actual[key] = focused
+                if focused:
+                    self.assertRegex(label.locator('.story-group-focus-count').text_content(),
+                                     rf'(?<!\d){focused}\s*/\s*4(?!\d)')
+            self.assertEqual({key: count for key, count in actual.items() if count}, dict(expected))
+            self.assertEqual(sum(actual.values()), 4)
+        # A subdued observation remains inspectable, without becoming part
+        # of the four-quarter cohort used in the comparison above.
+        self.inspect_point('ODSP', '2018 Q1')
+        self.hit('ODSP', '2018 Q1').click()
+        self.selected('2018 Q1', 'pinned')
+        self.detail_values('2018 Q1')
+        self.assertEqual(self.page.locator('.story-dot[data-focused="true"]').count(), 8)
+        self.page.locator('.graphic-shell').screenshot(path=str(OUT / 'four-quarter-direction-cohort.png'))
+        self.stage(7)
+        self.same_nodes()
+        self.assertEqual(self.page.locator('.story-dot[data-focused="true"]').count(), 0)
+        self.assertEqual(self.page.locator('.story-dot[data-visible="true"]').count(), 64)
+        opacities = self.page.locator('.story-dot').evaluate_all(
+            "nodes=>nodes.map(n=>Number(n.getAttribute('opacity')))")
+        self.assertTrue(all(opacity > .99 for opacity in opacities), 'The final scatter restores all observations')
 
 
 if __name__ == '__main__':

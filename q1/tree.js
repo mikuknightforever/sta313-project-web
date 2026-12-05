@@ -6,7 +6,7 @@
   const rows = window.Q1_DATA.quarters.filter(row => row.unemploymentYoY !== null);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const desktop = matchMedia('(min-width: 1000px) and (min-height: 740px)');
-  const LAST = 8;
+  const LAST = 7;
   const FOUR = ['2020 Q2','2020 Q3','2020 Q4','2021 Q1'];
   const clamp = value => Math.max(0, Math.min(LAST, value));
   const signed = value => (Math.abs(value) <= 1e-8 ? '' : value > 0 ? '+' : '−') + Math.abs(value).toFixed(1);
@@ -20,13 +20,63 @@
     {kicker:'THE FULL PERIOD',title:'Bring all quarters into view.',period:'2018–2025 · 32 quarters',copy:'Now include all 32 quarters. Of the 31 with nonzero unemployment YoY, OW moved in the same direction in 21; ODSP did so in 20.',caption:'Program → year → quarter: 32 quarters per program. Angle and branch length do not yet encode the size of changes.'},
     {kicker:'GIVE THE BRANCHES VALUES',title:'Read growth and decline.',period:'Shared radius · caseload YoY',copy:'From the 0% ring, outward means growth and inward means decline from a year earlier. Longer colored segments mean larger changes. Both trees share a scale.',caption:'Colored segments run from zero to each quarter’s caseload YoY: positive outside, negative inside.'},
     {kicker:'FOLLOW FOUR QUARTERS',title:'OW branches move inside zero.',period:'2020 Q2—2021 Q1',copy:'In all four quarters, unemployment was above a year earlier and OW caseloads below. OW’s decline widened from 3.3% to 20.0%, moving its leaves farther inside zero.',caption:'All four OW leaves fall progressively farther inside zero. Unemployment is above a year earlier in each quarter.'},
-    {kicker:'REGROUP THE SAME QUARTERS',title:'Where do the quarters belong?',period:'Before · During · After',copy:'The same 32 quarters regroup by time period: 8 before, 13 during, and 11 after the project’s pandemic classification. Point to a leaf to compare its actual values.',caption:'Branches group quarters by period. Counts are out of 32 per program; branch lengths in this layout do not encode values.'},
-    {kicker:'GROUP BY THE RELATIONSHIP',title:'Which changes moved together?',period:'Direction · 32 quarters per program',copy:'During the pandemic period, unemployment rose year over year in 5 quarters. OW cases fell in 4 of those 5; ODSP cases fell in 2. The tree groups all quarters by both changes’ directions.',caption:'U = unemployment YoY; C = caseload YoY. Each leaf is one quarter. A zero change has its own group. Direction is not a success rate.'},
+    {kicker:'FOLLOW THE SAME FOUR QUARTERS',title:'Same quarters. Different branches.',period:'2020 Q2–2021 Q1 · in context',copy:'Follow the four ringed quarters into their branches. All four OW quarters have rising unemployment and falling cases. ODSP splits: cases rise in two quarters and fall in two. The other quarters remain as context.',caption:'Rings: 2020 Q2–2021 Q1. Group totals use all 32 quarters; focus counts use these four. Branch lengths organize groups, not values.'},
     {kicker:'COMPARE THE VALUES',title:'How large were the changes?',period:'2018–2025 · 32 quarters',copy:'The same quarters unfold onto shared scales. OW changes range from about −21% to +21%; ODSP from −2% to +3%. Direction, size, and timing all matter.',caption:'Horizontal: unemployment YoY (pp). Vertical: caseload YoY (%). Both plots share scales; zero lines only separate directions.'},
   ];
   const state = {progress:clamp(Number(root.dataset.startProgress) || 0),quarter:'2020 Q2',pinned:false};
   let mode = '', frame = 0, animation = 0, lastPhase = -1, announce = false;
   let inspection = null;
+  let tooltipPoint = null, tooltipTimer = 0;
+  const tooltip = $('#point-tooltip');
+  function hideTooltip() {
+    clearTimeout(tooltipTimer);
+    tooltipPoint = null;
+    tooltip.hidden = true;
+    $$('.story-dot-hit[aria-describedby]').forEach(point=>point.removeAttribute('aria-describedby'));
+  }
+  function leavePoint() {
+    clearTimeout(tooltipTimer);
+    tooltipTimer=setTimeout(()=>{
+      hideTooltip();
+      if (inspection?.kind==='hover') { inspection=null; schedule(); }
+    },120);
+  }
+  function renderTooltip() {
+    if (!tooltipPoint) return;
+    const {quarter,program}=tooltipPoint;
+    const hit=$(`.story-dot-hit[data-quarter="${quarter}"][data-program="${program}"]`);
+    if (!hit || hit.dataset.visible!=='true' || $('#story-viz').dataset.interactive!=='true') { hideTooltip(); return; }
+    const row=byQuarter.get(quarter), key=program.toLowerCase();
+    const previousQuarter=`${row.year-1} Q${row.quarterNumber}`, previous=byQuarter.get(previousQuarter);
+    tooltip.dataset.quarter=quarter;
+    tooltip.dataset.program=program;
+    $('#tooltip-quarter').textContent=quarter;
+    $('#tooltip-program').textContent=program;
+    $('#tooltip-yoy').textContent=signed(row[key+'YoY'])+'%';
+    $('#tooltip-cases').textContent=integer(row[key]);
+    $('#tooltip-previous-quarter').textContent=previousQuarter;
+    $('#tooltip-previous').textContent=previous ? integer(previous[key]) : '—';
+    $('#tooltip-delta').textContent=previous ? signedInteger(row[key]-previous[key]) : '—';
+    $('#tooltip-unemployment').textContent=row.unemployment.toFixed(2)+'%';
+    $('#tooltip-unemployment-change').textContent=signed(row.unemploymentYoY)+' pp from a year earlier';
+    $('#tooltip-action').textContent=state.pinned && state.quarter===quarter ? 'Pinned in both programs · click to unpin' : 'Click or Enter to pin quarter';
+    tooltip.hidden=false;
+    const anchor=hit.getBoundingClientRect(), box=tooltip.getBoundingClientRect();
+    const gap=14, margin=10, w=box.width, h=box.height;
+    const candidates=[
+      {x:anchor.right+gap,y:anchor.top-h/2+anchor.height/2},
+      {x:anchor.left-gap-w,y:anchor.top-h/2+anchor.height/2},
+      {x:anchor.left+anchor.width/2-w/2,y:anchor.top-gap-h},
+      {x:anchor.left+anchor.width/2-w/2,y:anchor.bottom+gap},
+    ];
+    const overflow=p=>Math.max(0,margin-p.x)+Math.max(0,p.x+w+margin-innerWidth)+Math.max(0,margin-p.y)+Math.max(0,p.y+h+margin-innerHeight);
+    candidates.sort((a,b)=>overflow(a)-overflow(b));
+    const best=candidates[0];
+    tooltip.style.left=Math.max(margin,Math.min(innerWidth-w-margin,best.x))+'px';
+    tooltip.style.top=Math.max(margin,Math.min(innerHeight-h-margin,best.y))+'px';
+    $$('.story-dot-hit[aria-describedby]').forEach(point=>point.removeAttribute('aria-describedby'));
+    hit.setAttribute('aria-describedby','point-tooltip');
+  }
   function visibleQuarters(position) {
     return position >= 3 ? rows.map(row=>row.quarter) : position >= 2 ? FOUR : ['2020 Q2'];
   }
@@ -35,23 +85,29 @@
   }
   function restore(snapshot) {
     const value = snapshot?.privateContent || snapshot;
-    if (value?.view !== 'q1-radial-story' || ![2,3].includes(value.version)) return;
-    if (Number.isFinite(value.progress)) state.progress = clamp(value.version===2 && value.progress>5 ? value.progress+2 : value.progress);
+    if (value?.view !== 'q1-radial-story' || ![2,3,4].includes(value.version)) return;
+    if (Number.isFinite(value.progress)) {
+      const migrated = value.version===2 && value.progress>5 ? value.progress+1
+        : value.version===3 && value.progress>5 ? Math.max(5,value.progress-1) : value.progress;
+      state.progress=clamp(migrated);
+    }
     if (rows.some(row => row.quarter === value.quarter)) state.quarter = value.quarter;
     if (typeof value.pinned === 'boolean') state.pinned = value.pinned;
   }
   restore(window.openai?.widgetState);
   function remember() {
-    if (window.openai?.setWidgetState) window.openai.setWidgetState({modelContent:{view:'q1-radial-story',stage:chapters[Number(root.dataset.phase) || 0].title,quarter:root.dataset.quarter || state.quarter},privateContent:{view:'q1-radial-story',version:3,...state}}).catch(() => {});
+    if (window.openai?.setWidgetState) window.openai.setWidgetState({modelContent:{view:'q1-radial-story',stage:chapters[Number(root.dataset.phase) || 0].title,quarter:root.dataset.quarter || state.quarter},privateContent:{view:'q1-radial-story',version:4,...state}}).catch(() => {});
   }
   const view = window.Q1TreeStory.create($('#story-viz'), rows, (quarter, event = {}) => {
     if (event.kind === 'leave') {
-      if (inspection?.kind === 'hover') { inspection=null; schedule(); }
+      leavePoint();
       return;
     }
     if (state.progress < 1 || !visibleQuarters(renderedProgress()).includes(quarter)) return;
+    clearTimeout(tooltipTimer);
+    if (event.program) tooltipPoint={quarter,program:event.program,kind:event.kind};
     if (['hover','focus'].includes(event.kind)) {
-      if (state.pinned) return;
+      if (state.pinned) { schedule(); return; }
       inspection={quarter,kind:event.kind};
       if (event.kind==='focus') announce=true;
     } else if (event.kind === 'click') {
@@ -77,6 +133,7 @@
     const focusRow=byQuarter.get(FOUR[focusIndex]);
     const focusCopy = `${focusRow.quarter}: unemployment YoY ${signed(focusRow.unemploymentYoY)} pp; OW caseload YoY ${signed(focusRow.owYoY)}%. The leaf sits inside zero: fewer cases than a year earlier.`;
     view.render({progress:position,quarter,reducedMotion:reduced.matches,selectionSource:source});
+    renderTooltip();
     $('#scene-kicker').textContent = chapter.kicker;
     $('#scene-title').textContent = chapter.title;
     $('#story-position').textContent = focusing && position < 5 ? focusRow.quarter : chapter.period;
@@ -138,13 +195,14 @@
     // Document scrolling lands on whole pixels. Treat subpixel keyframe
     // differences as the keyframe so its labels and numeric mode agree.
     if (Math.abs(value - Math.round(value)) < .001) value = Math.round(value);
-    if (Math.abs(state.progress-clamp(value))>.001) inspection=null;
+    if (Math.abs(state.progress-clamp(value))>.001) { inspection=null; hideTooltip(); }
     state.progress = clamp(value);
     schedule();
   }
   function go(value, smooth = true) {
     value = clamp(value);
     inspection=null;
+    hideTooltip();
     cancelAnimationFrame(animation); animation = 0;
     if (mode === 'scroll') {
       const points = anchors(), lo = Math.floor(value), hi = Math.min(LAST,lo+1);
@@ -195,7 +253,23 @@
   $('#selected-quarter').addEventListener('change',event=>{state.quarter=event.target.value;state.pinned=true;inspection=null;announce=true;schedule();remember();});
   $('#pin-quarter').addEventListener('click',()=>{state.quarter=root.dataset.quarter;state.pinned=!state.pinned;inspection=null;announce=true;schedule();remember();});
   $('#follow-story').addEventListener('click',()=>{state.pinned=false;inspection=null;announce=true;schedule();remember();});
-  window.addEventListener('scroll',readScroll,{passive:true});
+  tooltip.addEventListener('pointerenter',()=>clearTimeout(tooltipTimer));
+  tooltip.addEventListener('pointerleave',leavePoint);
+  $('#story-viz').addEventListener('pointerout',event=>{
+    if (event.target.closest('.story-dot-hit') && !event.relatedTarget?.closest?.('.story-dot-hit')) leavePoint();
+  });
+  $('#story-viz').addEventListener('focusout',event=>{
+    if (!event.relatedTarget?.closest?.('.story-dot-hit')) hideTooltip();
+  });
+  // Hover does not move keyboard focus into this chart. Catch Escape before
+  // the chapter bridge so it dismisses this card before closing the reader.
+  document.addEventListener('keydown',event=>{
+    if (event.key==='Escape' && !tooltip.hidden) { event.preventDefault(); hideTooltip(); }
+  },true);
+  document.addEventListener('pointerdown',event=>{
+    if (!event.target.closest('#point-tooltip,.story-dot-hit')) hideTooltip();
+  });
+  window.addEventListener('scroll',()=>{hideTooltip();readScroll();},{passive:true});
   desktop.addEventListener('change',setMode);
   reduced.addEventListener('change',()=>{cancelAnimationFrame(animation);animation=0;schedule();});
   window.addEventListener('resize',()=>{readScroll();schedule();});
