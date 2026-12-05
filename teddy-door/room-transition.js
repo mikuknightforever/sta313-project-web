@@ -53,8 +53,9 @@
         { selector: "#q1-conclusion", start: .31, end: .82 },
       ],
       contentEnterSequence: [
-        { selector: ".report-intro h1", end: .75 },
-        { selector: ".report-intro p, .begin-evidence", end: .38 },
+        // Forward entry opens on the chart; reverse entry can show the conclusion.
+        { selector: "#q1-comparison .context-lead, #trend-title, #q1-conclusion", end: .75 },
+        { selector: "#q1-comparison .context-copy, #q1-comparison .figure-top p, .report-header, .report-conclusion p, .report-conclusion a", end: .38 },
       ],
       reverseTransition: true,
     },

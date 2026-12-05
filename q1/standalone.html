@@ -62,6 +62,8 @@
 </style>
   <style>
 #q1-tree-story{--story-paper:var(--q1-paper,#FFFAF8);--story-nav:var(--q1-navigation,#F8E6E3);--story-ink:#24313b;--story-muted:#687581;--story-line:#e5d8d3;--story-ow:#1c4f83;--story-odsp:#4c9850;color:var(--story-ink);background:var(--story-paper);font:16px/1.75 -apple-system,BlinkMacSystemFont,"Helvetica Neue","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;padding:0 max(24px,calc((100% - 1340px)/2));}
+/* Compact stage copy changes height; preserve the reader's native scroll offset. */
+html:has(#q1-tree-story[data-mode=manual]){overflow-anchor:none}
 #q1-tree-story *{box-sizing:border-box}#q1-tree-story [hidden]{display:none!important}
 #q1-tree-story h1,#q1-tree-story h2,#q1-tree-story h3,#q1-tree-story p{margin:0}
 #q1-tree-story a{color:inherit;text-underline-offset:4px}
