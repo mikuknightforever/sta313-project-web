@@ -50,7 +50,8 @@
       WID = d3.greatest(d3.range(4, NQ).map(t => ({ t, n: DATA.CMAS.filter(c => c.rows[t].gap > c.rows[t - 4].gap).length })), d => d.n);
       A = api(chartOnly);
       window.__facts = F; window.__out = { OUT, BT, MED, LAB, NQ, NT, HZ, WID };
-      S.sel = F.endWidest.e.id; S.mode = (V.modes || ["level"])[0];
+      // The chapter page opens with no CMA selected: the card appears only after a click on a block.
+      S.sel = chartOnly ? null : F.endWidest.e.id; S.mode = (V.modes || ["level"])[0];
       const U = new URLSearchParams(location.search), ti = LAB.findIndex(l => l.replace(" ", "") === U.get("t"));
       if (ti >= 0) S.t = ti;
       if (DATA.CMAS.some(c => c.id === U.get("cma"))) S.sel = U.get("cma");
@@ -65,6 +66,15 @@
       }
       build(); render();
       Q2.onResize(() => render());
+      if (chartOnly) {
+        // The map is sized to the screen height as well: redraw when the height changes or the web fonts settle the
+        // header's line breaks (the drawing itself is cached and only rebuilt when its size changes).
+        let lastH = innerHeight, hTimer;
+        addEventListener("resize", () => { if (innerHeight === lastH) return; lastH = innerHeight; clearTimeout(hTimer); hTimer = setTimeout(render, 120); });
+        document.fonts?.ready.then(() => render());
+        const above = new ResizeObserver(() => { clearTimeout(hTimer); hTimer = setTimeout(render, 60); });
+        [".q-head", "#map-year-controls", "#f1Title", "#f1Key"].forEach(s => { const el = document.querySelector(s); if (el) above.observe(el); });
+      }
       document.body.dataset.ready = "1";
     }).catch(Q2.fail);
   }
@@ -245,10 +255,19 @@
     const restY = () => {
       const sticky = getComputedStyle(slide).position === "sticky" ? parseFloat(getComputedStyle(slide).top) || 0 : 0;
       const el = sticky ? slide.parentElement : host;
+      // Scroll only as far as needed to show the whole map, so the page title stays in view when it all fits.
+      const mapBottom = host.getBoundingClientRect().bottom + scrollY;
+      const enough = Math.max(0, mapBottom - innerHeight + 12);
       // A short map fits before reaching the top. Do not align it so far that
       // its own year gesture starts the story cover and loses map ownership.
-      return Math.min(coverStartY(), Math.max(0, el.getBoundingClientRect().top + scrollY - sticky));
+      return Math.min(coverStartY(), enough, Math.max(0, el.getBoundingClientRect().top + scrollY - sticky));
     };
+    // Escape closes the selected CMA's card first; the next Escape returns to the film as before.
+    window.addEventListener("keydown", event => {
+      if (event.key !== "Escape" || event.defaultPrevented || !S.sel) return;
+      event.preventDefault();
+      pick(null);
+    }, true);
     // A tall viewport may show the story's edge even at scroll zero. Keep the
     // map's years available until scrolling beyond the cover's entry position.
     const mapActive = () => {
@@ -306,7 +325,12 @@
   }
   function setT(t) { S.t = Math.max(0, Math.min(NT - 1, t)); sync(); nowText(); V.fig1.update(A); card(); f2Marker(); btn(); }
   function setHover(id) { if (S.hover === id) return; S.hover = id; V.fig1.update(A); card(); }
-  function pick(id) { S.sel = id; S.hover = null; V.fig1.update(A); card(); if (!A.chartOnly) { fig2(); tables(); } }
+  function pick(id) {
+    // Chapter page: a second click on the selected block, the close button, Escape or the empty ground closes the card.
+    if (A.chartOnly && id === S.sel) id = null;
+    if (!id && !A.chartOnly) return;
+    S.sel = id; S.hover = null; V.fig1.update(A); card(); if (!A.chartOnly) { fig2(); tables(); }
+  }
   function play() {
     if (window.ChapterBridge?.embedded && !window.ChapterBridge.active) return;
     if (S.t >= NT - 1) S.t = -1;
@@ -356,9 +380,12 @@
 
   // ---------- Figure 1b: card ----------
   function card() {
-    const id = S.hover || S.sel, e = ent(id), t = S.t, out = isOut(t), preview = !!S.hover && S.hover !== S.sel, n = DATA.CMAS.length;
-    const v = val(id, t), k = clsOf(v), b = band(id, t), r = rankAt(id, t), row = e.rows[Math.min(t, NQ - 1)], dv = chg(id, t);
     const el = d3.select("#card"); el.selectAll("*").remove();
+    // Chapter page: the card shows only the clicked CMA, floating over the map's empty corner; hover only outlines.
+    if (A.chartOnly) { el.property("hidden", !S.sel); document.getElementById("fig1").dataset.selected = S.sel ? "true" : "false"; if (!S.sel) return; }
+    const id = A.chartOnly ? S.sel : S.hover || S.sel, e = ent(id), t = S.t, out = isOut(t), preview = !!S.hover && S.hover !== S.sel, n = DATA.CMAS.length;
+    const v = val(id, t), k = clsOf(v), b = band(id, t), r = rankAt(id, t), row = e.rows[Math.min(t, NQ - 1)], dv = chg(id, t);
+    if (A.chartOnly) el.append("button").attr("type", "button").attr("class", "card-close").attr("aria-label", `Close ${e.name}`).text("×").on("click", () => { pick(null); document.getElementById("fig1").focus({ preventScroll: true }); });
     el.append("p").attr("class", "mode").text((A.chartOnly ? "" : "Figure 1b · ") + (preview ? "Preview · click to select" : "Selected CMA"));
     el.append("h3").text(e.name);
     el.append("p").attr("class", "per").text(`${LAB[t]} · ${phaseOf(t)}`);

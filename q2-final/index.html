@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="assets/q2-maplab.css">
   <link rel="stylesheet" href="assets/q2-blocks.css">
   <link rel="stylesheet" href="assets/e.css">
-  <link rel="stylesheet" href="assets/final.css?v=ice-blue">
+  <link rel="stylesheet" href="assets/final.css?v=flat-map">
   <link rel="stylesheet" href="assets/fullscreen.css?v=visible">
   <script defer src="assets/fullscreen.js?v=smooth-q2"></script>
   <script defer src="assets/map-assembly.js?v=smooth-q2"></script>
@@ -28,10 +28,6 @@
         <button type="button" class="ghost" id="nextYear">Next year</button>
         <p class="year-hint" id="yearHint">Scroll anywhere to change year: down moves forward, up moves back. After the last year, scrolling goes on to the story. Use the buttons or arrow keys too.</p>
       </div>
-      <div class="toolbar" role="group" aria-label="Treemap view">
-        <div class="seg" id="viewSeg"></div>
-        <button type="button" class="ghost" id="turnBtn">Turn 90°</button>
-      </div>
       <div class="map-runway">
         <div class="map-slide">
           <figure class="fig" id="fig1" tabindex="0" aria-describedby="yearHint">
@@ -40,7 +36,7 @@
             <button type="button" class="ghost map-assembly-button" aria-controls="f1" hidden>Play map assembly</button>
             <div class="map-grid">
               <div class="chart" id="f1"></div>
-              <aside class="card-panel" id="card" aria-live="polite" aria-label="Selected area"></aside>
+              <aside class="card-panel" id="card" aria-live="polite" aria-label="Selected area" hidden></aside>
             </div>
             <p class="note" id="f1Note"></p>
           </figure>
@@ -65,9 +61,9 @@
   <div class="tip" id="tip" role="tooltip" hidden></div>
   <script src="assets/vendor/d3.v7.min.js"></script>
   <script src="assets/q2-common.js?v=title-only"></script>
-  <script src="assets/q2-maplab.js?v=page-wheel"></script>
+  <script src="assets/q2-maplab.js?v=flat-map"></script>
   <script src="assets/iso-blocks.js"></script>
-  <script src="assets/q2-blocks.js?v=quarter-motion"></script>
+  <script src="assets/q2-blocks.js?v=flat-map"></script>
   <script src="assets/e.js?v=ice-blue"></script>
   <script>
     const data = Q2.load("./");

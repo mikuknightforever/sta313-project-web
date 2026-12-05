@@ -207,11 +207,11 @@
           rootStyle = frame.contentDocument.documentElement.style;
           rootStyle.setProperty("overflow-anchor", "none");
           view.scrollTo({ top: 0, behavior: "instant" });
+          // Scroll only as far as the whole map needs. The chapter is laid out so the
+          // page title, year controls, key and map share one screen, so this keeps
+          // the title in view; a short window still shows the complete map.
           const mapBounds = map.getBoundingClientRect();
-          const leadingSpace = Math.max(12, Math.min(145, (view.innerHeight - mapBounds.height) / 2));
-          const captionTop = map.closest("#fig1").getBoundingClientRect().top - 12;
-          landingScroll = Math.max(0, mapBounds.bottom - view.innerHeight + 16,
-            Math.min(captionTop, mapBounds.top - leadingSpace));
+          landingScroll = Math.max(0, mapBounds.bottom - view.innerHeight + 16);
         }
         // Stay on the map side of the map-to-story handoff. Centering the
         // blocks alone can land inside that passage, where the next wheel
