@@ -27,7 +27,7 @@ html:has(#regional-journey) { overflow: hidden; }
 .regional-heading, .regional-footer { grid-column: 1 / -1; }
 .regional-heading { min-width: 0; }
 .regional-heading h2 { margin: 0; }
-.period-nav { min-width: 0; align-self: start; }
+.period-nav { min-width: 0; align-self: center; }
 .period-nav .seg {
   --wheel-unit: 1px;
   --wheel-font-size: 13px;
@@ -66,7 +66,11 @@ html:has(#regional-journey) { overflow: hidden; }
   color: var(--ink);
 }
 .period-nav .seg button:focus-visible { z-index: 2; }
-.period-nav .hint { margin: 8px 4px 0; font-variant-numeric: tabular-nums; }
+.period-nav .hint {
+  margin: 14px 0 0; width: 100%; text-align: center;
+  color: var(--ink); font-size: 17px; font-weight: 700; line-height: 1.4;
+  font-variant-numeric: tabular-nums; text-wrap: balance;
+}
 .regional-scene-stack { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
 .regional-scene {
   position: absolute;
@@ -147,7 +151,7 @@ html:has(#regional-journey) { overflow: hidden; }
 }
 .stab-panel .stab-sub { margin: 0 0 24px; font-size: 13px; }
 .stab-panel .rho-rows { border: 0; border-radius: 0; }
-.stab-panel .rho-row { grid-template-columns: minmax(0, 1.5fr) 3em minmax(0, 1fr); gap: 12px; padding: 16px 0; }
+.stab-panel .rho-row { border: 0; grid-template-columns: minmax(0, 1.5fr) 3em minmax(0, 1fr); gap: 12px; padding: 16px 0; }
 .stab-panel .rho-row.on { background: transparent; }
 .stab-panel .rho-lab { font-size: 14px; }
 .stab-panel .rho-lab span { margin-top: 2px; font-size: 12px; }
@@ -210,4 +214,27 @@ html:has(#regional-journey) { overflow: hidden; }
   .regional-scene, .regional-scene > .scene-content { will-change: auto; }
   .entity-transition { display: none; }
   .period-nav .seg button { transition: none; }
+}
+
+/* Give the complete map the space between the heading and navigation. */
+.regional-scene[data-scene="map"] > .scene-content { overflow: hidden; }
+#fig2 {
+  position: relative; display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  height: 100%; min-height: 0; margin: 0; padding: 0;
+}
+#fig2 .map-grid, #fig2 .map-column { min-height: 0; height: 100%; }
+#f2map { position: relative; height: 100%; min-height: 0; }
+#f2map > svg { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; }
+#mapLegend { margin: 0 0 6px; gap: 3px 12px; }
+#close-region { position: absolute; top: 0; right: 0; margin: 0; z-index: 2; }
+#fig2 .map-method-note {
+  margin: 4px 0 0; color: var(--muted);
+  font: 400 clamp(7px, .75vw, 10px)/1.45 var(--q3-body-font);
+  white-space: nowrap;
+}
+#fig2 #card { min-height: 0; max-height: 100%; overflow-y: auto; }
+@media (max-width: 700px) {
+  #fig2 .map-method-note { font-size: 9px; }
+  .regional-stage { grid-template-columns: 88px minmax(0, 1fr); }
 }

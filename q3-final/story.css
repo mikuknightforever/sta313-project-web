@@ -42,7 +42,7 @@ body:not(.entered){overflow:hidden}
 .legend button[aria-pressed=true]{border-color:var(--accent)}
 .legend i{display:inline-block;width:8px;height:8px;border-radius:1px;margin-right:6px;background:var(--swatch)}
 #show-all{color:var(--muted)}
-.charts-panel{background:var(--q3-surface);border:1px solid var(--line);border-radius:10px;padding:18px 18px 12px}
+.charts-panel{background:transparent;border:0;border-radius:0;padding:18px 18px 12px}
 .chart-figure{margin:0}
 .chart-figure+ .chart-figure{margin-top:12px}
 figcaption{font-size:12px;color:var(--ink);margin-bottom:6px}

@@ -29,7 +29,7 @@
   <div class="pitch" aria-label="Why this version">
     <p><b>Motivation.</b> Q3 asks where the long-term share is higher than Ontario's. Here that difference is the height: the plate is Ontario's level, and each CMA's block rises above it or sinks into it, on equal tiles in rough map positions.</p>
     <p><b>Appeal.</b> Above and below Ontario read at a glance as raised and sunken; switching periods shows which CMAs stay up.</p>
-    <p><b>Cost.</b> Caseload size is no longer shown (it is in the card and Figure 3); 3D can hide a block behind a raised one (Turn 90° and the top view help); tile positions are approximate (Shape → Map shows the real boundaries).</p>
+    <p><b>Cost.</b> Caseload size is no longer shown (it is in the card and the regional ranking); 3D can hide a block behind a raised one (Turn 90° and the top view help); tile positions are approximate (Shape → Map shows the real boundaries).</p>
   </div>
 
   <section class="defs" aria-label="Definitions">
@@ -59,7 +59,7 @@
     </div>
 
     <div class="toolbar">
-      <div class="seg" id="modeSeg" role="group" aria-label="Measure for Figure 1a">
+      <div class="seg" id="modeSeg" role="group" aria-label="Measure for Ontario duration chart">
         <button type="button" data-mode="count">Number of cases</button>
         <button type="button" data-mode="share">Share of cases</button>
       </div>
@@ -67,9 +67,9 @@
     </div>
 
     <figure class="fig">
-      <figcaption><b>Figure 1a.</b> <span id="f1aTitle">OW cases by time on assistance, Ontario</span></figcaption>
+      <figcaption><span id="f1aTitle">OW cases by time on assistance, Ontario</span></figcaption>
       <div class="chart" id="f1a"></div>
-      <figcaption><b>Figure 1b.</b> Long-term share (19+ months), Ontario — same time axis</figcaption>
+      <figcaption>Long-term share (19+ months), Ontario — same time axis</figcaption>
       <div class="chart" id="f1b"></div>
       <p class="note">Grey band: pandemic period (Mar 2020 – May 2023; the last quarterly observation inside it is 2023 Q1). Click a duration band in the legend to move it onto the baseline so it can be compared on its own.</p>
     </figure>
@@ -79,7 +79,8 @@
 </div>
 <main class="page" id="regional-journey">
   <section class="regional-stage" id="regional-stage" data-scene="map" aria-label="Regional evidence">
-    <header class="regional-heading"><h2 id="regional-scene-title" aria-live="polite">Where is the long-term share higher, and does it last?</h2></header>
+    <header class="regional-heading">
+      <span class="chapter-number" id="regional-question-number" aria-hidden="true">2</span><h2 id="regional-scene-title" aria-live="polite">Where is the long-term share higher, and does it last?</h2></header>
     <nav class="period-nav" aria-label="Period for all regional views">
       <div class="seg" id="periodSeg" role="group" aria-label="Period"></div>
       <p class="hint" id="periodNow" aria-live="polite"></p>
@@ -89,18 +90,19 @@
       <section class="regional-scene" data-scene="map" aria-label="Regional map">
         <div class="scene-content" tabindex="0">
     <figure class="fig" id="fig2">
-      <figcaption><b>Figure 2a.</b> Long-term share vs. Ontario</figcaption>
+      <figcaption>Long-term share vs. Ontario</figcaption>
       <div class="toolbar tight block-tools"><span class="lab-t">View</span><div class="seg" id="viewSeg" role="group" aria-label="View"></div><button type="button" class="ghost" id="turnBtn" aria-label="Turn the blocks 90 degrees">Turn 90°</button><span class="lab-t">Shape</span><div class="seg" id="shapeSeg" role="group" aria-label="Shape"></div></div>
       <div class="map-legend" id="mapLegend"></div>
       <button id="close-region" type="button" aria-label="Close CMA details">×</button>
       <div class="map-grid">
         <div class="map-column">
           <div class="chart" id="f2map"></div>
-          <p class="note">One block per CMA on an equal tile in a rough map position (Thunder Bay is far north-west of where it is shown), so area carries no data. The plate stands for Ontario's long-term share in the same period: a block rises above it by as many points as the CMA is higher, or sinks into it by as many points as it is lower, on one scale for every block (see the +10 / −10 pp references); the view is isometric, so the same height is the same number of pixels anywhere. The top colour repeats the difference in the five map classes. Side faces are the top colour, darker: they only show the shape. A raised block can hide one behind it: use Turn 90°, the top view, Figure 3 or the card. Names are shown where they fit. Shape → Map: each CMA is drawn as its 2021 Census boundary instead of a tile, on a north-up tilted map (as Part 2's versions K and N); a block lower than Ontario becomes a pit cut into the land. Large CMAs then cover more of the land, which carries no data, and Thunder Bay sits in the north-west corner, not in its true position.</p>
+          <p class="note">One block per CMA on an equal tile in a rough map position (Thunder Bay is far north-west of where it is shown), so area carries no data. The plate stands for Ontario's long-term share in the same period: a block rises above it by as many points as the CMA is higher, or sinks into it by as many points as it is lower, on one scale for every block (see the +10 / −10 pp references); the view is isometric, so the same height is the same number of pixels anywhere. The top colour repeats the difference in the five map classes. Side faces are the top colour, darker: they only show the shape. A raised block can hide one behind it: use Turn 90°, the top view, the regional ranking or the card. Names are shown where they fit. Shape → Map: each CMA is drawn as its 2021 Census boundary instead of a tile, on a north-up tilted map (as Part 2's versions K and N); a block lower than Ontario becomes a pit cut into the land. Large CMAs then cover more of the land, which carries no data, and Thunder Bay sits in the north-west corner, not in its true position.</p>
         </div>
-        <aside class="card-panel" id="card" aria-live="polite" aria-label="Figure 2b, analysis of one CMA"></aside>
+        <aside class="card-panel" id="card" aria-live="polite" aria-label="Analysis of one CMA"></aside>
       </div>
       <p class="takeaway" id="mapTakeaway"></p>
+      <p class="map-method-note" id="map-method-note">Height: difference from Ontario (pp). Raised = higher; sunk = lower. Illustrative regions, not CMA boundaries. Thunder Bay shown as an inset.</p>
     </figure>
 
         </div>
@@ -108,7 +110,7 @@
       <section class="regional-scene" data-scene="ranking" aria-label="Regional ranking" aria-hidden="true" inert>
         <div class="scene-content" tabindex="0">
     <figure class="fig ranking-figure">
-        <figcaption><b>Figure 3.</b> Long-term share <span id="f3Period">in the selected period</span></figcaption>
+        <figcaption>Long-term share <span id="f3Period">in the selected period</span></figcaption>
         <div class="toolbar tight ranking-topline">
           <label class="sel">Sort by
             <select id="sortSel">
@@ -130,7 +132,7 @@
         <div class="scene-content" tabindex="0">
     <div class="two-col f5-grid">
       <figure class="fig scatter-figure">
-        <figcaption><b>Figure 5.</b> Unemployment vs. long-term OW share (<span id="f5aPeriod">selected period</span>)</figcaption>
+        <figcaption>Unemployment vs. long-term OW share (<span id="f5aPeriod">selected period</span>)</figcaption>
         <div class="chart" id="f5a"></div>
         <p class="note" id="f5aNote"></p>
       </figure>

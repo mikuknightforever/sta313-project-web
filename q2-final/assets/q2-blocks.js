@@ -11,20 +11,22 @@
    Everything else is the shared map-lab engine (q2-maplab.js); geometry is ../../shared/iso-blocks.js. */
 window.Q2Blocks = (kind, { animateQuarters = false } = {}) => {
   const motionEnabled = animateQuarters;
-  let M = null, VIEW = "iso", TURN = 0, WGT = null;
-  const VIEWS = [{ id: "iso", label: kind === "map" ? "3D" : "Isometric" }, { id: "top", label: "Top view" }];
+  // Chapter page: one fixed isometric view. The printed number carries the gap, so every block has the same
+  // height (no height scale, no view or turn controls, no north arrow), and nothing can hide behind a tall block.
+  const VIEW = "iso", TURN = 0;
+  let M = null, WGT = null;
   const ZMAX = 40;                                        // height scale domain (pp); the largest gap in the data is 36.0
   const ZK = kind === "tiles" ? 1.05 : 0.30;              // 40 pp = ZK × the ground unit, in pixels
-  const RULER = [10, 20, 30];
+  const ZFLAT = 9;                                        // the one block height, in the same pp units (a low slab)
   const SLAB = 5;                                         // base-slab height (px) under each location group (M)
-
-  function controls(A) {
-    if (document.querySelector("#viewSeg button")) return;
-    Q2.seg("#viewSeg", VIEWS, d => d.label, d => d.id === VIEW, d => { VIEW = d.id; M = null; render(A); update(A); note2(A); });
-    document.getElementById("turnBtn").addEventListener("click", () => { TURN = (TURN + 1) % 4; M = null; render(A); update(A); });
-  }
-  const note2 = A => { document.getElementById("f1Note").textContent = note(A); };
   const weights = A => new Map(A.DATA.CMAS.map(c => [c.id, d3.mean(c.rows, r => r.owF + r.odF)]));
+  // The tallest drawing that keeps the page title, the year controls, the key and the whole map on one screen.
+  function maxHeight() {
+    const head = document.querySelector(".q-head"), host = document.getElementById("f1");
+    if (!head || !host || innerWidth < 821) return Infinity;
+    const above = host.getBoundingClientRect().top - head.getBoundingClientRect().top;
+    return Math.max(340, innerHeight - above - 24);
+  }
 
   // ---------- N: the CMAs' own shapes (version K's map), north up and tilted, with M's colours ----------
   let GM = null;
@@ -98,20 +100,24 @@ window.Q2Blocks = (kind, { animateQuarters = false } = {}) => {
   }
 
   function render(A) {
-    controls(A);
     if (kind === "map") return renderMapShapes(A);
-    const w = Q2.W("f1");
-    if (M && M.w === w && M.view === VIEW && M.turn === TURN) return;
-    const ids = A.DATA.CMAS.map(c => c.id), n = w < 560, top = VIEW === "top", pad = 10;
+    const room = Q2.W("f1"), hmax = maxHeight();
+    if (M && M.room === room && M.hmax === hmax) return;
+    const ids = A.DATA.CMAS.map(c => c.id), top = VIEW === "top", pad = 10;
     if (!WGT) WGT = weights(A);
     const base = kind === "tiles" ? Iso.tiles(ids) : Iso.treemap(id => WGT.get(id), 1.6, 1);
     const T = Iso.turn(base.boxes, TURN, base.W, base.H), TG = base.groups ? Iso.turn(base.groups, TURN, base.W, base.H).list : [];
-    const k0 = (w - 2 * pad) / ((T.W + T.H) * Iso.C30), zmax = top ? 0 : ZK * k0;
-    const RB = base.groups && !top ? 70 : 0;              // treemap: a band above the drawing for the scale (back blocks fill the corners)
-    const F = Iso.fit(T.W, T.H, w, zmax + (base.groups ? SLAB : 0) + 16 + RB, pad, top);
-    const kz = zmax / ZMAX, z0 = base.groups && !top ? SLAB : 0;
+    // Fit the drawing to the width, then shrink it until it also fits the screen height (two passes settle it).
+    let w = room, k0, zmax, F;
+    for (let pass = 0; pass < 3; pass++) {
+      k0 = (w - 2 * pad) / ((T.W + T.H) * Iso.C30); zmax = top ? 0 : ZK * k0;
+      F = Iso.fit(T.W, T.H, w, zmax * ZFLAT / ZMAX + (base.groups ? SLAB : 0) + 16, pad, top);
+      if (F.h <= hmax) break;
+      w = Math.max(320, Math.floor(w * hmax / F.h));
+    }
+    const n = w < 560, kz = zmax / ZMAX, z0 = base.groups && !top ? SLAB : 0;
     const svg = Q2.svgIn("f1", w, F.h, kind === "tiles" ? "Isometric blocks, one per CMA in rough map positions: height = gap, top colour = change against a year earlier"
-      : "Isometric treemap of the 15 CMAs: footprint = average single-person cases, height = gap, top colour = change against a year earlier");
+      : "Isometric treemap of the 15 CMAs: footprint = average single-person cases, printed number = gap, top colour = change against a year earlier");
     svg.attr("role", "group");
     A.hatch(svg);
     // ground plate
@@ -138,25 +144,12 @@ window.Q2Blocks = (kind, { animateQuarters = false } = {}) => {
       const bb = this.getBBox(), dx = bb.x < 2 ? 2 - bb.x : bb.x + bb.width > w - 2 ? w - 2 - bb.x - bb.width : 0;
       if (dx) d3.select(this).attr("x", +d3.select(this).attr("x") + dx); });
     Q2.declutter(glab.nodes().sort((p, q) => d3.select(q).datum().u1 - d3.select(q).datum().u0 + d3.select(q).datum().v1 - d3.select(q).datum().v0 - (d3.select(p).datum().u1 - d3.select(p).datum().u0 + d3.select(p).datum().v1 - d3.select(p).datum().v0)), 2);
-    // height scale (isometric only): reference blocks (tiles: top-left corner; treemap: the band above), and a north arrow
-    if (!top) {
-      const tiles = kind === "tiles", refs = tiles ? RULER : [10, 20], rs = tiles ? 0.26 : 0.06, rg = svg.append("g").attr("class", "ruler"), x0 = pad + 4;
-      const yb = tiles ? pad + zmax + 10 + (n ? 6 : 14) : pad + 26 + 20 * kz;
-      rg.append("text").attr("class", "lbl").attr("x", x0).attr("y", pad + 10).style("font-size", "11px").text("Height = gap (pp)");
-      refs.forEach((v, i) => { const cx = x0 + i * (rs * k0 * 2 * Iso.C30 + 14), b = { u0: 0, u1: rs, v0: 0, v1: rs };
-        const RP = { P: (u, vv, z = 0) => [cx + (u - vv) * Iso.C30 * k0 + rs * Iso.C30 * k0, yb + (u + vv) * Iso.S30 * k0 - z], top: false }, f = Iso.faces(b, 0, v * kz, RP);
-        rg.append("path").attr("class", "rwall-l").attr("d", f.left); rg.append("path").attr("class", "rwall-r").attr("d", f.right); rg.append("path").attr("class", "rtop").attr("d", f.top);
-        const [tx, ty] = Iso.centre(b, v * kz, RP); rg.append("text").attr("class", "lbl").attr("x", tx).attr("y", ty - 5).attr("text-anchor", "middle").style("font-size", "10.5px").text(v); });
-      const [nx, ny] = Iso.north(TURN, base.W, base.H, F), cxn = tiles ? x0 + 14 : x0 + 2 * (rs * k0 * 2 * Iso.C30 + 14) + 40, cyn = tiles ? yb + rs * k0 + 30 : pad + RB / 2;
-      const ng = svg.append("g").attr("class", "northa");
-      ng.append("line").attr("x1", cxn - nx * 10).attr("y1", cyn - ny * 10).attr("x2", cxn + nx * 12).attr("y2", cyn + ny * 12);
-      ng.append("path").attr("d", `M${cxn + nx * 16},${cyn + ny * 16}L${cxn + nx * 8 - ny * 4},${cyn + ny * 8 + nx * 4}L${cxn + nx * 8 + ny * 4},${cyn + ny * 8 - nx * 4}Z`);
-      ng.append("text").attr("class", "lbl").attr("x", cxn + nx * 24).attr("y", cyn + ny * 24).attr("dy", "0.35em").attr("text-anchor", "middle").style("font-size", "11px").text("N");
-    }
-    // outlook label: bottom right for tiles; in the free scale band at the top right for the treemap (group names use the edges)
-    svg.append("text").attr("class", "olabel").attr("x", w - 8).attr("y", RB ? pad + 12 : F.h - 8).attr("text-anchor", "end").style("display", "none");
+    // outlook label (not used on the chapter page, which shows data only)
+    svg.append("text").attr("class", "olabel").attr("x", w - 8).attr("y", F.h - 8).attr("text-anchor", "end").style("display", "none");
     A.interactive(blocks);
-    M = { w, view: VIEW, turn: TURN, svg, F, kz, z0, blocks, n, glab };
+    // a click on the ground, away from every block, closes the selected CMA's card
+    svg.on("click", event => { if (!event.target.closest(".blk")) A.pick(null); });
+    M = { room, hmax, w, svg, F, kz, z0, blocks, n, glab };
   }
 
   function update(A) {
@@ -184,7 +177,7 @@ window.Q2Blocks = (kind, { animateQuarters = false } = {}) => {
 
     const label = new Map();
     svg.selectAll("g.blk").each(function (b) {
-      const id = b.id, v = A.val(id, t), d = A.chg(id, t), c = d === null ? 2 : A.chgClsOf(d), z1 = z0 + v * kz, f = Iso.faces(b, z0, z1, F), fill = `var(--c${c})`;
+      const id = b.id, v = A.val(id, t), d = A.chg(id, t), c = d === null ? 2 : A.chgClsOf(d), z1 = z0 + ZFLAT * kz, f = Iso.faces(b, z0, z1, F), fill = `var(--c${c})`;
       const g = d3.select(this);
       position(g.select(".wall-l"), "d", f.left).style("fill", f.left ? Iso.shade(fill, 0.9) : null);
       position(g.select(".wall-r"), "d", f.right).style("fill", f.right ? Iso.shade(fill, 0.45) : null);
@@ -206,18 +199,28 @@ window.Q2Blocks = (kind, { animateQuarters = false } = {}) => {
       tx.append("tspan").attr("class", "nm"); tx.append("tspan").attr("class", "v"); return tx; });
     lab.each(function (id) { const L = label.get(id), [x, y] = Iso.centre(L.b, L.z1, F), small = M.n || sz(id) < (kind === "tiles" ? 0 : 0.03);
       const tx = d3.select(this).attr("x", x).attr("y", y).style("font-size", (small ? 10.5 : 11.5) + "px").style("display", null).classed("on", id === A.S.sel);
-      tx.select(".nm").attr("x", x).attr("dy", "-0.2em").text(nm(id));
+      tx.select(".nm").style("display", null).attr("x", x).attr("dy", "-0.2em").text(nm(id));
       tx.select(".v").attr("x", x).attr("dy", "1.15em").text(f1(A.val(id, t))); });
     lab.order();
-    Q2.declutter([...svg.selectAll(".ruler text, .northa text, text.olabel").nodes().filter(t => t.style.display !== "none" && t.textContent), ...lab.nodes()], A.chartOnly ? 3 : 1); // scale and arrow labels win
+    Q2.declutter([...svg.selectAll("text.olabel").nodes().filter(t => t.style.display !== "none" && t.textContent), ...lab.nodes()], A.chartOnly ? 3 : 1);
+    // The printed number is the only measure of the gap, so a block too small for its name still shows its number
+    // (the name is in the card and the block's label for screen readers) wherever the number alone fits.
+    const box = n => { const b = n.getBBox(); return { x0: b.x - 1, x1: b.x + b.width + 1, y0: b.y - 1, y1: b.y + b.height + 1 }; };
+    const kept = lab.nodes().filter(n => n.style.display !== "none").map(box);
+    lab.filter(function () { return this.style.display === "none"; }).each(function () {
+      const tx = d3.select(this).style("display", null);
+      tx.select(".nm").style("display", "none");
+      tx.select(".v").attr("dy", "0.35em");
+      const b = box(this);
+      if (kept.some(k => b.x0 < k.x1 && b.x1 > k.x0 && b.y0 < k.y1 && b.y1 > k.y0)) tx.style("display", "none"); else kept.push(b);
+    });
     svg.select("text.olabel").style("display", out ? null : "none").text(out ? `OUTLOOK · ${A.ruleOf().label.toUpperCase()} RULE` : "");
   }
 
-  const title = A => `Gap (height) and its change against a year earlier (top colour) in each CMA, ${A.LAB[A.S.t]}` + (A.isOut(A.S.t) ? ` (outlook, ${A.ruleOf().label.toLowerCase()} rule)` : "");
+  const title = A => `Gap (number on each block) and its change against a year earlier (top colour) in each CMA, ${A.LAB[A.S.t]}` + (A.isOut(A.S.t) ? ` (outlook, ${A.ruleOf().label.toLowerCase()} rule)` : "");
   function note(A) {
     if (A.chartOnly) {
-      const measure = VIEW === "top" ? "Labels show the gap in percentage points." : "Height shows the gap in percentage points.";
-      return measure + " Base area shows average single-person cases across both programs. Top colour shows change compared with a year earlier. The first year is grey.";
+      return "The number on each block is the gap in percentage points; every block has the same height. Base area shows average single-person cases across both programs. Top colour shows change compared with a year earlier. The first year is grey.";
     }
     if (kind === "map") return `${VIEW === "top" ? "Top view: the map seen from above, so height is not shown; the printed number is the gap." : "Each CMA is its 2021 Census boundary (simplified), raised to a height proportional to its gap on one scale for every block (see the 10 / 20 pp reference blocks). The map is tilted with north up, as in version K, and the view is parallel, so the same height is the same number of pixels anywhere."} ` +
       `Top colour = change against a year earlier (lighter = narrowed, darker magenta = widened), as in version M; in the first four quarters there is no earlier year and the middle grey is used. ` +
@@ -230,8 +233,14 @@ window.Q2Blocks = (kind, { animateQuarters = false } = {}) => {
   }
   function legend(A) {
     const sw = c => `<svg width="14" height="14"><rect width="14" height="14" rx="2" style="fill:var(--c${c});stroke:var(--ring)"/></svg>`;
+    // Chapter page: a short key for the left column, one swatch per line.
+    if (A.chartOnly && kind === "treemap") {
+      const short = ["Narrowed 1.5+", "Narrowed 0.5–1.5", "Within ±0.5", "Widened 0.5–1.5", "Widened 1.5+"];
+      return `<p class="key-h">Change from a year earlier (pp)</p>` + short.map((l, c) => `<span>${sw(c)}${l}</span>`).join("") +
+        `<p class="key-h">On each block</p><span class="key-t"><b>Number</b> gap (pp)</span><span class="key-t"><b>Area</b> average single-person cases</span>`;
+    }
     return `<span class="lab-t">Top colour: change against a year earlier (pp):</span>` + A.CHG.map((l, c) => `<span>${sw(c)}${l}</span>`).join("") +
-      `<span class="lab-t">Height: gap (pp)${kind === "tiles" ? "" : kind === "map" ? " · Shapes: CMA boundaries (location only)" : " · Footprint: average single-person cases"}</span>`;
+      `<span class="lab-t">Number: gap (pp)${kind === "tiles" ? "" : kind === "map" ? " · Shapes: CMA boundaries (location only)" : " · Footprint: average single-person cases"}</span>`;
   }
   return { fig1: { render, update, note, title }, legend, tick: 110 };
 };

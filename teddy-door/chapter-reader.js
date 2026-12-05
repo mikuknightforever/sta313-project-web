@@ -20,6 +20,7 @@
   let active = null, pending = null, opener = null, restarting = false;
   let savedProgress = 0, lastScroll = 0, lastFrame = 0, transitionTimer = 0;
   let enteredAt = 0, exitDirection = 1;
+  let roomEntry = null, roomExit = null, reverseDelta = 0;
   let backgroundState = null;
   let pendingTouch = null;
   const focusDocuments = new WeakSet();
@@ -251,13 +252,22 @@
     const animating = chapter.id === "q1"
       ? window.startQ1PortraitTransition?.(dialog, chapter.frame, chapter.entryEdge, () => !chapter.entryPending, finishTransition)
       : paperEntry && window.startQ2MapTransition?.(dialog, chapter.frame, finishTransition);
-    if (!reduced.matches && !animating) transitionTimer = setTimeout(finishTransition, 350);
+    if (!reduced.matches && !animating) {
+      roomEntry = window.startRoomTransition?.(dialog, true, () => {
+        roomEntry = null;
+        finishTransition();
+      });
+      if (!roomEntry) transitionTimer = setTimeout(finishTransition, 350);
+    }
     active.frame.focus({ preventScroll: true });
   }
 
   function restoreFilm() {
     if (dialog.dataset.transition === "closed") return;
     clearTimeout(transitionTimer);
+    roomEntry?.cancel();
+    roomExit?.cancel();
+    roomEntry = roomExit = null;
     const closing = active;
     pending = null;
     active = null;
@@ -287,11 +297,32 @@
     dispatchEvent(new Event("scroll"));
   }
 
-  function close(direction = 1) {
-    if (!dialog.open) return;
-    exitDirection = direction === -1 ? -1 : 1;
+  function closeReader() {
     dialog.close();
     restoreFilm();
+  }
+
+  function close(direction = 1, animate = true) {
+    if (!dialog.open || (animate && roomExit)) return;
+    exitDirection = direction === -1 ? -1 : 1;
+    if (!animate || dialog.dataset.transition !== "ready" || !active?.ready || reduced.matches) {
+      closeReader();
+      return;
+    }
+    const chapter = active, previousFocus = focusedControl();
+    roomExit = window.startRoomTransition?.(dialog, false, reversed => {
+      roomExit = null;
+      if (!reversed) { closeReader(); return; }
+      chapter.frame.inert = chapter.entryPending;
+      dialog.dataset.transition = "ready";
+      enteredAt = performance.now();
+      if (previousFocus?.isConnected) previousFocus.focus({preventScroll: true});
+    });
+    if (!roomExit) { closeReader(); return; }
+    reverseDelta = 0;
+    dialog.dataset.transition = "closing";
+    chapter.frame.inert = true;
+    closeButton.focus({preventScroll: true});
   }
 
   const crossed = (from, to) => to >= from
@@ -328,6 +359,14 @@
   addEventListener("wheel", event => {
     if (!event.defaultPrevented && !event.ctrlKey && !event.shiftKey &&
         Math.abs(event.deltaY) > Math.abs(event.deltaX)) cancelPending(Math.sign(event.deltaY));
+    if (roomExit && !event.defaultPrevented && !event.ctrlKey && !event.shiftKey &&
+        Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
+      if (event.cancelable) event.preventDefault();
+      const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1);
+      reverseDelta = Math.sign(delta) === -exitDirection ? reverseDelta + Math.abs(delta) : 0;
+      if (reverseDelta >= 24) roomExit.reverse();
+      return;
+    }
     if (!dialog.open || !active?.ready || active.frame.inert ||
         dialog.dataset.transition !== "ready" || !event.cancelable || event.defaultPrevented || event.ctrlKey || event.shiftKey ||
         !event.deltaY || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
@@ -394,7 +433,7 @@
     else lastScroll = currentProgress();
   });
   addEventListener("story:restart", () => {
-    if (dialog.open) close();
+    if (dialog.open) close(1, false);
     const waitingForOpening = pending || restarting || currentProgress() >= chapters[0].rearmBefore || lastFrame >= chapters[0].rearmBefore;
     pending = null;
     // Restart at an already displayed opening emits no scroll/frame event.
@@ -402,7 +441,7 @@
     restarting = Boolean(waitingForOpening);
     dialog.dataset.entryState = "armed";
   });
-  reduced.addEventListener("change", () => { if (reduced.matches) finishTransition(); });
+  reduced.addEventListener("change", () => { if (reduced.matches && !roomEntry && !roomExit) finishTransition(); });
 
   for (const chapter of chapters) {
     chapter.frame.addEventListener("load", () => {
