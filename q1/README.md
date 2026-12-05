@@ -3,7 +3,12 @@
 This chapter combines the user-selected designs:
 
 - Figure 1: the revised `q1-comparison` indexed difference-area chart, including
-  all 36 quarters and an aligned unemployment panel.
+  all 36 quarters and an aligned unemployment panel. A prominent quarter above
+  the chart follows the three scroll beats: 2019 Q4 → 2021 Q3 → 2025 Q4, in both
+  directions. The bottom quarter selector and range slider are removed. Click
+  either chart, or focus it and use Left/Right, Home or End, to inspect any of
+  the 36 quarters. Compact layouts advance the same beats while the date moves
+  through the visible viewport, rather than relying on the horizontal cards.
 - Figure 2: the accepted `q1-radial-story` continuous temporal tree, numerical
   radial encoding, four-quarter divergence sequence, regrouping by change
   direction, and final shared scatter axes. The same 64 program-quarter

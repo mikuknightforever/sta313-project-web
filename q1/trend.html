@@ -4,11 +4,10 @@
     <div class="trend-layout">
       <div class="trend-sticky">
         <div class="figure-top"><div><h3>Caseloads relative to the pre-pandemic baseline</h3><p>Each program: 2019 Q4 = 100 · All 36 quarters</p></div><div class="legend"><span><i class="ow"></i>OW</span><span><i class="odsp"></i>ODSP</span></div></div>
-        <div class="trend-readout" aria-live="polite" aria-atomic="true"><span class="readout-date" id="trend-date">2021 Q3</span><div><span class="readout-label">OW vs baseline</span><strong id="ow-index-change">−24.0%</strong></div><div><span class="readout-label">ODSP vs baseline</span><strong id="odsp-index-change">−1.7%</strong></div><div class="gap-readout"><span class="readout-label">Index gap</span><strong id="index-gap">22.3 <small>pts</small></strong></div></div>
+        <div class="trend-readout" aria-live="polite" aria-atomic="true"><time class="readout-date" id="trend-date" datetime="2019-10">2019 Q4</time><div><span class="readout-label">OW vs baseline</span><strong id="ow-index-change">0.0%</strong></div><div><span class="readout-label">ODSP vs baseline</span><strong id="odsp-index-change">0.0%</strong></div><div class="gap-readout"><span class="readout-label">Index gap</span><strong id="index-gap">0.0 <small>pts</small></strong></div></div>
         <svg id="trend-chart" class="trend-chart" role="img" aria-label="OW and ODSP caseload indices across all 36 quarters, with the difference shaded"></svg>
-        <div class="pressure-title"><h3>Unemployment over the same period (%)</h3><span id="pressure-value">7.9%</span></div>
+        <div class="pressure-title"><h3>Unemployment over the same period (%)</h3><span id="pressure-value">5.4%</span></div>
         <svg id="pressure-chart" class="pressure-chart" role="img" aria-label="Ontario quarterly unemployment on the same time axis"></svg>
-        <div class="time-control"><label for="trend-quarter">Quarter</label><select id="trend-quarter"></select><input id="trend-range" type="range" min="0" max="35" value="18" aria-label="Select a quarter in the trend chart"></div>
         <p class="plot-note">Shading shows the difference between the two indices. It does not measure a gap in case counts or the number of people without support.</p>
       </div>
       <aside class="story" aria-label="Reading the trends">

@@ -10,12 +10,11 @@
 #q1-comparison{--bg:var(--q1-paper,#FFFAF8);--fg:#24313b;--muted:#657078;--rule:#e5d8d3;--ow:#1c4f83;--odsp:#357736;--accent:#76544b;background:var(--bg);color:var(--fg);font:16px/1.65 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;padding:0 max(22px,calc((100% - 1320px)/2));color-scheme:light}
 #q1-comparison *{box-sizing:border-box}
 #q1-comparison p,#q1-comparison h2,#q1-comparison h3{margin:0}
-#q1-comparison button,#q1-comparison select,#q1-comparison input{font:inherit}
-#q1-comparison button,#q1-comparison select{color:var(--fg);background:transparent;border:1px solid #d8c4be;border-radius:3px;padding:9px 14px;min-height:44px;font-size:14px}
+#q1-comparison button{font:inherit}
+#q1-comparison button{color:var(--fg);background:transparent;border:1px solid #d8c4be;border-radius:3px;padding:9px 14px;min-height:44px;font-size:14px}
 #q1-comparison button{cursor:pointer}
 #q1-comparison button:hover{background:var(--q1-navigation,#F8E6E3)}
 #q1-comparison button[aria-pressed=true]{color:var(--bg);background:var(--fg);border-color:var(--fg)}
-#q1-comparison select{background:var(--bg);max-width:100%}
 #q1-comparison :focus-visible{outline:2px solid var(--accent);outline-offset:5px}
 #q1-comparison .chapter{padding:64px 0 76px;scroll-margin-top:84px}
 #q1-comparison .chapter-heading{margin-bottom:40px;max-width:890px}
@@ -32,8 +31,8 @@
 #q1-comparison .legend span{display:flex;align-items:center;gap:7px}
 #q1-comparison i.ow,#q1-comparison i.odsp{width:16px;height:3px;display:inline-block;flex-shrink:0;background:var(--ow)}
 #q1-comparison i.odsp{background:var(--odsp)}
-#q1-comparison .trend-readout{display:grid;grid-template-columns:.8fr 1fr 1fr 1fr;gap:15px;align-items:end;padding:20px 0 8px}
-#q1-comparison .readout-date{align-self:start;font-size:16px;letter-spacing:.03em;padding-top:4px}
+#q1-comparison .trend-readout{display:grid;grid-template-columns:1.15fr 1fr 1fr 1fr;gap:15px;align-items:end;padding:20px 0 8px}
+#q1-comparison .readout-date{align-self:center;white-space:nowrap;font-size:clamp(32px,3vw,44px);font-weight:600;line-height:1.15;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
 #q1-comparison .readout-label{display:block;color:var(--muted);font-size:12px;white-space:nowrap}
 #q1-comparison .trend-readout strong{font-size:29px;font-weight:400;line-height:1.5;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
 #q1-comparison #ow-index-change{color:var(--ow)}
@@ -45,10 +44,7 @@
 #q1-comparison .pressure-title h3{font-size:13px;font-weight:400;color:var(--muted)}
 #q1-comparison .pressure-title span{font-size:15px;font-variant-numeric:tabular-nums}
 #q1-comparison .pressure-chart{display:block;width:100%;height:116px;overflow:visible}
-#q1-comparison .time-control{display:flex;gap:15px;align-items:center;margin:15px 0}
-#q1-comparison .time-control label{font-size:13px;color:var(--muted);white-space:nowrap}
-#q1-comparison .time-control input{flex:1;min-width:80px;accent-color:var(--accent);height:32px}
-#q1-comparison .plot-note{font-size:12px;line-height:1.75;color:var(--muted)}
+#q1-comparison .plot-note{font-size:12px;line-height:1.75;color:var(--muted);margin-top:16px}
 #q1-comparison .story{padding-top:60px}
 #q1-comparison .story-step{min-height:385px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:32px 0 45px;border-top:1px solid var(--rule);opacity:.5;transition:opacity .3s}
 #q1-comparison .story-step.is-active{opacity:1}
@@ -57,10 +53,9 @@
 #q1-comparison .story-step>p:not(.step-kicker){font-size:14px;line-height:1.95;color:var(--muted);margin-top:20px}
 #q1-comparison .story-step button{margin-top:20px}
 @media(min-width:1500px){#q1-comparison .trend-chart{height:350px}}
-@media(max-width:1100px){#q1-comparison .trend-layout{grid-template-columns:minmax(0,1fr) 210px;gap:28px}#q1-comparison .trend-readout{grid-template-columns:1fr 1fr 1fr;gap:12px}#q1-comparison .readout-date{grid-column:1/-1;font-size:14px;padding:0}#q1-comparison .trend-readout strong{font-size:25px}}
+@media(max-width:1100px){#q1-comparison .trend-layout{grid-template-columns:minmax(0,1fr) 210px;gap:28px}#q1-comparison .trend-readout{grid-template-columns:1fr 1fr 1fr;gap:12px}#q1-comparison .readout-date{grid-column:1/-1;font-size:36px;padding:0}#q1-comparison .trend-readout strong{font-size:25px}}
 @media(max-width:800px),(max-height:720px){#q1-comparison .chapter{padding-top:40px;padding-bottom:48px}#q1-comparison .trend-layout{display:flex;flex-direction:column;gap:24px}#q1-comparison .trend-sticky{position:static;width:100%}#q1-comparison .story{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;padding-top:0}#q1-comparison .story-step{min-height:0;padding:22px 0;justify-content:flex-start;opacity:.7}#q1-comparison .story-step h3{font-size:20px}#q1-comparison .story-step>p:not(.step-kicker){font-size:13px;margin-top:13px;margin-bottom:20px}#q1-comparison .story-step button{margin-top:auto;padding:8px;font-size:12px}#q1-comparison .step-kicker{font-size:11px}}
-@media(max-width:580px){#q1-comparison{padding-inline:18px}#q1-comparison .display-title{font-size:38px}#q1-comparison .intro{font-size:15px}#q1-comparison .desktop-break{display:none}#q1-comparison .chapter-heading{margin-bottom:24px}#q1-comparison .figure-top{align-items:flex-start;flex-direction:column;gap:12px}#q1-comparison .figure-top h3{font-size:16px}#q1-comparison .trend-readout{gap:8px}#q1-comparison .trend-readout strong{font-size:22px}#q1-comparison .readout-label{font-size:11px;white-space:normal}#q1-comparison .gap-readout{padding-left:10px}#q1-comparison .trend-chart{height:285px}#q1-comparison .time-control{gap:9px;flex-wrap:wrap}#q1-comparison .time-control input{flex-basis:100%;margin:0}#q1-comparison .story{grid-template-columns:1fr;gap:0;width:100%}#q1-comparison .story-step{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 18px;padding:20px 0;opacity:.6}#q1-comparison .story-step .step-kicker{grid-column:1/-1;margin:0}#q1-comparison .story-step h3{font-size:22px}#q1-comparison .story-step h3 br{display:none}#q1-comparison .story-step>p:not(.step-kicker){grid-column:1/-1;grid-row:3;margin:0}#q1-comparison .story-step button{font-size:12px;min-height:44px;margin:0;align-self:start}}
-@media(pointer:coarse){#q1-comparison select{font-size:16px}}
+@media(max-width:580px){#q1-comparison{padding-inline:18px}#q1-comparison .display-title{font-size:38px}#q1-comparison .intro{font-size:15px}#q1-comparison .desktop-break{display:none}#q1-comparison .chapter-heading{margin-bottom:24px}#q1-comparison .figure-top{align-items:flex-start;flex-direction:column;gap:12px}#q1-comparison .figure-top h3{font-size:16px}#q1-comparison .trend-readout{gap:8px}#q1-comparison .trend-readout strong{font-size:22px}#q1-comparison .readout-label{font-size:11px;white-space:normal}#q1-comparison .gap-readout{padding-left:10px}#q1-comparison .trend-chart{height:285px}#q1-comparison .readout-date{font-size:32px}#q1-comparison .story{grid-template-columns:1fr;gap:0;width:100%}#q1-comparison .story-step{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 18px;padding:20px 0;opacity:.6}#q1-comparison .story-step .step-kicker{grid-column:1/-1;margin:0}#q1-comparison .story-step h3{font-size:22px}#q1-comparison .story-step h3 br{display:none}#q1-comparison .story-step>p:not(.step-kicker){grid-column:1/-1;grid-row:3;margin:0}#q1-comparison .story-step button{font-size:12px;min-height:44px;margin:0;align-self:start}}
 @media(prefers-reduced-motion:reduce){#q1-comparison *{transition:none!important}}
 
 </style>
@@ -351,11 +346,10 @@ html{scroll-behavior:smooth;background:var(--q1-paper);color:var(--q1-ink);color
     <div class="trend-layout">
       <div class="trend-sticky">
         <div class="figure-top"><div><h3>Caseloads relative to the pre-pandemic baseline</h3><p>Each program: 2019 Q4 = 100 · All 36 quarters</p></div><div class="legend"><span><i class="ow"></i>OW</span><span><i class="odsp"></i>ODSP</span></div></div>
-        <div class="trend-readout" aria-live="polite" aria-atomic="true"><span class="readout-date" id="trend-date">2021 Q3</span><div><span class="readout-label">OW vs baseline</span><strong id="ow-index-change">−24.0%</strong></div><div><span class="readout-label">ODSP vs baseline</span><strong id="odsp-index-change">−1.7%</strong></div><div class="gap-readout"><span class="readout-label">Index gap</span><strong id="index-gap">22.3 <small>pts</small></strong></div></div>
+        <div class="trend-readout" aria-live="polite" aria-atomic="true"><time class="readout-date" id="trend-date" datetime="2019-10">2019 Q4</time><div><span class="readout-label">OW vs baseline</span><strong id="ow-index-change">0.0%</strong></div><div><span class="readout-label">ODSP vs baseline</span><strong id="odsp-index-change">0.0%</strong></div><div class="gap-readout"><span class="readout-label">Index gap</span><strong id="index-gap">0.0 <small>pts</small></strong></div></div>
         <svg id="trend-chart" class="trend-chart" role="img" aria-label="OW and ODSP caseload indices across all 36 quarters, with the difference shaded"></svg>
-        <div class="pressure-title"><h3>Unemployment over the same period (%)</h3><span id="pressure-value">7.9%</span></div>
+        <div class="pressure-title"><h3>Unemployment over the same period (%)</h3><span id="pressure-value">5.4%</span></div>
         <svg id="pressure-chart" class="pressure-chart" role="img" aria-label="Ontario quarterly unemployment on the same time axis"></svg>
-        <div class="time-control"><label for="trend-quarter">Quarter</label><select id="trend-quarter"></select><input id="trend-range" type="range" min="0" max="35" value="18" aria-label="Select a quarter in the trend chart"></div>
         <p class="plot-note">Shading shows the difference between the two indices. It does not measure a gap in case counts or the number of people without support.</p>
       </div>
       <aside class="story" aria-label="Reading the trends">
@@ -1536,6 +1530,7 @@ window.Q1_DATA = {
     svg.onpointerdown = null;
     svg.onpointermove = null;
     svg.onclick = null;
+    svg.onkeydown = null;
     svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
     svg.setAttribute('role', 'img');
     svg.setAttribute('aria-labelledby', `${id}-title ${id}-description`);
@@ -1554,10 +1549,23 @@ window.Q1_DATA = {
   }
   const validStage = stage => ['shock', 'recovery'].includes(stage) ? stage : 'all';
   function empty(svg, width, height, colors, message) {
+    svg.removeAttribute('tabindex');
+    svg.removeAttribute('aria-keyshortcuts');
     label(svg, width / 2, height / 2, message, { 'text-anchor': 'middle', fill: colors.muted, 'font-size': 14 });
   }
-  function choose(svg, width, height, hit, selectedQuarter, onSelect) {
+  function choose(svg, width, height, hit, selectedQuarter, onSelect, rows) {
     if (typeof onSelect !== 'function') return;
+    svg.setAttribute('tabindex', '0');
+    svg.setAttribute('role', 'group');
+    svg.setAttribute('aria-keyshortcuts', 'ArrowLeft ArrowRight Home End');
+    svg.onkeydown = event => {
+      if (event.ctrlKey || event.metaKey || event.altKey || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+      const current = Math.max(0, rows.findIndex(row => row.quarter === selectedQuarter));
+      const index = event.key === 'Home' ? 0 : event.key === 'End' ? rows.length - 1
+        : clamp(current + (event.key === 'ArrowRight' ? 1 : -1), 0, rows.length - 1);
+      event.preventDefault();
+      if (rows[index].quarter !== selectedQuarter) onSelect(rows[index].quarter);
+    };
     svg.onpointerdown = event => {
       if (event.button != null && event.button !== 0) return;
       const bounds = svg.getBoundingClientRect();
@@ -1585,7 +1593,7 @@ window.Q1_DATA = {
   function renderTrend(svg, rows, selectedQuarter, focusStage = 'all', onSelect) {
     const { width, height, colors } = setup(svg, 'trend',
       'The complete OW and ODSP caseload comparison',
-      'All quarterly observations from 2017 through 2025. Both programs use their own 2019 Q4 caseload as an index of 100, on a shared scale from 70 to 130. The shaded distance between the lines is the difference between those indices, not a difference in case counts or an income shortfall. Focus controls change emphasis without removing observations. Use the quarter control to read actual values.', 430);
+      'All quarterly observations from 2017 through 2025. Both programs use their own 2019 Q4 caseload as an index of 100, on a shared scale from 70 to 130. The shaded distance between the lines is the difference between those indices, not a difference in case counts or an income shortfall. Scroll to follow the three story moments. Click the chart or use Left/Right, Home or End to inspect any quarter. Selected quarter: ' + selectedQuarter + '.', 430);
     const data = (rows || []).filter(row => finite(row.owIndex) && finite(row.odspIndex));
     const stage = validStage(focusStage);
     metadata(svg, { rowCount: data.length, pointCount: data.length * 2, selectedQuarter: selectedQuarter || '', focusStage: stage, yMin: 70, yMax: 130, unit: 'index; 2019 Q4 = 100', differenceUnit: 'index points' });
@@ -1648,13 +1656,13 @@ window.Q1_DATA = {
       if (px < left || px > right || py < top || py > bottom) return null;
       const index = clamp(Math.round((px - left) / (right - left) * (data.length - 1)), 0, data.length - 1);
       return data[index].quarter;
-    }, selectedQuarter, onSelect);
+    }, selectedQuarter, onSelect, data);
   }
 
   function renderUnemployment(svg, rows, selectedQuarter, onSelect) {
     const { width, height, colors } = setup(svg, 'unemployment',
       'Ontario quarterly unemployment on the same time axis',
-      'All quarterly unemployment observations from 2017 through 2025. Each is the mean of three published monthly seasonally adjusted rates. The scale is 0 to 15 percent, separate from the caseload index above. Unemployment provides context; it is not a count of people eligible for assistance.', 150);
+      'All quarterly unemployment observations from 2017 through 2025. Each is the mean of three published monthly seasonally adjusted rates. The scale is 0 to 15 percent, separate from the caseload index above. Unemployment provides context; it is not a count of people eligible for assistance. Click the chart or use Left/Right, Home or End to inspect any quarter. Selected quarter: ' + selectedQuarter + '.', 150);
     const data = (rows || []).filter(row => finite(row.unemployment));
     metadata(svg, { rowCount: data.length, pointCount: data.length, selectedQuarter: selectedQuarter || '', yMin: 0, yMax: 15, unit: 'percent', focusStage: 'all' });
     if (!data.length) return empty(svg, width, height, colors, 'Quarterly unemployment data are unavailable.');
@@ -1681,7 +1689,7 @@ window.Q1_DATA = {
     choose(svg, width, height, (px, py) => {
       if (px < left || px > right || py < top || py > bottom) return null;
       return data[clamp(Math.round((px - left) / (right - left) * (data.length - 1)), 0, data.length - 1)].quarter;
-    }, selectedQuarter, onSelect);
+    }, selectedQuarter, onSelect, data);
   }
 
   window.Q1TrendCharts = Object.freeze({ renderTrend, renderUnemployment });
@@ -1697,20 +1705,18 @@ window.Q1_DATA = {
     if (!rows?.length || !charts) { root.dataset.ready = 'error'; return; }
     const $ = selector => root.querySelector(selector);
     const $$ = selector => [...root.querySelectorAll(selector)];
-    const state = { quarter: '2021 Q3', focus: 'shock' };
+    const state = { quarter: '2019 Q4', focus: 'all' };
     const format = value => (Math.abs(value) <= 1e-8 ? '' : value > 0 ? '+' : '−') + Math.abs(value).toFixed(1);
     let pendingDraw = 0, scrollFrame = 0, manualUntil = 0, lastObservedStep = -1;
     function render() {
       const row = rows.find(item => item.quarter === state.quarter);
       $('#trend-date').textContent = row.quarter;
+      $('#trend-date').dateTime = `${row.year}-${String((row.quarterNumber - 1) * 3 + 1).padStart(2, '0')}`;
       $('#ow-index-change').textContent = format(row.owIndex - 100) + '%';
       $('#odsp-index-change').textContent = format(row.odspIndex - 100) + '%';
       $('#index-gap').replaceChildren(document.createTextNode(Math.abs(row.owIndex - row.odspIndex).toFixed(1) + ' '));
       const unit = document.createElement('small'); unit.textContent = 'pts'; $('#index-gap').append(unit);
       $('#pressure-value').textContent = row.unemployment.toFixed(1) + '%';
-      $('#trend-quarter').value = row.quarter;
-      $('#trend-range').value = rows.indexOf(row);
-      $('#trend-range').setAttribute('aria-valuetext', row.quarter);
       charts.renderTrend($('#trend-chart'), rows, row.quarter, state.focus, setQuarter);
       charts.renderUnemployment($('#pressure-chart'), rows, row.quarter, setQuarter);
       Object.assign(root.dataset, { selectedQuarter: row.quarter, focusStage: state.focus });
@@ -1728,29 +1734,35 @@ window.Q1_DATA = {
       if (manual) { lastObservedStep = index; manualUntil = performance.now() + 1200; }
       render();
     }
-    rows.forEach(row => {
-      const option = document.createElement('option'); option.value = row.quarter; option.textContent = row.quarter;
-      $('#trend-quarter').append(option);
-    });
-    $('#trend-range').max = rows.length - 1;
-    $('#trend-quarter').addEventListener('change', event => setQuarter(event.target.value));
-    $('#trend-range').addEventListener('input', event => setQuarter(rows[Number(event.target.value)].quarter));
     $$('button[data-story]').forEach(button => button.addEventListener('click', () => applyStep(Number(button.dataset.story), true)));
     const wide = matchMedia('(min-width:801px) and (min-height:721px)');
     function scrollNarrative() {
-      if (!wide.matches || performance.now() < manualUntil) return;
-      const anchor = innerHeight * .52;
-      const index = $$('.story-step').findIndex(step => { const rect = step.getBoundingClientRect(); return rect.top <= anchor && rect.bottom > anchor; });
+      if (performance.now() < manualUntil) return;
+      let index;
+      if (wide.matches) {
+        const anchor = innerHeight * .52;
+        index = $$('.story-step').findIndex(step => { const rect = step.getBoundingClientRect(); return rect.top <= anchor && rect.bottom > anchor; });
+      } else {
+        // Compact layouts have side-by-side story cards, not three scroll
+        // anchors. Advance the same beats while the date is still in view.
+        const rect = $('#trend-date').getBoundingClientRect();
+        const progress = (innerHeight * .7 - (rect.top + rect.height / 2)) / (innerHeight * .5);
+        index = Math.round(Math.max(0, Math.min(1, progress)) * 2);
+      }
       if (index >= 0 && index !== lastObservedStep) { lastObservedStep = index; applyStep(index); }
     }
-    window.addEventListener('scroll', () => {
+    function scheduleScroll() {
       if (!scrollFrame) scrollFrame = requestAnimationFrame(() => { scrollFrame = 0; scrollNarrative(); });
-    }, { passive: true });
+    }
+    window.addEventListener('scroll', scheduleScroll, { passive: true });
+    window.addEventListener('resize', scheduleScroll, { passive: true });
+    wide.addEventListener('change', scheduleScroll);
     const observer = new ResizeObserver(() => {
       cancelAnimationFrame(pendingDraw); pendingDraw = requestAnimationFrame(render);
     });
     observer.observe($('#trend-chart')); observer.observe($('#pressure-chart'));
-    applyStep(1);
+    applyStep(0);
+    scheduleScroll();
     root.dataset.ready = 'true';
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });

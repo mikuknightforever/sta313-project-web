@@ -143,6 +143,21 @@ class IntegrationTests(unittest.TestCase):
         frame.wait_for_function(
             "([s,v])=>document.querySelector(s).textContent.trim()===v", arg=[selector,expected])
 
+    def select_trend_quarter(self, frame, quarter):
+        """Read any exact quarter through the chart's real keyboard interface."""
+        year, part = quarter.split(' Q')
+        index = (int(year) - 2017) * 4 + int(part) - 1
+        self.assertTrue(0 <= index <= 35)
+        chart = frame.locator('#trend-chart')
+        chart.scroll_into_view_if_needed()
+        at_end = index > 17
+        chart.press('End' if at_end else 'Home')
+        for _ in range(35 - index if at_end else index):
+            chart.press('ArrowLeft' if at_end else 'ArrowRight')
+        self.text(frame, '#trend-date', quarter)
+        self.assertEqual(chart.get_attribute('data-selected-quarter'), quarter)
+        self.assertEqual(frame.locator('#pressure-chart').get_attribute('data-selected-quarter'), quarter)
+
     def english_ui(self, frame, label):
         """Audit rendered copy and accessible names, including SVG descriptions."""
         evidence=frame.evaluate("""()=>({
@@ -266,11 +281,11 @@ class IntegrationTests(unittest.TestCase):
         self.page.set_viewport_size({'width':850,'height':1000})
         self.open()
         frame = self.q1()
-        frame.locator('#trend-quarter').select_option('2021 Q3')
+        self.select_trend_quarter(frame, '2021 Q3')
         self.text(frame,'#ow-index-change','−24.0%')
         self.text(frame,'#odsp-index-change','−1.7%')
         self.assertIn('22.3',frame.locator('#index-gap').inner_text())
-        frame.locator('#trend-quarter').select_option('2020 Q2')
+        self.select_trend_quarter(frame, '2020 Q2')
         self.text(frame,'#pressure-value','13.0%')
         for phase in [4,5,6,7]:
             frame.locator(f'#q1-tree-story .phase-nav button[data-phase="{phase}"]').click()
@@ -331,10 +346,10 @@ class IntegrationTests(unittest.TestCase):
         self.english_ui(self.page,'Standalone opening')
         self.context.set_offline(True)
 
-        self.page.locator('#trend-quarter').select_option('2021 Q3')
+        self.select_trend_quarter(self.page, '2021 Q3')
         self.text(self.page,'#ow-index-change','−24.0%')
         self.text(self.page,'#odsp-index-change','−1.7%')
-        self.page.locator('#trend-quarter').select_option('2020 Q2')
+        self.select_trend_quarter(self.page, '2020 Q2')
         self.text(self.page,'#pressure-value','13.0%')
 
         self.assertEqual(self.page.locator('#q1-tree-story').get_attribute('data-mode'),'manual')
@@ -377,7 +392,7 @@ class IntegrationTests(unittest.TestCase):
                 self.close_escape(self.reader(gate,automatic=True))
         frame=self.q1()
         for quarter in ['2020 Q2','2021 Q3','2025 Q4']:
-            frame.locator('#trend-quarter').select_option(quarter)
+            self.select_trend_quarter(frame, quarter)
             self.english_ui(frame,'Trend '+quarter)
         for phase in range(8):
             frame.locator(f'#q1-tree-story .phase-nav button[data-phase="{phase}"]').click()

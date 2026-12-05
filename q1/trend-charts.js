@@ -44,6 +44,7 @@
     svg.onpointerdown = null;
     svg.onpointermove = null;
     svg.onclick = null;
+    svg.onkeydown = null;
     svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
     svg.setAttribute('role', 'img');
     svg.setAttribute('aria-labelledby', `${id}-title ${id}-description`);
@@ -62,10 +63,23 @@
   }
   const validStage = stage => ['shock', 'recovery'].includes(stage) ? stage : 'all';
   function empty(svg, width, height, colors, message) {
+    svg.removeAttribute('tabindex');
+    svg.removeAttribute('aria-keyshortcuts');
     label(svg, width / 2, height / 2, message, { 'text-anchor': 'middle', fill: colors.muted, 'font-size': 14 });
   }
-  function choose(svg, width, height, hit, selectedQuarter, onSelect) {
+  function choose(svg, width, height, hit, selectedQuarter, onSelect, rows) {
     if (typeof onSelect !== 'function') return;
+    svg.setAttribute('tabindex', '0');
+    svg.setAttribute('role', 'group');
+    svg.setAttribute('aria-keyshortcuts', 'ArrowLeft ArrowRight Home End');
+    svg.onkeydown = event => {
+      if (event.ctrlKey || event.metaKey || event.altKey || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+      const current = Math.max(0, rows.findIndex(row => row.quarter === selectedQuarter));
+      const index = event.key === 'Home' ? 0 : event.key === 'End' ? rows.length - 1
+        : clamp(current + (event.key === 'ArrowRight' ? 1 : -1), 0, rows.length - 1);
+      event.preventDefault();
+      if (rows[index].quarter !== selectedQuarter) onSelect(rows[index].quarter);
+    };
     svg.onpointerdown = event => {
       if (event.button != null && event.button !== 0) return;
       const bounds = svg.getBoundingClientRect();
@@ -93,7 +107,7 @@
   function renderTrend(svg, rows, selectedQuarter, focusStage = 'all', onSelect) {
     const { width, height, colors } = setup(svg, 'trend',
       'The complete OW and ODSP caseload comparison',
-      'All quarterly observations from 2017 through 2025. Both programs use their own 2019 Q4 caseload as an index of 100, on a shared scale from 70 to 130. The shaded distance between the lines is the difference between those indices, not a difference in case counts or an income shortfall. Focus controls change emphasis without removing observations. Use the quarter control to read actual values.', 430);
+      'All quarterly observations from 2017 through 2025. Both programs use their own 2019 Q4 caseload as an index of 100, on a shared scale from 70 to 130. The shaded distance between the lines is the difference between those indices, not a difference in case counts or an income shortfall. Scroll to follow the three story moments. Click the chart or use Left/Right, Home or End to inspect any quarter. Selected quarter: ' + selectedQuarter + '.', 430);
     const data = (rows || []).filter(row => finite(row.owIndex) && finite(row.odspIndex));
     const stage = validStage(focusStage);
     metadata(svg, { rowCount: data.length, pointCount: data.length * 2, selectedQuarter: selectedQuarter || '', focusStage: stage, yMin: 70, yMax: 130, unit: 'index; 2019 Q4 = 100', differenceUnit: 'index points' });
@@ -156,13 +170,13 @@
       if (px < left || px > right || py < top || py > bottom) return null;
       const index = clamp(Math.round((px - left) / (right - left) * (data.length - 1)), 0, data.length - 1);
       return data[index].quarter;
-    }, selectedQuarter, onSelect);
+    }, selectedQuarter, onSelect, data);
   }
 
   function renderUnemployment(svg, rows, selectedQuarter, onSelect) {
     const { width, height, colors } = setup(svg, 'unemployment',
       'Ontario quarterly unemployment on the same time axis',
-      'All quarterly unemployment observations from 2017 through 2025. Each is the mean of three published monthly seasonally adjusted rates. The scale is 0 to 15 percent, separate from the caseload index above. Unemployment provides context; it is not a count of people eligible for assistance.', 150);
+      'All quarterly unemployment observations from 2017 through 2025. Each is the mean of three published monthly seasonally adjusted rates. The scale is 0 to 15 percent, separate from the caseload index above. Unemployment provides context; it is not a count of people eligible for assistance. Click the chart or use Left/Right, Home or End to inspect any quarter. Selected quarter: ' + selectedQuarter + '.', 150);
     const data = (rows || []).filter(row => finite(row.unemployment));
     metadata(svg, { rowCount: data.length, pointCount: data.length, selectedQuarter: selectedQuarter || '', yMin: 0, yMax: 15, unit: 'percent', focusStage: 'all' });
     if (!data.length) return empty(svg, width, height, colors, 'Quarterly unemployment data are unavailable.');
@@ -189,7 +203,7 @@
     choose(svg, width, height, (px, py) => {
       if (px < left || px > right || py < top || py > bottom) return null;
       return data[clamp(Math.round((px - left) / (right - left) * (data.length - 1)), 0, data.length - 1)].quarter;
-    }, selectedQuarter, onSelect);
+    }, selectedQuarter, onSelect, data);
   }
 
   window.Q1TrendCharts = Object.freeze({ renderTrend, renderUnemployment });
