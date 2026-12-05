@@ -116,21 +116,15 @@ class ReverseScrollTests(ScrollJourneyTests):
         q1=self.forward_reentry('q1')
         self.gentle_exit(q1,'q1')
 
-    def test_03_q3_question_returns_to_window_then_light_wheel_exits(self):
+    def test_03_q3_question_returns_directly_to_film_and_reenters_without_window(self):
         self.open(reduced=True)
         q3=self.reader('q3',manual=True)
         self.page.wait_for_timeout(400)
-        self.light_wheel(80,q3,pause=100)
         q3.wait_for_function("document.querySelector('#intro').dataset.stage==='question'")
-        self.page.wait_for_timeout(320)
-        for _ in range(8):
-            if q3.locator('#intro').get_attribute('data-stage')=='window': break
-            self.light_wheel(-8,q3)
-        self.assertEqual(q3.locator('#intro').get_attribute('data-stage'),'window')
-        self.page.wait_for_timeout(320)
         self.gentle_exit(q3,'q3')
         q3=self.forward_reentry('q3')
-        self.assertEqual(q3.locator('#intro').get_attribute('data-stage'),'window')
+        self.assertEqual(q3.locator('#intro').get_attribute('data-stage'),'question')
+        self.assertEqual(q3.locator('.room').evaluate('n=>+getComputedStyle(n).opacity'),0)
         self.gentle_exit(q3,'q3')
 
     def test_04_outer_q2_wheel_reaches_chart_or_document_once(self):
@@ -174,13 +168,12 @@ class ReverseScrollTests(ScrollJourneyTests):
         q3=self.reader('q3',manual=True)
         self.page.wait_for_timeout(400)
         film=self.film_position()
-        self.assertTrue(self.parent_wheel('q3',80))
         q3.wait_for_function("document.querySelector('#intro').dataset.stage==='question'")
-        self.page.wait_for_timeout(150)
-        self.assertEqual(q3.locator('#intro').get_attribute('data-stage'),'question','One relay cannot skip a local scene')
-        self.page.wait_for_timeout(320)
         self.assertTrue(self.parent_wheel('q3',80))
         q3.wait_for_function("document.querySelector('#intro').dataset.stage==='charts'")
+        self.page.wait_for_timeout(150)
+        self.assertFalse(q3.locator('#analysis > .chapter').evaluate('n=>n.hidden'),
+                         'One relay must enter the time chart without skipping into regions')
         regions=self.to_q3_map(q3)
         self.page.wait_for_timeout(350)
         content=regions.locator('.regional-scene[data-scene="map"] > .scene-content')

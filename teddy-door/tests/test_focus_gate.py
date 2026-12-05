@@ -105,11 +105,14 @@ class FocusGateTests(unittest.TestCase):
         frame = self.ready_reader(chapter, 'start')
         self.assertAlmostEqual(self.state()['time'], focus_time, delta=.003)
         if chapter == 'q3':
-            frame.wait_for_function("document.querySelector('#intro').dataset.stage === 'window'")
-            self.page.wait_for_timeout(350)
-            self.page.mouse.wheel(0, 120)
             frame.wait_for_function("document.querySelector('#intro').dataset.stage === 'opening'")
+            self.assertFalse(frame.locator('#enter').is_visible())
+            self.assertTrue(frame.evaluate("q3StoryFlow.getState().openingTime<1200 || +getComputedStyle(document.querySelector('.room')).opacity===0"),
+                            'A visible window belongs only to the opening expansion')
+            # The crossing gesture itself starts the expansion and sun/moon.
             frame.wait_for_function("document.querySelector('#intro').dataset.stage === 'question'")
+            self.assertEqual(frame.locator('.room').evaluate('n=>+getComputedStyle(n).opacity'), 0)
+            self.assertAlmostEqual(frame.locator('#scene').evaluate('n=>new DOMMatrixReadOnly(getComputedStyle(n).transform).a'), 1.45, places=3)
             self.assertTrue(self.state()['open'], 'Q3 must retain its day/night introduction')
 
     def reverse(self, chapter):

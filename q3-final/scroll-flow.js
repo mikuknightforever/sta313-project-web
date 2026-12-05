@@ -40,6 +40,10 @@
   function exit(direction) {
     if (active()) bridge?.requestBoundary?.(direction);
   }
+  function leaveOpening() {
+    if (bridge?.embedded) exit(-1);
+    else story.returnToWindow();
+  }
   function canScroll(target, delta) {
     for (let node = target; node && node !== document.body; node = node.parentElement) {
       if (node.scrollHeight <= node.clientHeight + 2 || !/(auto|scroll)/.test(getComputedStyle(node).overflowY)) continue;
@@ -53,7 +57,7 @@
     const direction = Math.sign(delta), state = story.getState(), regional = regions.getState();
     const use = action => immediate ? action() : direction < 0 ? consumeReverse(action) : consumeGesture(delta, action);
     if (state.stage === 'opening' && direction < 0 && !regional.busy) {
-      use(() => story.returnToWindow());
+      use(leaveOpening);
       return true;
     }
     if (regional.busy || ['opening', 'transition'].includes(state.stage)) {
@@ -73,7 +77,7 @@
       return true;
     }
     if (state.stage === 'question') {
-      use(() => direction > 0 ? story.continueToCharts() : story.returnToWindow());
+      use(() => direction > 0 ? story.continueToCharts() : leaveOpening());
       return true;
     }
     if (canScroll(target, delta)) return false;
@@ -132,14 +136,20 @@
 
   function applyEntry() {
     if (!pendingEntry || !active()) return;
-    if (pendingEntry.edge === 'resume') { pendingEntry = null; return; }
+    if (pendingEntry.edge === 'resume') {
+      // A first visit through the chapter shortcut also starts the expansion;
+      // reopening a previously visited chapter retains its current position.
+      if (story.getState().stage === 'window') story.enterFromFilm();
+      pendingEntry = null;
+      return;
+    }
     if (pendingEntry.edge === 'end') {
       if (!story.getState().ready || !regions.getState().ready) return;
       story.finish();
       regions.showRegionalEnd();
     } else {
       regions.showTime({resetPeriod:true});
-      story.returnToWindow();
+      story.enterFromFilm();
     }
     pendingEntry = null;
     resetGesture(320);

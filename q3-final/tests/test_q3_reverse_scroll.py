@@ -5,7 +5,6 @@ Serve the repository root on 8768, or set Q3_REVERSE_URL to /teddy-door/.
 The header shortcut is fixture setup; every tested return uses real wheel input.
 """
 import os
-import time
 import unittest
 from playwright.sync_api import sync_playwright
 
@@ -67,32 +66,26 @@ class ReverseScrollTests(unittest.TestCase):
         self.assertEqual(self.page.locator('#chapter-dialog').get_attribute('data-exit-direction'), '-1')
         return seen
 
-    def test_01_single_small_delta_at_window_returns_to_film(self):
+    def test_01_single_small_delta_at_question_returns_directly_to_film(self):
         self.open_q3()
-        self.assertEqual(self.state(), 'window')
+        self.assertEqual(self.state(), 'question')
         self.page.mouse.wheel(0, -2)
         self.page.wait_for_function("!document.querySelector('#chapter-dialog').open")
         self.assertEqual(self.page.locator('#chapter-dialog').get_attribute('data-exit-direction'), '-1')
 
-    def test_02_continuous_reverse_keeps_window_stop_then_exits(self):
+    def test_02_continuous_reverse_never_reintroduces_the_window_stop(self):
         self.open_q3()
-        self.page.mouse.wheel(0, 450)
-        self.q3.wait_for_function("document.querySelector('#intro').dataset.stage==='question'")
-        self.page.mouse.wheel(0, -2)
-        self.q3.wait_for_function("document.querySelector('#intro').dataset.stage==='window'")
-        self.assertTrue(self.is_open())
-        started = time.monotonic()
-        self.continue_up()
-        self.assertGreater(time.monotonic()-started, .18, 'The window remains a visible reading stop')
+        self.assertEqual(self.state(), 'question')
+        seen = self.continue_up()
+        self.assertNotIn('window', seen)
 
     def test_03_reversal_during_normal_opening_can_continue_to_film(self):
         self.open_q3(reduced=False)
-        self.page.mouse.wheel(0, 450)
         self.q3.wait_for_function("document.querySelector('#intro').dataset.stage==='opening'")
         seen = self.continue_up()
-        self.assertIn('window', seen)
+        self.assertNotIn('window', seen)
 
-    def test_04_chart_content_scrolls_before_question_and_window(self):
+    def test_04_chart_content_scrolls_before_question_and_film(self):
         self.open_q3()
         self.page.set_viewport_size({'width':1280, 'height':500})
         self.q3.locator('#skip').click()
@@ -107,7 +100,7 @@ class ReverseScrollTests(unittest.TestCase):
         self.assertEqual(self.state(), 'charts')
         seen = self.continue_up()
         self.assertIn('question', seen)
-        self.assertIn('window', seen)
+        self.assertNotIn('window', seen)
 
 
 if __name__ == '__main__':
