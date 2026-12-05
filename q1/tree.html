@@ -7,9 +7,8 @@
   </section>
 
   <section id="narrative" class="narrative" aria-label="A continuous visual story of unemployment and assistance caseload changes">
-    <div class="graphic-shell">
-      <div class="graphic-heading"><div><p class="eyebrow" id="scene-kicker">ONE QUARTER</p><h2 id="scene-title">Start with the shock.</h2></div><div class="graphic-tools"><span id="story-position">2020 Q2</span><button id="toggle-tree-motion" class="motion-toggle" type="button" aria-pressed="true" aria-label="Turn off ambient tree motion">Motion on</button></div></div>
-      <nav class="phase-nav" aria-label="Story stages">
+    <nav class="phase-nav" aria-label="Story stages">
+      <div class="phase-wheel">
         <button type="button" data-phase="0" aria-pressed="true">Shock</button>
         <button type="button" data-phase="1" aria-pressed="false">Programs</button>
         <button type="button" data-phase="2" aria-pressed="false">Four quarters</button>
@@ -18,7 +17,11 @@
         <button type="button" data-phase="5" aria-pressed="false">Divergence</button>
         <button type="button" data-phase="6" aria-pressed="false">By direction</button>
         <button type="button" data-phase="7" aria-pressed="false">Compare</button>
-      </nav>
+      </div>
+    </nav>
+    <div class="graphic-shell">
+      <div class="graphic-heading"><div><p class="eyebrow" id="scene-kicker">ONE QUARTER</p><h2 id="scene-title">Start with the shock.</h2></div><div class="graphic-tools"><span id="story-position">2020 Q2</span></div></div>
+
       <p id="compact-copy" class="compact-copy">In 2020 Q2, Ontario’s unemployment rate was 7.5 percentage points above a year earlier.</p>
       <div id="focus-sequence" class="focus-sequence" aria-label="Year-over-year unemployment and OW changes for four quarters; pp means percentage points" hidden></div>
       <div class="viz-space"><svg id="story-viz" role="img" aria-label="One quarter expands into trees grouped by year, then into unemployment and caseload plots with shared scales"></svg></div>
@@ -43,16 +46,15 @@
           </div>
         </div>
         <p class="detail-pressure">Ontario unemployment <strong id="detail-unemployment">12.97%</strong><span><b id="read-u">+7.5</b> pp from a year earlier</span></p>
-        <table id="point-detail-table"><caption class="sr-only">OW and ODSP cases in the selected quarter compared with the same quarter a year earlier</caption><thead><tr><th scope="col">Program</th><th scope="col">Cases</th><th scope="col">Year earlier</th><th scope="col">Change</th><th scope="col">YoY</th></tr></thead><tbody>
+        <div class="table-wrap"><table id="point-detail-table"><caption class="sr-only">OW and ODSP cases in the selected quarter compared with the same quarter a year earlier</caption><thead><tr><th scope="col">Program</th><th scope="col">Cases</th><th scope="col">Year earlier</th><th scope="col">Change</th><th scope="col">YoY</th></tr></thead><tbody>
           <tr data-detail-program="OW"><th scope="row"><i class="detail-dot ow"></i>OW</th><td id="detail-ow-current">235,208</td><td id="detail-ow-previous">243,119</td><td id="detail-ow-change">−7,911</td><td id="read-ow">−3.3%</td></tr>
           <tr data-detail-program="ODSP"><th scope="row"><i class="detail-dot odsp"></i>ODSP</th><td id="detail-odsp-current">380,006</td><td id="detail-odsp-previous">375,475</td><td id="detail-odsp-change">+4,531</td><td id="read-odsp">+1.2%</td></tr>
-        </tbody></table>
+        </tbody></table></div>
         <div class="detail-foot"><p id="explore-hint">Scroll to reveal the program points.</p><p>Year earlier: <span id="previous-quarter">2019 Q2</span> · Cases rounded; not people.</p></div>
         <p id="selection-announcement" class="sr-only" role="status" aria-live="polite"></p>
       </aside>
       <div class="program-legend"><span><i class="ow"></i>Ontario Works</span><span><i class="odsp"></i>ODSP</span><span class="legend-note">Color identifies the program</span></div>
       <p id="scene-caption" class="scene-caption">Unemployment change from a year earlier in 2020 Q2, in percentage points.</p>
-      <div class="scrub-control"><label for="story-progress"><span id="control-label">Move through the story</span><output id="progress-label" for="story-progress">0%</output></label><input type="range" id="story-progress" min="0" max="7" step="0.001" value="0" aria-label="Move continuously forward or backward through the visual story"></div>
       <p id="scene-announcement" class="sr-only" role="status" aria-live="polite"></p>
     </div>
 

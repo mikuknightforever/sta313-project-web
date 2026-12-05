@@ -46,11 +46,11 @@
         const anchor = innerHeight * .52;
         index = $$('.story-step').findIndex(step => { const rect = step.getBoundingClientRect(); return rect.top <= anchor && rect.bottom > anchor; });
       } else {
-        // Compact layouts have side-by-side story cards, not three scroll
-        // anchors. Advance the same beats while the date is still in view.
+        // The chart is already visible at entry. Start at the baseline and
+        // advance the same beats before the compact date leaves the viewport.
         const rect = $('#trend-date').getBoundingClientRect();
-        const progress = (innerHeight * .7 - (rect.top + rect.height / 2)) / (innerHeight * .5);
-        index = Math.round(Math.max(0, Math.min(1, progress)) * 2);
+        const travel = Math.max(96, rect.top + scrollY - 72);
+        index = Math.min(2, Math.max(0, Math.floor(scrollY / travel * 3)));
       }
       if (index >= 0 && index !== lastObservedStep) { lastObservedStep = index; applyStep(index); }
     }
@@ -66,6 +66,8 @@
     observer.observe($('#trend-chart')); observer.observe($('#pressure-chart'));
     applyStep(0);
     scheduleScroll();
+    // Loaded typefaces can reflow the story without resizing either SVG.
+    document.fonts?.ready.then(() => { render(); scheduleScroll(); });
     root.dataset.ready = 'true';
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });

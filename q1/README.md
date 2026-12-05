@@ -12,18 +12,40 @@ This chapter combines the user-selected designs:
 - Figure 2: the accepted `q1-radial-story` continuous temporal tree, numerical
   radial encoding, four-quarter divergence sequence, regrouping by change
   direction, and final shared scatter axes. The same 64 program-quarter
-  nodes persist throughout; regrouping does not add observations.
+  nodes persist throughout; regrouping does not add observations. A left-hand
+  stage wheel follows the scrolling narrative, centering the active stage with
+  the same sliding, tilt and fade treatment as Q3. The horizontal stage bar
+  and bottom progress slider are removed.
 - Figure 3: the cinematic income/MBM columns, showing 2020 and 2024 as separate
   Toronto model-household snapshots. The default is 2024.
 
 All three read one `data.js` snapshot. The chapter uses warm-white `#FFFAF8`
 surfaces and blush `#F8E6E3` navigation, including the outer Q1 reader header.
+Decorative section and readout dividers are replaced by whitespace. Chart
+guides, control boundaries and selection indicators retain their meaning.
 OW remains blue and ODSP green; the first chart uses darker variants for
 readability on the light background.
+Large headings use Fraunces Regular 400; subheadings and controls use DM Serif
+Display 400; body text and chart labels use Lora. The local WOFF2 files and SIL
+OFL notices are in `assets/fonts/`. The standalone build embeds both font data
+and license notices, so the same typography works offline.
 Data, formulas, report-vintage limitations, and the pinned source commit are
 documented in `DATA.md`.
 
 ## Entry and reading
+
+Q1 opens on Figure 1 with the chapter question in the header and a short
+problem introduction beside the first narrative beat. It identifies both
+programs and connects caseloads, unemployment and income adequacy. The main
+opening headline and the chart headline form a large, left-aligned pair:
+the pandemic pressure sets up the two programs' different paths. At a normal
+desktop width they use 56 px and 48 px, with responsive sizes for compact views.
+The main
+chart grows with taller viewports; the narrative steps use shorter intervals
+to avoid a large empty area below a fixed-height plot. There is no separate
+introduction screen or start-reading link. The first view starts at 2019 Q4; scrolling
+advances the existing three narrative moments and reverses them on the way back.
+The portrait transition reveals this same chart-first landing.
 
 Serve the repository with `python3 static_server.py 8768`, then open
 `/teddy-door/`. The film and selected Q1 chapter use English throughout.
@@ -51,7 +73,11 @@ instead links back to its opening, since it has no sibling film files.
 `page-foot.html` compose `index.html`. Each chart has scoped CSS, its own
 controller, and a dedicated SVG renderer. Figure 2 uses the chapter window's
 scroll position; it is not placed in another iframe. Compact or short viewports
-use its continuous progress control. Reduced motion snaps to complete states.
+use the left-hand stage wheel. Click a stage, scroll over the wheel, or focus
+a stage and use Up/Down, Home or End. Stage order has two ends even though
+the visual wheel wraps. Scrolling elsewhere on the desktop still follows the
+continuous narrative, including the longer By direction hold. Reduced motion
+snaps to complete states.
 
 Figure 2's fixed data panel follows the narrated quarter and compares both
 programs' current cases, cases four quarters earlier, absolute change and YoY,
@@ -83,8 +109,8 @@ The scatter returns to its smaller markers. This motion is
 decorative, not a change in the observations. Numerical radial stages move leaves
 tangentially while preserving their exact value radius and the zero-to-value
 segment; the final scatter stays static. Hover, keyboard focus, or pinning pauses
-the motion for inspection. The “Motion on/off” control restores the canonical
-geometry when switched off. Reduced-motion preferences disable it, and animation
+the motion for inspection. There is no separate motion toggle. Reduced-motion
+preferences disable ambient movement and restore the canonical geometry; animation
 does not run while the chart, browser tab, or embedded chapter is inactive.
 
 The eight stages end at progress 7: 6 groups by the signs of unemployment and

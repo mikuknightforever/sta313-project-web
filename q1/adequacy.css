@@ -23,7 +23,7 @@
 #q1-adequacy .adequacy-key .key-full{background:#202b2d08;border-top:2px solid #202b2db0}
 #q1-adequacy .adequacy-key .key-income{background:linear-gradient(90deg,var(--ow) 50%,var(--odsp) 50%);border:0}
 #q1-adequacy .adequacy-key .key-gap{background:repeating-linear-gradient(125deg,#202b2d30 0 1px,transparent 1px 5px)}
-#q1-adequacy .benchmark-value{display:flex;flex-direction:column;gap:10px;padding:22px 0 24px;margin-block:22px 24px;border-block:1px solid #202b2d35}
+#q1-adequacy .benchmark-value{display:flex;flex-direction:column;gap:10px;padding:22px 0 24px;margin-block:22px 24px}
 #q1-adequacy .benchmark-value>span{font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#526063}
 #q1-adequacy .benchmark-value strong{font-size:clamp(48px,4.8vw,74px);line-height:.95;font-weight:600;letter-spacing:-.045em;color:var(--ink);font-variant-numeric:tabular-nums}
 #q1-adequacy .benchmark-value small{font-size:14px;color:#526063}
@@ -31,20 +31,20 @@
 #q1-adequacy .adequacy-visual{min-width:0}
 #q1-adequacy .adequacy-wrap{height:clamp(460px,64vh,620px)}
 #q1-adequacy .main-chart{display:block;width:100%;height:100%;overflow:visible}
-#q1-adequacy .income-readout{display:grid;grid-template-columns:1fr 1fr;gap:25px;border-top:1px solid #202b2d35;margin-top:12px;padding-top:16px}
+#q1-adequacy .income-readout{display:grid;grid-template-columns:1fr 1fr;gap:25px;margin-top:12px;padding-top:16px}
 #q1-adequacy .income-item{display:flex;align-items:baseline;justify-content:center;gap:12px}
 #q1-adequacy .income-item>span{font-size:14px;color:#526063}
 #q1-adequacy .income-item>strong{font-size:clamp(24px,2.4vw,32px);font-weight:600;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
 #q1-adequacy .income-item>p{font-size:14px;color:#526063}
 #q1-adequacy .income-item .gap-value{color:#202b2d;font-weight:600}
-#q1-adequacy .enough-footnotes{display:grid;grid-template-columns:1fr 1fr;gap:60px;border-top:1px solid #202b2d35;margin-top:32px;padding-top:18px;font-size:13px;color:#526063}
-#q1-adequacy .annual-details{border-top:1px solid #202b2d35;margin-top:30px;padding-top:14px;color:#526063;font-size:14px}
+#q1-adequacy .enough-footnotes{display:grid;grid-template-columns:1fr 1fr;gap:60px;margin-top:32px;padding-top:18px;font-size:13px;color:#526063}
+#q1-adequacy .annual-details{margin-top:30px;padding-top:14px;color:#526063;font-size:14px}
 #q1-adequacy .annual-details summary{cursor:pointer;min-height:44px;padding-block:10px;color:var(--ink)}
 #q1-adequacy .annual-details>p{margin-block:14px;max-width:980px}
 #q1-adequacy .table-scroll{overflow-x:auto;margin-block:18px 12px;padding-bottom:6px}
 #q1-adequacy table{border-collapse:collapse;width:100%;font-size:14px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 #q1-adequacy caption{text-align:left;white-space:normal;padding-bottom:16px}
-#q1-adequacy th,#q1-adequacy td{padding:12px 15px;border-bottom:1px solid #202b2d35}
+#q1-adequacy th,#q1-adequacy td{padding:12px 15px}
 #q1-adequacy th:first-child,#q1-adequacy td:first-child{text-align:left;padding-left:0}
 #q1-adequacy th{font-weight:500}
 @media(max-width:1000px){#q1-adequacy .adequacy-layout{grid-template-columns:minmax(200px,.6fr) 1.6fr;gap:30px}#q1-adequacy .scene-heading{gap:25px}#q1-adequacy h2{font-size:clamp(43px,5.5vw,64px)}#q1-adequacy .annual-controls>span{max-width:180px;text-align:right;line-height:1.6}}

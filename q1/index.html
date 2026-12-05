@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="tree.css">
   <link rel="stylesheet" href="adequacy.css">
   <link rel="stylesheet" href="page.css">
+  <link rel="stylesheet" href="typography.css">
   <script defer src="../shared/chapter-bridge.js"></script>
   <script defer src="data.js"></script>
   <script defer src="trend-charts.js"></script>
@@ -22,23 +23,19 @@
 <body>
 <main id="q1-report">
   <header class="report-header">
-    <a href="../teddy-door/" class="back-to-room" data-close-q1>Back to the room</a>
-    <span>Q1 · Crisis and support</span>
-    <nav aria-label="The three parts of Q1"><a href="#trends">Caseload trends</a><a href="#q1-tree-story">Pressure and divergence</a><a href="#enough">Income adequacy</a></nav>
+    <h1 id="q1-title"><span>Q1</span> When crisis hit, did support keep up?</h1>
+    <nav aria-label="The three parts of Q1"><a href="#trends">Caseloads</a><a href="#q1-tree-story">Divergence</a><a href="#enough">Income</a></nav>
   </header>
-  <section class="report-intro" aria-labelledby="q1-title">
-    <p class="report-eyebrow">ONTARIO / SOCIAL ASSISTANCE</p>
-    <h1 id="q1-title">When crisis hit,<br>did support keep up?</h1>
-    <p>COVID-19 disrupted the economy. First, follow OW and ODSP caseloads. Then compare their changes with unemployment. Finally, ask what a year of support could cover for a household.</p>
-    <a href="#trends" class="begin-evidence">Start with the caseloads</a>
-  </section>
 
 <div id="q1-comparison">
   <section id="trends" class="chapter" aria-labelledby="trend-title">
-    <div class="chapter-heading"><p class="eyebrow">Caseloads · 2017–2025</p><h2 id="trend-title" class="display-title">One shock.<br> <span>Different paths.</span></h2><p class="intro">Give both programs the same starting point and see how their caseloads diverge.<br class="desktop-break"> The distance between the lines compares their relative changes.</p></div>
     <div class="trend-layout">
       <div class="trend-sticky">
-        <div class="figure-top"><div><h3>Caseloads relative to the pre-pandemic baseline</h3><p>Each program: 2019 Q4 = 100 · All 36 quarters</p></div><div class="legend"><span><i class="ow"></i>OW</span><span><i class="odsp"></i>ODSP</span></div></div>
+        <div class="question-context">
+          <h2 class="context-lead">COVID-19 put Ontario’s<br> safety net <span>under pressure.</span></h2>
+          <p class="context-copy">Did caseloads in Ontario Works (OW) and the Ontario Disability Support Program (ODSP) rise with unemployment—and did a year of support cover basic needs?</p>
+        </div>
+        <div class="figure-top"><div><h3 id="trend-title">One shock. <span>Different paths.</span></h3><p>Caseloads indexed to 2019 Q4 = 100</p></div><div class="legend"><span><i class="ow"></i>OW</span><span><i class="odsp"></i>ODSP</span></div></div>
         <div class="trend-readout" aria-live="polite" aria-atomic="true"><time class="readout-date" id="trend-date" datetime="2019-10">2019 Q4</time><div><span class="readout-label">OW vs baseline</span><strong id="ow-index-change">0.0%</strong></div><div><span class="readout-label">ODSP vs baseline</span><strong id="odsp-index-change">0.0%</strong></div><div class="gap-readout"><span class="readout-label">Index gap</span><strong id="index-gap">0.0 <small>pts</small></strong></div></div>
         <svg id="trend-chart" class="trend-chart" role="img" aria-label="OW and ODSP caseload indices across all 36 quarters, with the difference shaded"></svg>
         <div class="pressure-title"><h3>Unemployment over the same period (%)</h3><span id="pressure-value">5.4%</span></div>
@@ -63,9 +60,8 @@
   </section>
 
   <section id="narrative" class="narrative" aria-label="A continuous visual story of unemployment and assistance caseload changes">
-    <div class="graphic-shell">
-      <div class="graphic-heading"><div><p class="eyebrow" id="scene-kicker">ONE QUARTER</p><h2 id="scene-title">Start with the shock.</h2></div><div class="graphic-tools"><span id="story-position">2020 Q2</span><button id="toggle-tree-motion" class="motion-toggle" type="button" aria-pressed="true" aria-label="Turn off ambient tree motion">Motion on</button></div></div>
-      <nav class="phase-nav" aria-label="Story stages">
+    <nav class="phase-nav" aria-label="Story stages">
+      <div class="phase-wheel">
         <button type="button" data-phase="0" aria-pressed="true">Shock</button>
         <button type="button" data-phase="1" aria-pressed="false">Programs</button>
         <button type="button" data-phase="2" aria-pressed="false">Four quarters</button>
@@ -74,7 +70,11 @@
         <button type="button" data-phase="5" aria-pressed="false">Divergence</button>
         <button type="button" data-phase="6" aria-pressed="false">By direction</button>
         <button type="button" data-phase="7" aria-pressed="false">Compare</button>
-      </nav>
+      </div>
+    </nav>
+    <div class="graphic-shell">
+      <div class="graphic-heading"><div><p class="eyebrow" id="scene-kicker">ONE QUARTER</p><h2 id="scene-title">Start with the shock.</h2></div><div class="graphic-tools"><span id="story-position">2020 Q2</span></div></div>
+
       <p id="compact-copy" class="compact-copy">In 2020 Q2, Ontario’s unemployment rate was 7.5 percentage points above a year earlier.</p>
       <div id="focus-sequence" class="focus-sequence" aria-label="Year-over-year unemployment and OW changes for four quarters; pp means percentage points" hidden></div>
       <div class="viz-space"><svg id="story-viz" role="img" aria-label="One quarter expands into trees grouped by year, then into unemployment and caseload plots with shared scales"></svg></div>
@@ -99,16 +99,15 @@
           </div>
         </div>
         <p class="detail-pressure">Ontario unemployment <strong id="detail-unemployment">12.97%</strong><span><b id="read-u">+7.5</b> pp from a year earlier</span></p>
-        <table id="point-detail-table"><caption class="sr-only">OW and ODSP cases in the selected quarter compared with the same quarter a year earlier</caption><thead><tr><th scope="col">Program</th><th scope="col">Cases</th><th scope="col">Year earlier</th><th scope="col">Change</th><th scope="col">YoY</th></tr></thead><tbody>
+        <div class="table-wrap"><table id="point-detail-table"><caption class="sr-only">OW and ODSP cases in the selected quarter compared with the same quarter a year earlier</caption><thead><tr><th scope="col">Program</th><th scope="col">Cases</th><th scope="col">Year earlier</th><th scope="col">Change</th><th scope="col">YoY</th></tr></thead><tbody>
           <tr data-detail-program="OW"><th scope="row"><i class="detail-dot ow"></i>OW</th><td id="detail-ow-current">235,208</td><td id="detail-ow-previous">243,119</td><td id="detail-ow-change">−7,911</td><td id="read-ow">−3.3%</td></tr>
           <tr data-detail-program="ODSP"><th scope="row"><i class="detail-dot odsp"></i>ODSP</th><td id="detail-odsp-current">380,006</td><td id="detail-odsp-previous">375,475</td><td id="detail-odsp-change">+4,531</td><td id="read-odsp">+1.2%</td></tr>
-        </tbody></table>
+        </tbody></table></div>
         <div class="detail-foot"><p id="explore-hint">Scroll to reveal the program points.</p><p>Year earlier: <span id="previous-quarter">2019 Q2</span> · Cases rounded; not people.</p></div>
         <p id="selection-announcement" class="sr-only" role="status" aria-live="polite"></p>
       </aside>
       <div class="program-legend"><span><i class="ow"></i>Ontario Works</span><span><i class="odsp"></i>ODSP</span><span class="legend-note">Color identifies the program</span></div>
       <p id="scene-caption" class="scene-caption">Unemployment change from a year earlier in 2020 Q2, in percentage points.</p>
-      <div class="scrub-control"><label for="story-progress"><span id="control-label">Move through the story</span><output id="progress-label" for="story-progress">0%</output></label><input type="range" id="story-progress" min="0" max="7" step="0.001" value="0" aria-label="Move continuously forward or backward through the visual story"></div>
       <p id="scene-announcement" class="sr-only" role="status" aria-live="polite"></p>
     </div>
 

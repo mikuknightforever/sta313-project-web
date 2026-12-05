@@ -23,7 +23,7 @@
     {kicker:'FOLLOW THE SAME FOUR QUARTERS',title:'Same quarters. Different branches.',period:'2020 Q2–2021 Q1 · in context',copy:'Follow the four ringed quarters into their branches. All four OW quarters have rising unemployment and falling cases. ODSP splits: cases rise in two quarters and fall in two. The other quarters remain as context.',caption:'Rings: 2020 Q2–2021 Q1. Group totals use all 32 quarters; focus counts use these four. Branch lengths organize groups, not values.'},
     {kicker:'COMPARE THE VALUES',title:'How large were the changes?',period:'2018–2025 · 32 quarters',copy:'The same quarters unfold onto shared scales. OW changes range from about −21% to +21%; ODSP from −2% to +3%. Direction, size, and timing all matter.',caption:'Horizontal: unemployment YoY (pp). Vertical: caseload YoY (%). Both plots share scales; zero lines only separate directions.'},
   ];
-  const state = {progress:clamp(Number(root.dataset.startProgress) || 0),quarter:'2020 Q2',pinned:false,motionEnabled:true};
+  const state = {progress:clamp(Number(root.dataset.startProgress) || 0),quarter:'2020 Q2',pinned:false};
   let mode = '', frame = 0, animation = 0, lastPhase = -1, announce = false;
   let motionVisible=false;
   let chapterActive=!window.ChapterBridge?.embedded || window.ChapterBridge.active;
@@ -96,7 +96,6 @@
     }
     if (rows.some(row => row.quarter === value.quarter)) state.quarter = value.quarter;
     if (typeof value.pinned === 'boolean') state.pinned = value.pinned;
-    if (typeof value.motionEnabled === 'boolean') state.motionEnabled = value.motionEnabled;
   }
   restore(window.openai?.widgetState);
   function remember() {
@@ -123,15 +122,11 @@
     if (event.kind === 'click') remember();
   });
   function syncMotion() {
-    const allowed=state.motionEnabled && !reduced.matches;
+    const allowed=!reduced.matches;
     const pointFocused=document.activeElement?.matches?.('.story-dot-hit') && $('#story-viz').contains(document.activeElement);
     view.setMotion({enabled:allowed && motionVisible && chapterActive && !document.hidden,
       paused:state.pinned || Boolean(inspection) || Boolean(tooltipPoint) || Boolean(pointFocused)});
-    const control=$('#toggle-tree-motion');
-    control.setAttribute('aria-pressed',String(allowed));
-    control.textContent=allowed ? 'Motion on' : 'Motion off';
-    control.disabled=reduced.matches;
-    control.setAttribute('aria-label',reduced.matches ? 'Ambient motion is off because reduced motion is enabled' : allowed ? 'Turn off ambient tree motion' : 'Turn on ambient tree motion');
+
   }
   function schedule() { if (!frame) frame = requestAnimationFrame(() => { frame = 0; render(); }); }
   function renderedProgress() { return reduced.matches ? Math.round(state.progress) : state.progress; }
@@ -163,11 +158,7 @@
       item.classList.toggle('is-current',focusing && index === focusIndex);
       item.classList.toggle('is-revealed',focusing && index <= focusIndex);
     });
-    $('#story-progress').value = state.progress;
-    $('#story-progress').step = reduced.matches ? '1' : '0.001';
-    $('#story-progress').setAttribute('aria-valuetext',chapter.title + ', progress ' + Math.round(state.progress / LAST * 100) + '%');
-    $('#progress-label').textContent = Math.round(state.progress / LAST * 100) + '%';
-    $$('.phase-nav button[data-phase]').forEach(button => button.setAttribute('aria-pressed',String(Number(button.dataset.phase) === phase)));
+    syncPhaseWheel(phase);
     $$('.story-step').forEach(step => step.classList.toggle('is-active',Number(step.dataset.step) === phase));
     const exploring = position >= 1;
     $('#selected-quarter').disabled = !exploring;
@@ -201,6 +192,27 @@
     if (phase !== lastPhase && mode === 'manual') $('#scene-announcement').textContent = chapter.title + ' ' + chapter.copy;
     lastPhase = phase;
     Object.assign(root.dataset,{progress:state.progress.toFixed(4),renderProgress:position.toFixed(4),phase:String(phase),quarter,selectionSource:source,focusQuarter:focusing ? FOUR[focusIndex] : '',focusIndex:focusing ? String(focusIndex) : '',pinned:String(state.pinned),reduced:String(reduced.matches)});
+  }
+  function syncPhaseWheel(phase) {
+    const buttons = $$('.phase-nav button[data-phase]');
+    const count = buttons.length, middle = Math.floor(count / 2);
+    buttons.forEach((button,index) => {
+      // Only the visual slots wrap, as in Q3; the story itself has two ends.
+      const slot = (index - phase + middle + count) % count - middle;
+      const previous = button.dataset.phaseSlot;
+      if (previous !== String(slot)) {
+        button.toggleAttribute('data-phase-wrap',previous !== undefined && Math.abs(Number(previous)-slot)>middle);
+        button.dataset.phaseSlot=String(slot);
+      }
+      const distance=Math.abs(slot);
+      button.style.setProperty('--phase-offset',slot*52);
+      button.style.setProperty('--phase-tilt',`${slot*-11}deg`);
+      button.style.setProperty('--phase-scale',1-distance*.052);
+      button.style.setProperty('--phase-ink',`${100-distance*10}%`);
+      button.setAttribute('aria-pressed',String(index===phase));
+      if (index===phase) button.setAttribute('aria-current','step');
+      else button.removeAttribute('aria-current');
+    });
   }
   function anchors() { return $$('.story-step').map(step => scrollY + step.getBoundingClientRect().top + step.offsetHeight / 2 - innerHeight / 2); }
   function scrollStops() {
@@ -263,8 +275,7 @@
     const next = root.dataset.inline === 'true' || !desktop.matches ? 'manual' : 'scroll';
     const previous = mode;
     mode = next; root.dataset.mode = mode;
-    $('#reading-cue').textContent = mode === 'scroll' ? 'Scroll down to unfold the relationship; scroll up to rewind.' : 'Drag the slider to unfold the relationship, or select a stage.';
-    $('#control-label').textContent = mode === 'scroll' ? 'Scroll or drag through the story' : 'Drag through the story';
+    $('#reading-cue').textContent = mode === 'scroll' ? 'Scroll down to unfold the relationship; scroll up to rewind.' : 'Choose a stage on the left to unfold the relationship.';
     if (previous && previous !== next && next === 'scroll') go(state.progress,false);
     else if (mode === 'scroll') readScroll();
     schedule();
@@ -286,12 +297,31 @@
     $('#focus-table').append(tr);
   });
   $$('.phase-nav button[data-phase]').forEach(button=>button.addEventListener('click',()=>{go(Number(button.dataset.phase));remember();}));
-  $('#story-progress').addEventListener('input',event=>go(Number(event.target.value),false));
-  $('#story-progress').addEventListener('change',remember);
+  $('.phase-nav').addEventListener('keydown',event=>{
+    const button=event.target.closest('button[data-phase]');
+    if (!button || !['ArrowDown','ArrowUp','Home','End'].includes(event.key)) return;
+    event.preventDefault();
+    const current=Number(button.dataset.phase);
+    const next=event.key==='Home' ? 0 : event.key==='End' ? LAST : clamp(current+(event.key==='ArrowDown' ? 1 : -1));
+    $(`.phase-nav button[data-phase="${next}"]`).focus({preventScroll:true});
+    go(next);remember();
+  });
+  let pickerAt=0,pickerDelta=0,pickerUsed=false;
+  $('.phase-nav').addEventListener('wheel',event=>{
+    if (event.ctrlKey || !event.deltaY || Math.abs(event.deltaX)>Math.abs(event.deltaY)) return;
+    const delta=event.deltaY*(event.deltaMode===1 ? 16 : event.deltaMode===2 ? innerHeight : 1);
+    const now=performance.now();
+    if (now-pickerAt>180 || Math.sign(delta)!==Math.sign(pickerDelta)) { pickerDelta=0;pickerUsed=false; }
+    pickerAt=now;pickerDelta+=delta;
+    const current=Number(root.dataset.phase), next=clamp(current+Math.sign(delta));
+    // Let a fresh gesture at either end continue into the surrounding chapter.
+    if (next===current && !pickerUsed) return;
+    if (event.cancelable) event.preventDefault();
+    if (!pickerUsed && Math.abs(pickerDelta)>=24) { pickerUsed=true;go(next);remember(); }
+  },{passive:false});
   $('#selected-quarter').addEventListener('change',event=>{state.quarter=event.target.value;state.pinned=true;inspection=null;announce=true;schedule();remember();});
   $('#pin-quarter').addEventListener('click',()=>{state.quarter=root.dataset.quarter;state.pinned=!state.pinned;inspection=null;announce=true;schedule();remember();});
   $('#follow-story').addEventListener('click',()=>{state.pinned=false;inspection=null;announce=true;schedule();remember();});
-  $('#toggle-tree-motion').addEventListener('click',()=>{state.motionEnabled=!state.motionEnabled;syncMotion();remember();});
   tooltip.addEventListener('pointerenter',()=>clearTimeout(tooltipTimer));
   tooltip.addEventListener('pointerleave',leavePoint);
   $('#story-viz').addEventListener('pointerout',event=>{
@@ -329,4 +359,6 @@
   window.addEventListener('openai:set_globals',event=>{if(event.detail?.globals?.widgetState){restore(event.detail.globals.widgetState);if(mode==='manual')schedule();}});
   let size='';const observer=new ResizeObserver(()=>{const b=$('#story-viz').getBoundingClientRect(),next=b.width+':'+b.height;if(next!==size){size=next;schedule();}});observer.observe($('#story-viz'));
   setMode();render();root.dataset.ready='true';
+  // Label widths can change after font loading even when the SVG size does not.
+  document.fonts?.ready.then(()=>{readScroll();schedule();});
 })();
