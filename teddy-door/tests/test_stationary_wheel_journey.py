@@ -65,6 +65,8 @@ class StationaryWheelJourneyTests(unittest.TestCase):
         self.page.on('pageerror', lambda error: self.errors.append(str(error)))
         self.trace = []
         self.inputs = 0
+        self.extra_inputs = 0
+        self.phase = 'Opening the film'
 
     def tearDown(self):
         (OUTPUT/'journey.json').write_text(json.dumps(self.trace, indent=2))
@@ -73,6 +75,7 @@ class StationaryWheelJourneyTests(unittest.TestCase):
 
     def state(self):
         state = self.page.evaluate(STATE)
+        state.update(phase=self.phase,inputCount=self.inputs+self.extra_inputs)
         self.trace.append(state)
         (OUTPUT/'current.json').write_text(json.dumps(state))
         return state
@@ -86,6 +89,7 @@ class StationaryWheelJourneyTests(unittest.TestCase):
         self.page.wait_for_timeout(280)
 
     def advance(self, predicate, label, direction=1, attempts=180):
+        self.phase=label
         for _ in range(attempts):
             state = self.state()
             if predicate(state):
@@ -126,7 +130,8 @@ class StationaryWheelJourneyTests(unittest.TestCase):
         return self.frame(self.state(), chapter)
 
     def exit_reader(self, chapter, direction):
-        self.advance(lambda s:not s['dialog']['open'], chapter+' exits to film', direction)
+        self.advance(lambda s:not s['dialog']['open'],
+                     chapter+(' exits forward to film' if direction>0 else ' exits backward to film'),direction)
         self.page.wait_for_timeout(350)
         state=self.state()
         self.assertFalse(state['dialog']['open'], 'A finished reader must stay closed until more input')
@@ -141,6 +146,7 @@ class StationaryWheelJourneyTests(unittest.TestCase):
         # One pointer move for the entire test, before the first wheel input.
         self.page.mouse.move(990,566)
         self.ready('q2')
+        self.phase='Q2 map years'
         years=[]
         for _ in range(120):
             state=self.state()
@@ -162,6 +168,7 @@ class StationaryWheelJourneyTests(unittest.TestCase):
         # Reverse on the very next gesture while the film still displays the
         # map focus frame. This catches near-focus video/gate tolerance stalls.
         self.page.mouse.wheel(0,-120)
+        self.extra_inputs+=1
         self.page.wait_for_timeout(280)
         q2=self.ready('q2',-1)
         self.assertLessEqual(q2['max']-q2['scroll'],2,'Immediate reversal reenters at the end')
