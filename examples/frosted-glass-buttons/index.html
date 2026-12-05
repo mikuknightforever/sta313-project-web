@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>雾面玻璃按钮 · 通用实例</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="frosted-glass.css">
+  <link rel="stylesheet" href="demo.css">
+  <script defer src="demo.js"></script>
+</head>
+<body>
+<main>
+  <header class="demo-header">
+    <p class="eyebrow">FROSTED GLASS · REUSABLE CONTROLS</p>
+    <h1>雾面玻璃按钮</h1>
+    <p class="intro">一组可以直接放进其他网站的按钮。试试悬浮、按下、选择和键盘 Tab 切换。</p>
+    <label class="theme-picker">预览配色
+      <select class="fg-select" id="theme">
+        <option value="blue">冰蓝雾灰</option>
+        <option value="lilac">雾紫杏白</option>
+        <option value="rose">雾粉米白</option>
+      </select>
+    </label>
+  </header>
+
+  <div class="demo-grid">
+    <section class="demo-panel">
+      <p class="section-kicker">ACTIONS</p><h2>主次按钮</h2>
+      <p>深色主按钮搭配轻盈的次要按钮。</p>
+      <div class="demo-row">
+        <button type="button" class="fg-button fg-button--primary" data-action="开始体验">开始体验</button>
+        <button type="button" class="fg-button" data-action="了解更多">了解更多</button>
+        <button type="button" class="fg-button" disabled>暂不可用</button>
+      </div>
+    </section>
+
+    <section class="demo-panel">
+      <p class="section-kicker">SELECTION</p><h2>浮起的选中项</h2>
+      <p>相关选项共享一块雾面底座。</p>
+      <div class="fg-segmented" role="group" aria-label="预览内容" data-segmented>
+        <button type="button" class="fg-button" aria-pressed="true" data-view="overview">概览</button>
+        <button type="button" class="fg-button" aria-pressed="false" data-view="data">数据</button>
+        <button type="button" class="fg-button" aria-pressed="false" data-view="settings">设置</button>
+      </div>
+      <p class="selection-copy" id="selection-copy" aria-live="polite">概览：查看内容摘要。</p>
+    </section>
+
+    <section class="demo-panel">
+      <p class="section-kicker">INPUTS</p><h2>下拉与开关按钮</h2>
+      <p>统一的圆角、高光和选择反馈。</p>
+      <div class="demo-row">
+        <label class="field-label">显示范围
+          <select class="fg-select" id="range"><option>最近一周</option><option>最近一月</option><option>全部时间</option></select>
+        </label>
+        <button type="button" class="fg-button" id="pin" aria-pressed="false">固定选择</button>
+      </div>
+    </section>
+
+    <section class="demo-panel">
+      <p class="section-kicker">FEEDBACK</p><h2>加载与完成反馈</h2>
+      <p>示例操作只在本页运行。</p>
+      <div class="demo-row">
+        <button type="button" class="fg-button fg-button--primary" id="submit-demo" aria-busy="false">模拟提交</button>
+        <span class="completion" id="completion" aria-live="polite"></span>
+      </div>
+    </section>
+  </div>
+
+  <p class="demo-status" id="demo-status" role="status">可以开始试按。</p>
+
+  <section class="usage">
+    <h2>在你的页面使用</h2>
+    <p>引入一个样式文件，给已有控件加上对应类名。字体继承所在页面。</p>
+    <pre><code>&lt;link rel="stylesheet" href="frosted-glass.css"&gt;
+
+&lt;button class="fg-button fg-button--primary"&gt;继续&lt;/button&gt;
+&lt;button class="fg-button"&gt;取消&lt;/button&gt;
+&lt;select class="fg-select" aria-label="显示范围"&gt;
+  &lt;option&gt;全部时间&lt;/option&gt;
+&lt;/select&gt;</code></pre>
+    <div class="resource-links"><a href="frosted-glass.css">查看通用 CSS</a><a href="README.md">完整使用说明</a></div>
+  </section>
+  <footer>独立示例 · 无第三方依赖 · 演示脚本与通用样式分开</footer>
+</main>
+</body>
+</html>

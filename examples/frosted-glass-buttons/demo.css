@@ -1,0 +1,27 @@
+:root { --demo-page:#f4f9fc;--demo-ink:#142f44;--demo-muted:#4e6476; }
+* { box-sizing:border-box; }
+body { margin:0;background:var(--demo-page);color:var(--demo-ink);font:14px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif; }
+main { max-width:1060px;margin:0 auto;padding:44px 28px 28px; }
+h1 { font-size:clamp(30px,4vw,44px);line-height:1.2;letter-spacing:-.04em;margin:8px 0 14px; }
+h2 { font-size:19px;line-height:1.4;margin:0 0 8px; }
+p { margin:0; }
+.eyebrow,.section-kicker { color:var(--demo-muted);font-size:11px;letter-spacing:.12em; }
+.section-kicker { margin-bottom:10px; }
+.intro { color:var(--demo-muted);max-width:65ch; }
+.theme-picker { display:flex;align-items:center;gap:12px;margin-top:24px; }
+.demo-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:30px; }
+.demo-panel { min-width:0;padding:26px;border:1px solid #ffffffdd;border-radius:20px;background:linear-gradient(140deg,#ffffffa6,#ffffff29); }
+.demo-panel>p:not(.section-kicker) { color:var(--demo-muted);font-size:13px; }
+.demo-row { display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:23px; }
+.demo-panel .fg-segmented { margin-top:20px; }
+.demo-panel .selection-copy { margin-top:18px;min-height:22px; }
+.field-label { display:flex;align-items:center;flex-wrap:wrap;gap:10px; }
+.completion { color:var(--fg-accent);font-size:13px; }
+.demo-status { padding:17px 2px;color:var(--demo-muted);min-height:57px; }
+.usage { margin-top:12px;padding-top:24px;border-top:1px solid rgb(var(--fg-shadow-rgb) / .15); }
+.usage>p { color:var(--demo-muted); }
+pre { max-width:100%;overflow:auto;background:#ffffffb3;border-radius:12px;padding:20px;font-size:12px;line-height:1.8;margin:20px 0; }
+.resource-links { display:flex;gap:20px;flex-wrap:wrap; }
+a { color:var(--fg-accent);text-underline-offset:4px; }
+footer { margin-top:34px;color:var(--demo-muted);font-size:12px; }
+@media(max-width:680px) { main { padding:30px 18px 24px; }.demo-grid { grid-template-columns:1fr; }.demo-panel { padding:22px 18px; } }
