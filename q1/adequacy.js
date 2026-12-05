@@ -18,15 +18,13 @@
       $('#benchmark-amount').textContent = money(rows[0].threshold);
       $('#income-readout').replaceChildren(...rows.map(row => {
         const item = document.createElement('div'); item.className = 'income-item';
-        const label = document.createElement('span'); label.textContent = `${row.program} · annual welfare income`;
+        const label = document.createElement('span'); label.textContent = `${row.program} income / year`;
         const amount = document.createElement('strong'); amount.textContent = money(row.income);
-        const gap = document.createElement('p');
-        const gapValue = document.createElement('span'); gapValue.className = 'gap-value'; gapValue.textContent = money(row.gap);
-        gap.append(gapValue, ' below the benchmark'); item.append(label, amount, gap); return item;
+        item.append(label, amount); return item;
       }));
       $('#annual-vintage').textContent = year === 2020
-        ? '2020 uses the report’s estimated threshold and includes a one-time GST/HST top-up. This is a separate snapshot, not a directly comparable point on a trend.'
-        : '2024 uses the report’s published 2018-base MBM. The two snapshots are kept separate; these ratios do not measure population coverage or rank program performance.';
+        ? '2020 uses an estimated threshold and a one-time GST/HST top-up. It is a separate snapshot, not a trend point.'
+        : '2024 uses the published 2018-base MBM. The two years are separate snapshots, not a trend.';
       $$('.year-control button[data-year]').forEach(button => button.setAttribute('aria-pressed', String(Number(button.dataset.year) === year)));
       root.dataset.year = String(year); draw();
     }
