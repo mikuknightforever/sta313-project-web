@@ -33,6 +33,7 @@ STATE = """() => {
       year:d?.querySelector('#tNow')?.textContent,finalYear:d?.querySelector('#nextYear')?.disabled,
       storyTop:d?.querySelector('.story-slide')?.getBoundingClientRect().top,
       height:w?.innerHeight,scene:w?.__scene,intro:d?.querySelector('#intro')?.dataset.stage,
+      openingTime:w?.q3StoryFlow?.getState().openingTime,entryReceived:Boolean(w?.__journeyEntry),
       introVisible:Boolean(intro&&!intro.hidden),roomOpacity:room?Number(w.getComputedStyle(room).opacity):null,
       windowPrompt:Boolean(enter&&!enter.hidden&&enterStyle.display!=='none'&&enterStyle.visibility!=='hidden'),
       regionalBusy:w?.q3RegionsFlow?.getState().busy,
@@ -63,7 +64,8 @@ class StationaryWheelJourneyTests(unittest.TestCase):
     def setUp(self):
         self.context = self.browser.new_context(viewport={'width':1980,'height':1030},
                                                device_scale_factor=DEVICE_SCALE)
-        self.context.add_init_script("""window.__journeyWheels=[];
+        self.context.add_init_script("""window.__journeyWheels=[];window.__journeyEntry=null;
+          document.addEventListener('chapter:scroll-entry',event=>window.__journeyEntry={...event.detail});
           addEventListener('wheel',event=>{
             window.__journeyWheels.push({trusted:event.isTrusted,delta:event.deltaY,
               x:event.clientX,y:event.clientY,target:event.target.id||event.target.tagName,
@@ -211,9 +213,12 @@ class StationaryWheelJourneyTests(unittest.TestCase):
         exposed_intro = [self.frame(state, 'q3')
             for state in self.trace[q3_start:] if self.opened(state, 'q3')
             and self.frame(state, 'q3').get('introVisible')]
-        self.assertEqual([frame for frame in exposed_intro
-            if frame['roomOpacity'] > .001 or frame['windowPrompt']], [],
-            'Visible Q3 frames must not expose the removed window/prompt')
+        self.assertEqual([frame for frame in exposed_intro if frame['windowPrompt']], [],
+                         'Visible Q3 frames must not expose the removed start prompt')
+        self.assertEqual([frame for frame in exposed_intro if frame['entryReceived'] and
+            (frame['intro'] == 'window' or frame['roomOpacity'] > .001 and not
+             (frame['intro'] == 'opening' and frame['openingTime'] < 1200))], [],
+            'After entry, the window may appear only during the automatic opening expansion')
         regional_views={(frame['regional']['period'],frame['regional'].get('scene'))
             for frame in q3_states if frame.get('regional')
             and frame['regional'].get('transition')=='settled'}

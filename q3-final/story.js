@@ -306,9 +306,9 @@
     $("#enter").hidden = true;
     if (reduced.matches) { showQuestion({focus: false}); return; }
     setStage("opening");
-    // The film already brought embedded readers to the window. Begin with
-    // sunrise, after the standalone window's 1.2-second fade/zoom lead-in.
-    openingTime = embedded ? 1200 : 0;
+    // Start moving immediately, while retaining the window-to-sky expansion.
+    // Jumping straight to sunrise would cut to the already enlarged scene.
+    openingTime = 0;
     drawOpening();
     animateOpening();
   }

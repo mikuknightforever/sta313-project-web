@@ -137,7 +137,7 @@
   function applyEntry() {
     if (!pendingEntry || !active()) return;
     if (pendingEntry.edge === 'resume') {
-      // A first visit through the chapter shortcut also starts at sunrise;
+      // A first visit through the chapter shortcut also starts the expansion;
       // reopening a previously visited chapter retains its current position.
       if (story.getState().stage === 'window') story.enterFromFilm();
       pendingEntry = null;

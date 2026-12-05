@@ -7,9 +7,10 @@ From the web repository root, run `python3 -m http.server 8766 --bind 127.0.0.1`
 ## Integrated entry
 
 The unified film opens this chapter at the final window frame (14.96 seconds).
-Forward scroll entry immediately plays the original sun-and-moon day-to-night
-sequence, starting at sunrise and skipping the standalone window stop and its
-1.2-second fade/zoom lead-in. The research question follows. Another
+Forward scroll entry immediately plays the original window-to-sky expansion:
+the scene gradually enlarges and the window fades over 1.2 seconds, then the
+sun-and-moon day-to-night sequence continues. There is no static window stop or
+extra starting gesture. The research question follows. Another
 downward gesture continues to the charts. At the chart's lower edge, scrolling continues through
 the paper transition into the map for Latest quarter. The regional chapter
 visits five presets: Latest quarter → After pandemic → Pandemic → Before
@@ -21,7 +22,7 @@ Upward input during the opening also returns directly to the film. Reverse entry
 from the film starts at the bottom of All years' unemployment
 comparison. A fresh forward entry starts again at Latest quarter. Ordinary reopening retains
 the current view and filters. Escape and the optional navigation controls remain
-available. Embedded Replay restarts at sunrise; direct visits retain the window
+available. Embedded Replay restarts the expansion; direct visits retain the window
 entry described below. Reduced motion goes directly to the question. Closing
 the reader during the sequence pauses it; ordinary reopening resumes from the
 same sun/moon position rather than jumping to the question.
