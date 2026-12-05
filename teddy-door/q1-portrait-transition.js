@@ -72,24 +72,49 @@
     ctx.restore();
   }
 
-  function reveal(dialog, section, canvas) {
-    const options = { duration: 380, easing: "cubic-bezier(.2,.7,.25,1)", fill: "both" };
+  function reveal(dialog, section) {
+    const options = { duration: 420, easing: "cubic-bezier(.2,.7,.25,1)", fill: "both" };
     const header = dialog.querySelector(".chapter-reader-header");
     const fadeIn = [{ opacity: 0 }, { opacity: 1 }];
-    const animations = [
-      canvas.animate([{ opacity: 1 }, { opacity: 0 }], { ...options, duration: 190 }),
-      header.animate(fadeIn, options),
-    ];
+    const navigation = { ...options, delay: 240, duration: 300 };
+    const animations = [header.animate(fadeIn, navigation)];
     if (section.matches(".report-intro")) {
-      animations.push(section.previousElementSibling.animate(fadeIn, options));
+      animations.push(section.previousElementSibling.animate(fadeIn, navigation));
     }
     for (const [index, node] of [...section.children].entries()) {
       animations.push(node.animate([
         { opacity: 0, transform: `translateY(${index === 1 ? 18 : 10}px)` },
         { opacity: 1, transform: "translateY(0)" },
-      ], { ...options, delay: index * 135 }));
+      ], { ...options, delay: [0, 25, 145, 215][index] }));
     }
     return animations;
+  }
+
+  function exposeText(dialog, frame, section, canvas) {
+    const styles = frame.contentDocument.createElement("style");
+    const landing = section.matches(".report-intro") ? ".report-intro" : ".report-conclusion";
+    // Keep the actual iframe at its landing offset. Only its text and
+    // navigation paint over the moving canvas until the sheet fills the view.
+    styles.textContent = `
+      html, body, #q1-report > ${landing} { background: transparent; }
+      #q1-report > :not(${landing}, .report-header) { visibility: hidden; }
+    `;
+    const header = dialog.querySelector(".chapter-reader-header");
+    const slot = frame.parentElement;
+    frame.contentDocument.head.append(styles);
+    frame.style.backgroundColor = "transparent";
+    canvas.style.zIndex = "0";
+    slot.style.zIndex = "1";
+    header.style.position = "relative";
+    header.style.zIndex = "1";
+    return () => {
+      styles.remove();
+      frame.style.removeProperty("background-color");
+      slot.style.removeProperty("z-index");
+      slot.style.removeProperty("clip-path");
+      header.style.removeProperty("position");
+      header.style.removeProperty("z-index");
+    };
   }
 
   window.startQ1PortraitTransition = (dialog, frame, edge, entrySent, onFinish) => {
@@ -119,7 +144,7 @@
 
     const opened = performance.now();
     const background = getComputedStyle(dialog).backgroundColor;
-    let start, request, animations, revealTime, print;
+    let start, request, animations, restoreLayers, print;
     let finished = false;
     function finish() {
       if (finished) return;
@@ -129,6 +154,7 @@
       motion.removeEventListener("change", onMotion);
       dialog.removeEventListener("close", finish);
       canvas.remove();
+      restoreLayers?.();
       delete frame.dataset.paperEntry;
       if (dialog.open && dialog.dataset.chapter === "q1") {
         if (frame.dataset.ready === "true" && entrySent()) frame.inert = false;
@@ -143,8 +169,8 @@
 
     function draw(now) {
       if (!dialog.open) return finish();
-      if (revealTime !== undefined) {
-        if (now - revealTime >= 930) return finish();
+      if (canvas.style.opacity === "0") {
+        if (animations.every(animation => animation.playState === "finished")) return finish();
         request = requestAnimationFrame(draw);
         return;
       }
@@ -175,11 +201,12 @@
         ctx.drawImage(snapshot, x, y, 1920 * scale, 1080 * scale);
         ctx.globalAlpha = 1;
       }
+      let paper;
       if (hasPortrait && time >= .6) {
         const fixed = { left: x + opening.left * scale, top: y + opening.top * scale,
           right: x + opening.right * scale, bottom: y + opening.bottom * scale };
         const spread = ease(time, .6, 1.5);
-        const paper = { left: mix(fixed.left, Math.min(-2, fixed.left), spread),
+        paper = { left: mix(fixed.left, Math.min(-2, fixed.left), spread),
           top: mix(fixed.top, Math.min(-2, fixed.top), spread),
           right: mix(fixed.right, Math.max(width + 2, fixed.right), spread),
           bottom: mix(fixed.bottom, Math.max(height + 2, fixed.bottom), spread) };
@@ -187,16 +214,26 @@
         drawPaper(ctx, portrait, print, fixed, paper, time, background);
         drawWood(ctx, portrait, paper, scale, time);
       }
-      if (time >= 1.5 && frame.dataset.ready === "true" && entrySent()) {
+      // At 1.20 s the original portrait is at about 9% opacity, and
+      // the wooden edges still have about 300 ms of outward travel.
+      if (time >= 1.2 && !animations && frame.dataset.ready === "true" && entrySent()) {
         const doc = frame.contentDocument;
         const conclusion = doc?.querySelector(".report-conclusion");
         const bounds = conclusion?.getBoundingClientRect();
         const section = edge === "end" || edge === "resume" && bounds?.top < frame.clientHeight && bounds.bottom > 0
           ? conclusion : doc?.querySelector(".report-intro");
         if (!section) return finish();
-        animations = reveal(dialog, section, canvas);
+        animations = reveal(dialog, section);
+        if (time < 1.5) restoreLayers = exposeText(dialog, frame, section, canvas);
+      }
+      if (animations && time >= 1.5) {
         canvas.style.opacity = "0";
-        revealTime = now;
+        restoreLayers?.();
+        restoreLayers = undefined;
+      } else if (restoreLayers && paper) {
+        const slot = frame.parentElement;
+        const offset = slot.getBoundingClientRect().top - canvas.getBoundingClientRect().top;
+        slot.style.clipPath = `inset(${Math.max(0, paper.top - offset)}px ${Math.max(0, width - paper.right)}px ${Math.max(0, offset + slot.clientHeight - paper.bottom)}px ${Math.max(0, paper.left)}px)`;
       }
       request = requestAnimationFrame(draw);
     }
