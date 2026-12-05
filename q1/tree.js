@@ -32,17 +32,17 @@
   const tooltip = $('#point-tooltip');
   function hideTooltip() {
     clearTimeout(tooltipTimer);
+    const wasHovering=inspection?.kind==='hover';
+    if (wasHovering) inspection=null;
     tooltipPoint = null;
     tooltip.hidden = true;
     $$('.story-dot-hit[aria-describedby]').forEach(point=>point.removeAttribute('aria-describedby'));
     syncMotion();
+    if (wasHovering) schedule();
   }
   function leavePoint() {
     clearTimeout(tooltipTimer);
-    tooltipTimer=setTimeout(()=>{
-      hideTooltip();
-      if (inspection?.kind==='hover') { inspection=null; schedule(); }
-    },120);
+    tooltipTimer=setTimeout(hideTooltip,120);
   }
   function renderTooltip() {
     if (!tooltipPoint) return;
@@ -124,8 +124,9 @@
   });
   function syncMotion() {
     const allowed=state.motionEnabled && !reduced.matches;
+    const pointFocused=document.activeElement?.matches?.('.story-dot-hit') && $('#story-viz').contains(document.activeElement);
     view.setMotion({enabled:allowed && motionVisible && chapterActive && !document.hidden,
-      paused:state.pinned || Boolean(inspection) || Boolean(tooltipPoint) || $('#story-viz').contains(document.activeElement)});
+      paused:state.pinned || Boolean(inspection) || Boolean(tooltipPoint) || Boolean(pointFocused)});
     const control=$('#toggle-tree-motion');
     control.setAttribute('aria-pressed',String(allowed));
     control.textContent=allowed ? 'Motion on' : 'Motion off';

@@ -99,6 +99,7 @@ python3 q1/build.py
 python3 q1/tools/build-data.py --check --check-js
 python3 q1/tests/test_story.py
 python3 q1/tests/test_point_details.py
+python3 q1/tests/test_motion.py
 python3 q1/tests/test_integration.py
 ```
 

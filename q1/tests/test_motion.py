@@ -211,6 +211,35 @@ class MotionTests(unittest.TestCase):
         self.moving(700)
         self.same_nodes()
 
+    def test_05_dismissing_hover_on_blank_chart_resumes_story_and_motion(self):
+        self.stage(6)
+        self.motion('running')
+        for target in ('chart', 'outside'):
+            self.hover_point('OW', '2020 Q3')
+            self.motion('paused')
+            self.page.locator('#point-tooltip').wait_for(state='visible')
+            # One click moves off the point and dismisses the card before
+            # the delayed pointer-leave cleanup can run.
+            if target == 'chart':
+                box = self.page.locator('#story-viz').bounding_box()
+                self.page.mouse.click(box['x'] + 5, box['y'] + 5)
+            else:
+                self.page.mouse.click(1435, 120)
+            self.page.locator('#point-tooltip').wait_for(state='hidden')
+            self.page.wait_for_function("document.querySelector('#q1-tree-story').dataset.selectionSource==='story'")
+            self.assertFalse(self.page.evaluate("document.activeElement.matches('.story-dot-hit')"))
+            self.moving(400)
+        # Keyboard inspection must still freeze a genuine point focus;
+        # the chart's background focus must not be treated as point focus.
+        self.point('ODSP', '2020 Q3').focus()
+        self.motion('paused')
+        self.page.keyboard.press('Escape')
+        self.page.locator('#point-tooltip').wait_for(state='hidden')
+        self.motion('paused')
+        self.still(250)
+        self.page.locator('#toggle-tree-motion').focus()
+        self.moving(400)
+
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)
