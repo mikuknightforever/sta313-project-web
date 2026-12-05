@@ -253,7 +253,15 @@
       roomEntry = null;
       finishTransition();
     };
-    if (chapter.id === "q2" && chapter.entryEdge === "start") {
+    if (chapter.id === "q1" && chapter.entryEdge !== "end") {
+      const conclusion = frameDocument(chapter.frame)?.querySelector(".report-conclusion")?.getBoundingClientRect();
+      const resumingConclusion = chapter.entryEdge === "resume" &&
+        conclusion?.top < chapter.frame.clientHeight && conclusion.bottom > 0;
+      if (!resumingConclusion) {
+        roomEntry = window.startQ1PortraitTransition?.(dialog, chapter.frame, chapter.entryEdge,
+          () => !chapter.entryPending, completeEntry);
+      }
+    } else if (chapter.id === "q2" && chapter.entryEdge === "start") {
       roomEntry = window.startQ2MapTransition?.(dialog, chapter.frame, completeEntry);
     }
     if (!roomEntry && (!reduced.matches || ["q1", "q2"].includes(chapter.id))) {
