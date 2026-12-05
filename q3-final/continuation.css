@@ -28,8 +28,44 @@ html:has(#regional-journey) { overflow: hidden; }
 .regional-heading { min-width: 0; }
 .regional-heading h2 { margin: 0; }
 .period-nav { min-width: 0; align-self: start; }
-.period-nav .seg { display: grid; padding: 4px; }
-.period-nav .seg button { min-height: 40px; text-align: left; white-space: normal; }
+.period-nav .seg {
+  --wheel-unit: 1px;
+  --wheel-font-size: 13px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: calc(328 * var(--wheel-unit));
+  align-items: center;
+  padding: 6px;
+  background: none;
+}
+.period-nav .seg button {
+  grid-area: 1 / 1;
+  min-height: calc(40 * var(--wheel-unit));
+  padding: 4px 3px;
+  font-size: var(--wheel-font-size);
+  line-height: 1.18;
+  border-radius: 9px;
+  text-align: center;
+  white-space: normal;
+  color: color-mix(in srgb, var(--ink) var(--period-ink, 100%), var(--surface));
+  transform: translateY(calc(var(--period-offset, 0) * var(--wheel-unit))) perspective(200px)
+    rotateX(var(--period-tilt, 0deg)) scale(var(--period-scale, 1));
+  transition: transform .32s cubic-bezier(.22,.7,.24,1), color .22s, background .22s, font-size .22s;
+}
+/* A wrapped row leaves one side of the wheel and appears on the other. */
+.period-nav .seg button[data-period-wrap] { transition-property: color, background, font-size; }
+.period-nav .seg button[aria-pressed="true"] {
+  z-index: 1;
+  font-size: calc(var(--wheel-font-size) + 1px);
+  background: var(--btn-on);
+  color: var(--btn-on-ink);
+  box-shadow: 0 3px 10px var(--ring);
+}
+.period-nav .seg button[aria-pressed="false"]:is(:hover, :focus-visible) {
+  background: var(--btn);
+  color: var(--ink);
+}
+.period-nav .seg button:focus-visible { z-index: 2; }
 .period-nav .hint { margin: 8px 4px 0; font-variant-numeric: tabular-nums; }
 .regional-scene-stack { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
 .regional-scene {
@@ -134,7 +170,7 @@ html:has(#regional-journey) { overflow: hidden; }
 #regional-load-status { position: absolute; z-index: 6; top: 45%; left: 50%; max-width: calc(100% - 32px); margin: 0; padding: 12px 18px; transform: translate(-50%, -50%); color: var(--ink2); background: var(--surface); font-size: 14px; text-align: center; }
 .entity-transition { position: absolute; inset: 0; z-index: 5; width: 100%; height: 100%; overflow: hidden; visibility: hidden; pointer-events: none; }
 .travelling-cma { stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-.travelling-label { fill: var(--ink); stroke: var(--page); stroke-width: 4px; stroke-linejoin: round; paint-order: stroke; font: 600 12px system-ui, sans-serif; }
+.travelling-label { fill: var(--ink); stroke: var(--page); stroke-width: 4px; stroke-linejoin: round; paint-order: stroke; font: 600 12px var(--q3-body-font); }
 
 @media (max-width: 1050px) {
   .regional-scene[data-scene="context"] .f5-grid { grid-template-columns: minmax(0, 1.4fr) minmax(250px, 1fr); gap: 24px; }
@@ -155,6 +191,7 @@ html:has(#regional-journey) { overflow: hidden; }
 }
 @media (max-width: 700px) {
   .regional-stage { gap: 8px; padding: 8px; }
+  .period-nav .seg { --wheel-unit: .88px; }
   .regional-heading h2 { font-size: 22px; }
   .regional-footer { gap: 12px; }
   .regional-footer button { font-size: 13px; }
@@ -164,10 +201,13 @@ html:has(#regional-journey) { overflow: hidden; }
 }
 @media (max-height: 540px) {
   .regional-stage { gap: 4px; padding-block: 6px; }
+  .period-nav .seg { --wheel-unit: .80px; --wheel-font-size: 12px; }
+  .period-nav .seg button { padding-block: 2px; }
   .regional-heading h2 { font-size: 18px; }
   .regional-footer button { min-height: 32px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .regional-scene, .regional-scene > .scene-content { will-change: auto; }
   .entity-transition { display: none; }
+  .period-nav .seg button { transition: none; }
 }

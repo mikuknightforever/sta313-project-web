@@ -42,6 +42,7 @@
   let periodChanging = false;
   let wheelAt = 0, wheelTotal = 0, gestureUsed = false, readDuringGesture = false, touch = null;
   let settledUntil = 0, settledDirection = 0;
+  let pickerWheelAt = 0, pickerDelta = 0;
   const animated = ".ranking-topline,.rho-row,.rho-axis,.rho-note,.take-box,#f2map g.blk,#f3 .f3dot,#f5a .f5dot";
 
   function resetTransforms() {
@@ -371,9 +372,27 @@
     if (Math.abs(wheelTotal) >= 24) { gestureUsed = true; step(Math.sign(wheelTotal)); }
     return true;
   }
+  function scrollPeriodPicker(delta) {
+    const now = performance.now();
+    if (now - pickerWheelAt > 180 || Math.sign(delta) !== Math.sign(pickerDelta)) pickerDelta = 0;
+    pickerWheelAt = now;
+    pickerDelta += delta;
+    if (Math.abs(pickerDelta) < 24) return;
+    const direction = Math.sign(pickerDelta);
+    pickerDelta = 0;
+    const story = window.regionStory;
+    const current = story.periodIds.indexOf(story.getState().period.id);
+    const next = story.periodIds[current + direction];
+    if (next) window.regionContinuation.selectPeriod(next);
+  }
   addEventListener("wheel", event => {
     if (!enabled || !ready || event.ctrlKey || !event.deltaY || Math.abs(event.deltaX) > Math.abs(event.deltaY) || event.target.closest("input,select,textarea,.brush")) return;
     const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1);
+    if (event.target.closest(".period-nav")) {
+      if (event.cancelable) event.preventDefault();
+      scrollPeriodPicker(delta);
+      return;
+    }
     if (scrollIntent(delta, event.target) && event.cancelable) event.preventDefault();
   }, { passive: false });
   addEventListener("touchstart", event => {

@@ -1,6 +1,4 @@
 /* Scoped to the standalone story frame; the original prototype is unchanged. */
-:root[data-theme="dark"] {--page:#101417}
-body{background:#101417!important}
 .page{max-width:1500px;padding:12px 20px 24px}
 .q3-head,.steps,#s1,#s3,.page>nav,.page>details{display:none!important}
 #s2{display:block!important}

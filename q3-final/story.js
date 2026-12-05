@@ -1,10 +1,10 @@
 (() => {
   "use strict";
   const bands = [
-    {key: "moa19", label: "19+ months", color: "#bed7f1"},
-    {key: "moa1318", label: "13–18 months", color: "#76abe2"},
-    {key: "moa512", label: "5–12 months", color: "#397cc2"},
-    {key: "moa04", label: "0–4 months", color: "#244d80"}
+    {key: "moa19", label: "19+ months", color: "var(--q3-duration-19)"},
+    {key: "moa1318", label: "13–18 months", color: "var(--q3-duration-1318)"},
+    {key: "moa512", label: "5–12 months", color: "var(--q3-duration-512)"},
+    {key: "moa04", label: "0–4 months", color: "var(--q3-duration-04)"}
   ];
   const periods = [["2009 Q2", "2019 Q4"], ["2019 Q4", "2022 Q1"], ["2022 Q1", "2026 Q1"], null];
   const state = {mode: "count", band: null, period: 0, index: 92};
@@ -53,12 +53,12 @@
     const svg = d3.select(host).append("svg").attr("width", width).attr("height", height)
       .attr("role", "img").attr("aria-label", label);
     const g = svg.append("g").attr("transform", "translate(" + m.left + "," + m.top + ")");
-    g.append("rect").attr("x", x(covid[0])).attr("width", x(covid[1]) - x(covid[0])).attr("height", ih).attr("fill", "#e9dcc711");
-    if (host.id === "area") g.append("text").attr("x", x(covid[0]) + 4).attr("y", -8).attr("fill", "#a9b4ba").attr("font-size", 10).text("Pandemic");
+    g.append("rect").attr("x", x(covid[0])).attr("width", x(covid[1]) - x(covid[0])).attr("height", ih).attr("fill", "#6a507d1a");
+    if (host.id === "area") g.append("text").attr("x", x(covid[0]) + 4).attr("y", -8).attr("fill", "var(--muted)").attr("font-size", 10).text("Pandemic");
     if (periods[state.period]) {
       const [a, b] = periods[state.period].map(label => rows.find(r => r.label === label));
       g.append("rect").attr("x", x(a.date)).attr("width", x(b.date) - x(a.date)).attr("height", ih)
-        .attr("fill", "#bed7f108").attr("stroke", "#bed7f14a");
+        .attr("fill", "#6a507d0b").attr("stroke", "#6a507d65");
     }
     g.append("g").attr("class", "grid").call(d3.axisLeft(y).ticks(4).tickSize(-iw).tickFormat(""));
     g.append("g").attr("class", "axis").call(d3.axisLeft(y).ticks(4).tickFormat(tickFormat).tickSizeOuter(0));
@@ -66,8 +66,8 @@
       .call(d3.axisBottom(x).ticks(d3.utcYear.every(width < 600 ? 5 : 2)).tickFormat(d3.utcFormat("%Y")).tickSizeOuter(0));
     const marks = g.append("g").attr("class", "data-marks");
     const cursor = g.append("g").attr("class", "cursor").attr("pointer-events", "none");
-    cursor.append("line").attr("y1", 0).attr("y2", ih).attr("stroke", "#f0eee7").attr("stroke-width", 1).attr("stroke-dasharray", "3 3");
-    cursor.append("circle").attr("r", 4).attr("fill", "#f0eee7").attr("stroke", "#101417").attr("stroke-width", 2);
+    cursor.append("line").attr("y1", 0).attr("y2", ih).attr("stroke", "var(--ink)").attr("stroke-width", 1).attr("stroke-dasharray", "3 3");
+    cursor.append("circle").attr("r", 4).attr("fill", "var(--ink)").attr("stroke", "var(--bg)").attr("stroke-width", 2);
     const overlay = g.append("rect").attr("width", iw).attr("height", ih).attr("fill", "transparent")
       .attr("tabindex", 0).attr("role", "slider").attr("aria-label", "Explore quarter, use left and right arrow keys")
       .attr("aria-valuemin", 0).attr("aria-valuemax", rows.length - 1);
@@ -112,7 +112,7 @@
     const keys = state.band ? [state.band] : bands.map(b => b.key);
     const stacked = d3.stack().keys(keys).value((r, key) => share ? r[key] / r.cases * 100 : r[key])(rows);
     area.marks.selectAll("path").data(stacked).join("path").attr("class", "duration-area")
-      .attr("fill", s => bands.find(b => b.key === s.key).color).attr("stroke", "#101417").attr("stroke-width", .6)
+      .attr("fill", s => bands.find(b => b.key === s.key).color).attr("stroke", "var(--bg)").attr("stroke-width", .6)
       .attr("d", d3.area().x(d => area.x(d.data.date)).y0(d => area.y(d[0])).y1(d => area.y(d[1])));
     if (previous.size) {
       area.marks.selectAll(".duration-area").each(function(layer) {
@@ -126,7 +126,7 @@
         const last = layer.at(-1);
         const label = area.marks.append("text").attr("class", "band-label").attr("x", area.iw + 8)
           .attr("y", area.y((last[0] + last[1]) / 2)).attr("dy", ".35em")
-          .attr("fill", "#dce7ee").attr("font-size", 10)
+          .attr("fill", "var(--ink)").attr("font-size", 10)
           .text(bands.find(b => b.key === layer.key).label);
         if (previous.size && previousLabels[i] != null) {
           const target = label.attr("y");
@@ -137,14 +137,14 @@
     }
     $("#area-title").textContent = share ? "Share of OW cases by duration" : "OW cases by duration";
     const line = draw($("#line"), innerWidth < 700 ? 175 : 185, [0, 80], v => v + "%", "Share of Ontario OW cases open for 19 months or more");
-    line.marks.append("path").datum(rows).attr("class", "share-line").attr("fill", "none").attr("stroke", "#bed7f1").attr("stroke-width", 2.5)
+    line.marks.append("path").datum(rows).attr("class", "share-line").attr("fill", "none").attr("stroke", "var(--accent)").attr("stroke-width", 2.5)
       .attr("d", d3.line().x(r => line.x(r.date)).y(r => line.y(r.share)));
     const points = periods[state.period] ? periods[state.period].map(label => rows.find(r => r.label === label)) : [d3.greatest(rows, r => r.share), rows.at(-1)];
     points.forEach((r, i) => {
       const px = line.x(r.date), py = line.y(r.share), right = px > line.iw * .7;
-      line.marks.append("circle").attr("cx", px).attr("cy", py).attr("r", 4).attr("fill", "#bed7f1");
+      line.marks.append("circle").attr("cx", px).attr("cy", py).attr("r", 4).attr("fill", "var(--accent)");
       line.marks.append("text").attr("x", px + (right ? -6 : 6)).attr("y", py - 12 - (i === 0 ? 2 : 0))
-        .attr("text-anchor", right ? "end" : "start").attr("fill", "#f0eee7").attr("font-size", 11)
+        .attr("text-anchor", right ? "end" : "start").attr("fill", "var(--ink)").attr("font-size", 11)
         .text(percent(r.share) + " · " + r.label);
     });
     charts = [area, line];
@@ -313,6 +313,11 @@
     if (reduced.matches) { finish(); return; }
     setStage("transition");
     const start = performance.now(), token = ++generation;
+    const palette = getComputedStyle(document.documentElement);
+    const night = palette.getPropertyValue("--q3-night").trim();
+    const mist = palette.getPropertyValue("--q3-mist").trim();
+    const paper = palette.getPropertyValue("--q3-paper").trim();
+    const plum = palette.getPropertyValue("--q3-plum").trim();
     $("#intro").style.background = "transparent";
     scrollTo({top: 0, behavior: "instant"});
     function frame(now) {
@@ -320,7 +325,12 @@
       const t = (now - start) / 1000;
       $("#scene").style.opacity = 1 - ease(t / .85);
       $(".question").style.opacity = 1 - ease(t / .75);
-      $(".sky").style.opacity = 1 - ease((t - .35) / 1.1);
+      const wash = ease((t - .22) / .98);
+      $(".sky").style.background = wash < .75
+        ? d3.interpolateRgb(night, mist)(wash / .75)
+        : d3.interpolateRgb(mist, paper)((wash - .75) / .25);
+      $(".sky").style.opacity = 1 - ease((t - .88) / .56);
+      $(".sky-track").style.setProperty("--orbit-ink", d3.interpolateRgb("#bcd7ee", plum)(wash));
       $(".sky-track").style.opacity = 1 - ease((t - 1.1) / .7);
       drawOrbit(ease(t / 1.3));
       $("#analysis").style.opacity = ease((t - .35) / 1.3);
