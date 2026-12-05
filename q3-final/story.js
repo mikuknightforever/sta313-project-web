@@ -265,6 +265,27 @@
     showQuestion({focus: false});
   }
 
+  function drawOpening() {
+    const t = openingTime / 1000, entry = ease(t / 1.2);
+    $(".room").style.opacity = 1 - entry;
+    $("#scene").style.transform = "translate(-50%,-50%) scale(" + (1 + entry * .45) + ")";
+    const dusk = ease((t - 2.1) / 1.1), night = ease((t - 3) / .6);
+    $(".sky").style.background = d3.interpolateRgb(d3.interpolateRgb("#f6cfbc", "#be7950")(dusk), "#101417")(night);
+    $(".city").style.filter = "brightness(" + (1 - night * .55) + ")";
+    const rise = (selector, phase) => {
+      const u = clamp(phase), el = $(selector);
+      el.style.left = (8 + 84 * u) + "%";
+      el.style.top = (62 - 53 * Math.sin(u * Math.PI)) + "%";
+      el.style.opacity = phase >= 0 && phase <= 1 ? Math.min(1, u * 12, (1 - u) * 12) : 0;
+    };
+    rise(".sun", (t - 1.2) / 1.6);
+    rise(".moon", (t - 2.8) / 1.6);
+    $(".question").style.opacity = ease((t - 3.1) / .7);
+    $(".question").style.transform = "translateY(" + (20 * (1 - ease((t - 3.1) / .7))) + "px)";
+    drawOrbit();
+    $(".sky-track").style.opacity = ease((t - 3.6) / .6);
+  }
+
   function animateOpening() {
     const token = ++generation;
     openingTick = performance.now();
@@ -272,25 +293,8 @@
       if (token !== generation || stage !== "opening" || (embedded && !bridge.active)) return;
       openingTime = Math.min(4400, openingTime + Math.max(0, now - openingTick));
       openingTick = now;
-      const t = openingTime / 1000, entry = ease(t / 1.2);
-      $(".room").style.opacity = 1 - entry;
-      $("#scene").style.transform = "translate(-50%,-50%) scale(" + (1 + entry * .45) + ")";
-      const dusk = ease((t - 2.1) / 1.1), night = ease((t - 3) / .6);
-      $(".sky").style.background = d3.interpolateRgb(d3.interpolateRgb("#f6cfbc", "#be7950")(dusk), "#101417")(night);
-      $(".city").style.filter = "brightness(" + (1 - night * .55) + ")";
-      const rise = (selector, phase) => {
-        const u = clamp(phase), el = $(selector);
-        el.style.left = (8 + 84 * u) + "%";
-        el.style.top = (62 - 53 * Math.sin(u * Math.PI)) + "%";
-        el.style.opacity = phase >= 0 && phase <= 1 ? Math.min(1, u * 12, (1 - u) * 12) : 0;
-      };
-      rise(".sun", (t - 1.2) / 1.6);
-      rise(".moon", (t - 2.8) / 1.6);
-      $(".question").style.opacity = ease((t - 3.1) / .7);
-      $(".question").style.transform = "translateY(" + (20 * (1 - ease((t - 3.1) / .7))) + "px)";
-      drawOrbit();
-      $(".sky-track").style.opacity = ease((t - 3.6) / .6);
-      if (t >= 4.4) showQuestion({focus: false});
+      drawOpening();
+      if (openingTime >= 4400) showQuestion({focus: false});
       else animation = requestAnimationFrame(frame);
     }
     animation = requestAnimationFrame(frame);
@@ -302,8 +306,16 @@
     $("#enter").hidden = true;
     if (reduced.matches) { showQuestion({focus: false}); return; }
     setStage("opening");
-    openingTime = 0;
+    // The film already brought embedded readers to the window. Begin with
+    // sunrise, after the standalone window's 1.2-second fade/zoom lead-in.
+    openingTime = embedded ? 1200 : 0;
+    drawOpening();
     animateOpening();
+  }
+
+  function enterFromFilm() {
+    returnToWindow();
+    play();
   }
 
   function continueToCharts() {
@@ -357,7 +369,10 @@
     $("#enter").hidden = false;
     if (focus && (!embedded || bridge.active)) $("#enter").focus({preventScroll: true});
   }
-  function replay() { returnToWindow({focus: true}); }
+  function replay() {
+    if (embedded) enterFromFilm();
+    else returnToWindow({focus: true});
+  }
   $("#enter").addEventListener("click", play);
   $("#continue").addEventListener("click", continueToCharts);
   $("#skip").addEventListener("click", finish);
@@ -365,7 +380,7 @@
   // The whole-chapter scroll controller uses the same opening and chart
   // transitions as the optional keyboard/click controls.
   window.q3StoryFlow = {
-    play, replay, continueToCharts, returnToQuestion, returnToWindow,
+    play, replay, enterFromFilm, continueToCharts, returnToQuestion, returnToWindow,
     finish: () => finish({focus: false}),
     getState: () => ({stage, ready: rows.length > 0, openingTime}),
   };

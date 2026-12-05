@@ -89,7 +89,9 @@ class ScaledFocusTests(unittest.TestCase):
                                    msg='Chapter entry must seek its configured cue, independent of rounded scrollY')
             if chapter == 'q3':
                 frame = page.locator('#chapter-frame-q3').element_handle().content_frame()
-                frame.wait_for_function("document.querySelector('#intro').dataset.stage === 'window'")
+                frame.wait_for_function("document.querySelector('#intro').dataset.stage === 'opening'")
+                self.assertEqual(frame.locator('.room').evaluate('n=>+getComputedStyle(n).opacity'), 0)
+                self.assertFalse(frame.locator('#enter').is_visible())
                 page.mouse.wheel(0, -3)
                 page.wait_for_function("!document.querySelector('#chapter-dialog').open")
                 self.assertLess(page.evaluate('scrollY'), cue['top'], 'Upward input must return before the window cue')

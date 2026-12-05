@@ -105,10 +105,10 @@ class FocusGateTests(unittest.TestCase):
         frame = self.ready_reader(chapter, 'start')
         self.assertAlmostEqual(self.state()['time'], focus_time, delta=.003)
         if chapter == 'q3':
-            frame.wait_for_function("document.querySelector('#intro').dataset.stage === 'window'")
-            self.page.wait_for_timeout(350)
-            self.page.mouse.wheel(0, 120)
             frame.wait_for_function("document.querySelector('#intro').dataset.stage === 'opening'")
+            self.assertEqual(frame.locator('.room').evaluate('n=>+getComputedStyle(n).opacity'), 0)
+            self.assertFalse(frame.locator('#enter').is_visible())
+            # The crossing gesture itself starts the sun/moon sequence.
             frame.wait_for_function("document.querySelector('#intro').dataset.stage === 'question'")
             self.assertTrue(self.state()['open'], 'Q3 must retain its day/night introduction')
 

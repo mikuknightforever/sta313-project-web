@@ -7,21 +7,24 @@ From the web repository root, run `python3 -m http.server 8766 --bind 127.0.0.1`
 ## Integrated entry
 
 The unified film opens this chapter at the final window frame (14.96 seconds).
-Forward scroll entry starts at the window. Scrolling down plays the original
-sun-and-moon day-to-night sequence, followed by the research question. Another
+Forward scroll entry immediately plays the original sun-and-moon day-to-night
+sequence, starting at sunrise and skipping the standalone window stop and its
+1.2-second fade/zoom lead-in. The research question follows. Another
 downward gesture continues to the charts. At the chart's lower edge, scrolling continues through
 the paper transition into the map for Latest quarter. The regional chapter
 visits five presets: Latest quarter → After pandemic → Pandemic → Before
 pandemic → All years. Each preset has its own map → ranking → unemployment
 comparison stops. Only the lower edge of All years' unemployment comparison
 returns to the film. Upward scrolling reverses the same sequence; above Latest
-quarter's map it returns to the end of the time charts → question → window →
-film. Reverse entry from the film starts at the bottom of All years' unemployment
+quarter's map it returns to the end of the time charts → question → film.
+Upward input during the opening also returns directly to the film. Reverse entry
+from the film starts at the bottom of All years' unemployment
 comparison. A fresh forward entry starts again at Latest quarter. Ordinary reopening retains
 the current view and filters. Escape and the optional navigation controls remain
-available. Both embedded and direct visits retain the opening sequence described
-below. Closing the reader during that sequence pauses it; ordinary reopening
-resumes from the same sun/moon position rather than jumping to the question.
+available. Embedded Replay restarts at sunrise; direct visits retain the window
+entry described below. Reduced motion goes directly to the question. Closing
+the reader during the sequence pauses it; ordinary reopening resumes from the
+same sun/moon position rather than jumping to the question.
 
 The integration boundary is the transition out of the map. The original
 opening, time charts, paper transition, and map remain the foundation; the

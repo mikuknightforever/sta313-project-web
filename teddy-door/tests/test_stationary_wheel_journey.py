@@ -25,12 +25,16 @@ STATE = """() => {
     const regional=d?.querySelector('#regional-frame')?.contentWindow;
     const stage=regional?.document.querySelector('#regional-stage');
     const continuation=regional?.regionContinuation?.getState();
+    const intro=d?.querySelector('#intro'),room=d?.querySelector('.room'),enter=d?.querySelector('#enter');
+    const enterStyle=enter?w.getComputedStyle(enter):null;
     return {id:frame.dataset.readerChapter,ready:frame.dataset.ready,inert:frame.inert,
       active:w?.ChapterBridge?.active,scroll:w?.scrollY,
       max:Math.max(0,(d?.documentElement?.scrollHeight||0)-(w?.innerHeight||0)),
       year:d?.querySelector('#tNow')?.textContent,finalYear:d?.querySelector('#nextYear')?.disabled,
       storyTop:d?.querySelector('.story-slide')?.getBoundingClientRect().top,
       height:w?.innerHeight,scene:w?.__scene,intro:d?.querySelector('#intro')?.dataset.stage,
+      introVisible:Boolean(intro&&!intro.hidden),roomOpacity:room?Number(w.getComputedStyle(room).opacity):null,
+      windowPrompt:Boolean(enter&&!enter.hidden&&enterStyle.display!=='none'&&enterStyle.visibility!=='hidden'),
       regionalBusy:w?.q3RegionsFlow?.getState().busy,
       regional:stage?{...stage.dataset,period:regional.regionStory?.getState().period.id,
         moving:Boolean(continuation?.transition),periodChanging:continuation?.periodChanging}:null,
@@ -202,8 +206,14 @@ class StationaryWheelJourneyTests(unittest.TestCase):
         self.exit_reader('q3',1)
         q3_states=[self.frame(state,'q3') for state in self.trace[q3_start:]]
         intro_stages={frame.get('intro') for frame in q3_states}
-        self.assertTrue({'window','question','charts'} <= intro_stages,
-                        'Q3 must preserve its window opening, question, and Ontario charts')
+        self.assertTrue({'opening','question','charts'} <= intro_stages,
+                        'Q3 must play its sun/moon opening before the question and Ontario charts')
+        exposed_intro = [self.frame(state, 'q3')
+            for state in self.trace[q3_start:] if self.opened(state, 'q3')
+            and self.frame(state, 'q3').get('introVisible')]
+        self.assertEqual([frame for frame in exposed_intro
+            if frame['roomOpacity'] > .001 or frame['windowPrompt']], [],
+            'Visible Q3 frames must not expose the removed window/prompt')
         regional_views={(frame['regional']['period'],frame['regional'].get('scene'))
             for frame in q3_states if frame.get('regional')
             and frame['regional'].get('transition')=='settled'}

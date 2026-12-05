@@ -8,6 +8,7 @@ import json
 import os
 from pathlib import Path
 import unittest
+from urllib.parse import urljoin
 from playwright.sync_api import sync_playwright
 
 BASE = os.environ.get('Q3_OPENING_URL', 'http://127.0.0.1:8768/teddy-door/')
@@ -30,6 +31,32 @@ class OpeningScrollTests(unittest.TestCase):
 
     def setUp(self):
         self.context = self.browser.new_context(viewport={'width':1280, 'height':900})
+        # Observe the first exposed frames as well as the synchronous entry
+        # callback. Waiting for a final stage alone would miss a window flash.
+        self.context.add_init_script("""window.__openingFrames=[];window.__openingEntries=[];
+          const sample=()=>{
+            const intro=document.querySelector('#intro'),room=document.querySelector('.room');
+            const enter=document.querySelector('#enter'),scene=document.querySelector('#scene');
+            if(!intro||!room||!enter||!scene)return null;
+            const style=getComputedStyle(enter);
+            return {stage:intro.dataset.stage,time:window.q3StoryFlow?.getState().openingTime,
+              room:Number(getComputedStyle(room).opacity),
+              prompt:!enter.hidden&&style.display!=='none'&&style.visibility!=='hidden',
+              scale:new DOMMatrixReadOnly(getComputedStyle(scene).transform).a};
+          };
+          document.addEventListener('chapter:scroll-entry',event=>{
+            if(window.ChapterBridge?.chapter==='q3')
+              window.__openingEntries.push({...event.detail,...sample()});
+          });
+          function frame(){
+            if(window.ChapterBridge?.embedded&&window.frameElement?.dataset.active==='true'
+              &&parent.document.querySelector('#chapter-dialog')?.open
+              &&document.querySelector('#intro')&&!document.querySelector('#intro').hidden){
+              const state=sample();if(state)window.__openingFrames.push(state);
+            }
+            requestAnimationFrame(frame);
+          }
+          requestAnimationFrame(frame);""")
         self.page = self.context.new_page()
         self.page.set_default_timeout(15000)
         self.errors = []
@@ -63,10 +90,22 @@ class OpeningScrollTests(unittest.TestCase):
             self.page.wait_for_timeout(260)
         self.page.wait_for_function("document.querySelector('#chapter-dialog').open && document.querySelector('#chapter-dialog').dataset.chapter==='q3' && document.querySelector('#chapter-dialog').dataset.transition==='ready'")
         self.q3 = self.page.locator('#chapter-frame-q3').element_handle().content_frame()
-        self.q3.wait_for_function("document.body.dataset.ready==='true' && window.q3ScrollFlow")
-        self.assertEqual(self.q3.locator('#intro').get_attribute('data-stage'), 'window')
+        self.q3.wait_for_function("window.q3ScrollFlow && ChapterBridge.active && window.__openingEntries.length")
+        self.assertEqual(self.q3.locator('#intro').get_attribute('data-stage'), 'question' if reduced else 'opening')
         self.assertFalse(self.q3.locator('#intro').is_hidden())
-        self.page.wait_for_timeout(350)
+        entry = self.q3.evaluate('window.__openingEntries.at(-1)')
+        self.assertEqual(entry['edge'], 'start')
+        self.assertEqual(entry['stage'], 'question' if reduced else 'opening')
+        self.assertEqual(entry['room'], 0, 'The window must already be gone in the entry callback')
+        self.assertFalse(entry['prompt'], 'Do not briefly expose the removed Scroll to continue stop')
+        self.assertAlmostEqual(entry['scale'], 1.45, places=3)
+        self.assertEqual(entry['time'], 4400 if reduced else 1200)
+
+    def assert_no_window_flash(self):
+        samples = self.q3.evaluate('window.__openingFrames')
+        self.assertTrue(samples, 'Observe actual exposed animation frames')
+        self.assertEqual([s for s in samples if s['room'] > .001 or s['prompt']], [],
+                         'No displayed Q3 frame may expose the removed window/prompt')
 
     def wheel(self, delta):
         box = self.page.locator('#chapter-frame-q3').bounding_box()
@@ -75,7 +114,7 @@ class OpeningScrollTests(unittest.TestCase):
 
     def test_01_normal_motion_shows_sun_and_moon_and_resumes_the_opening(self):
         self.open_from_film()
-        self.wheel(450)
+        # No additional wheel input may be needed to see the sun or moon.
         self.q3.wait_for_function("document.querySelector('#intro').dataset.stage==='opening' && +getComputedStyle(document.querySelector('.sun')).opacity>.35")
         sun = self.q3.evaluate("({time:window.q3StoryFlow.getState().openingTime,sky:getComputedStyle(document.querySelector('.sky')).backgroundColor})")
         self.assertGreater(sun['time'], 1200)
@@ -106,21 +145,65 @@ class OpeningScrollTests(unittest.TestCase):
         self.q3.wait_for_function("document.querySelector('#intro').dataset.stage==='charts'")
         self.assertFalse(self.q3.locator('#analysis').evaluate('n=>n.inert'))
         self.assertEqual(self.q3.locator('#area .duration-area').count(),4)
+        self.assert_no_window_flash()
 
-    def test_02_reduced_motion_keeps_window_question_and_reverse_scroll_stops(self):
+    def test_02_reduced_motion_enters_question_and_reverses_directly_to_film(self):
         self.open_from_film(reduced=True)
-        self.wheel(450)
         self.q3.wait_for_function("document.querySelector('#intro').dataset.stage==='question'")
         self.assertEqual(self.q3.locator('.sun').evaluate('n=>+getComputedStyle(n).opacity'),0)
         self.assertEqual(self.q3.locator('.moon').evaluate('n=>+getComputedStyle(n).opacity'),0)
         self.page.wait_for_timeout(260)
         self.wheel(-450)
-        self.q3.wait_for_function("document.querySelector('#intro').dataset.stage==='window'")
-        self.assertTrue(self.page.locator('#chapter-dialog').evaluate('n=>n.open'))
-        self.assertEqual(self.q3.locator('.room').evaluate('n=>+getComputedStyle(n).opacity'),1)
-        self.page.wait_for_timeout(260)
-        self.wheel(-450)
         self.page.wait_for_function("!document.querySelector('#chapter-dialog').open")
+        self.assertEqual(self.page.locator('#chapter-dialog').get_attribute('data-exit-direction'), '-1')
+        self.assert_no_window_flash()
+
+    def test_03_early_reverse_and_forward_reentry_restart_the_sun_without_a_window(self):
+        self.open_from_film()
+        self.wheel(-2)
+        self.page.wait_for_function("!document.querySelector('#chapter-dialog').open")
+        self.q3.wait_for_function('!ChapterBridge.active')
+        self.page.wait_for_timeout(400)
+        self.page.mouse.move(80,450)
+        for _ in range(12):
+            if self.page.locator('#chapter-dialog').evaluate('n=>n.open'):
+                break
+            self.page.mouse.wheel(0,120)
+            self.page.wait_for_timeout(180)
+        self.q3.wait_for_function("ChapterBridge.active && window.__openingEntries.length===2")
+        entry = self.q3.evaluate('window.__openingEntries.at(-1)')
+        self.assertEqual((entry['edge'], entry['stage'], entry['time']), ('start', 'opening', 1200))
+        self.q3.wait_for_function("+getComputedStyle(document.querySelector('.sun')).opacity>.35")
+        self.assert_no_window_flash()
+
+    def test_04_cached_charts_resume_and_embedded_replay_starts_the_sun(self):
+        self.open_from_film()
+        self.q3.wait_for_function("document.querySelector('#intro').dataset.stage==='question'")
+        self.q3.locator('#continue').click()
+        self.q3.wait_for_function("document.querySelector('#intro').dataset.stage==='charts'")
+        self.page.keyboard.press('Escape')
+        self.page.wait_for_function("!document.querySelector('#chapter-dialog').open")
+        self.page.locator('header [data-open-chapter="q3"]').click()
+        self.page.wait_for_function("document.querySelector('#chapter-dialog').dataset.transition==='ready'")
+        self.q3.wait_for_function("window.__openingEntries.at(-1)?.edge==='resume'")
+        self.assertEqual(self.q3.locator('#intro').get_attribute('data-stage'), 'charts')
+        self.q3.locator('#replay').click()
+        self.q3.wait_for_function("document.querySelector('#intro').dataset.stage==='opening'")
+        self.assertGreaterEqual(self.q3.evaluate('q3StoryFlow.getState().openingTime'), 1200)
+        self.q3.wait_for_function("+getComputedStyle(document.querySelector('.sun')).opacity>.35")
+        self.assert_no_window_flash()
+
+    def test_05_standalone_keeps_its_original_window_entry(self):
+        self.page.emulate_media(reduced_motion='no-preference')
+        self.page.goto(urljoin(BASE, '../q3-final/'))
+        self.page.wait_for_function('window.q3ScrollFlow')
+        self.page.wait_for_timeout(200)
+        self.assertEqual(self.page.locator('#intro').get_attribute('data-stage'), 'window')
+        self.assertEqual(self.page.locator('.room').evaluate('n=>+getComputedStyle(n).opacity'), 1)
+        self.assertTrue(self.page.locator('#enter').is_visible())
+        self.page.locator('#enter').click()
+        self.page.wait_for_function("document.querySelector('#intro').dataset.stage==='opening'")
+        self.assertLess(self.page.evaluate('q3StoryFlow.getState().openingTime'), 1200)
 
 
 if __name__ == '__main__':
