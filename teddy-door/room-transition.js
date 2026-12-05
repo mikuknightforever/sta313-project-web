@@ -6,43 +6,257 @@
   const media = document.getElementById("media-frame");
   const controls = [...scene.querySelectorAll(".topbar, .navigation, .chapter-invitation")];
 
-  // The film reader is an ordinary overlay. Both surfaces remain composited
-  // at their current scroll and film positions until the fade has finished.
-  window.startRoomTransition = (dialog, entering, complete) => {
-    if (reduced.matches || !dialog.animate) return null;
+  // Normalized coordinates on the original Toronto film stills.
+  const sceneProfiles = {
+    q2: {
+      sceneId: "q2", sourceScene: "regional-caseloads", targetScene: "tabletop-map",
+      anchorElement: [113 / 960, 110 / 540, 698 / 960, 378 / 540],
+      artwork: "media/toronto-map.jpg",
+      transitionType: ["object-zoom", "shared-element", "paper-reveal"],
+      cameraScale: 1.025, cameraPosition: "anchor", duration: 1320, easing: "cubic-bezier(.39,.13,.22,1)",
+      backgroundColor: "#dec49d", maskShape: "inset(1% 1% round 1.2%)",
+      lightingOverlay: "linear-gradient(140deg,#fff4d13d,transparent 45%,#62432026)",
+      // Art coordinates on toronto-map.jpg at 960 × 540; these paths are
+      // illustrations, independent of chart values and geographic data.
+      pathMorph: {
+        artWidth: 960, artHeight: 540,
+        gatherStart: .25, traceStart: .56, traceEnd: .77, settleStart: .81, settleEnd: .98,
+        routes: [
+          { selector: ".scd.ow:not(.g), .sc-a.ow, .sc-z.ow", color: "rgb(110, 153, 151)", width: 10,
+            path: "M133 347 C176 369 204 370 244 352 S285 320 317 334 S385 360 431 348 S475 305 516 295 S571 300 609 300 S659 282 702 280 S735 267 753 248 S780 233 797 232" },
+          { selector: ".scd.od:not(.g), .sc-a.od, .sc-z.od", color: "rgb(151, 78, 63)", width: 3, dash: [8, 6],
+            path: "M240 309 C272 298 286 287 318 302 S358 283 390 286 S425 309 434 330 S465 352 491 329 S531 308 572 323 S617 307 650 311 S679 320 704 302" },
+        ],
+      },
+      contentExitSequence: [
+        { selector: ".scplot .axis, .scplot .grid, .sc-ann, .sc-ln, .sc-band, .sc-med, .sc-gaps, .sc-covid, .sc-covid-q, .zip, #scCap, #scSteps, #scCard, #scTools, .map-key, .map-year-controls, .card-panel, .map-toolbar, .chart-tools", end: .39 },
+        { selector: "#fig1 figcaption, .q-head, .note", end: .62 },
+      ],
+      contentEnterSequence: [{ selector: "#fig1 svg", end: .72 }],
+      reverseTransition: true,
+    },
+    q1: {
+      sceneId: "q1", sourceScene: "crisis-and-support", targetScene: "family-portrait",
+      anchorElement: [208 / 960, 55 / 540, 542 / 960, 431 / 540],
+      artwork: "media/toronto-portrait.jpg",
+      transitionType: ["object-zoom", "shared-element", "portrait-reveal"],
+      cameraScale: 1.12, cameraPosition: "anchor", duration: 1160, easing: "cubic-bezier(.39,.13,.22,1)",
+      backgroundColor: "#c39d6a", maskShape: "inset(.8% .8% round .5%)",
+      lightingOverlay: "linear-gradient(135deg,#ffd99c4a,transparent 50%,#51281222)",
+      contentExitSequence: [
+        { selector: ".report-conclusion p, .report-conclusion a, .report-sources, .report-header, .annual-details", end: .38 },
+        { selector: "#q1-conclusion", start: .31, end: .82 },
+      ],
+      contentEnterSequence: [
+        { selector: ".report-intro h1", end: .75 },
+        { selector: ".report-intro p, .begin-evidence", end: .38 },
+      ],
+      reverseTransition: true,
+    },
+  };
+
+  // Profiles combine a spatial transform with an optional material treatment.
+  // A new type can supply material styling without changing the reader or gates.
+  const materialStyles = {
+    "paper-reveal": {
+      border: "#eee0bf", shadow: "inset 0 0 1px 1px #72563866",
+      texture: "repeating-linear-gradient(11deg,#82572a0a 0px 1px,transparent 1px 4px)",
+    },
+    "portrait-reveal": {
+      border: "#a57944", shadow: "inset 0 0 0 3px #66411e99,inset 0 0 14px #63361285",
+      texture: "repeating-linear-gradient(93deg,#7347191c 0px 1px,transparent 1px 7px)",
+    },
+    "page-turn": { border: "#ead7b8", shadow: "inset -12px 0 18px #51371535" },
+    "light-reveal": { border: "#f8dfab", shadow: "inset 0 0 18px #fff0caa8" },
+    "path-reveal": { border: "#ad7256", shadow: "inset 0 0 0 1px #955e4e70" },
+  };
+  const supportsSpatial = () => CSS.supports("clip-path", "inset(0 round 1px)") && CSS.supports("transform", "perspective(1000px)");
+  const loaded = new Map();
+  for (const { artwork } of Object.values(sceneProfiles)) {
+    const image = new Image();
+    image.src = artwork;
+    loaded.set(artwork, image);
+  }
+
+  function filmGeometry(profile, dialog) {
+    const [left, top, width, height] = profile.anchorElement;
+    const bounds = media.getBoundingClientRect(), viewport = dialog.getBoundingClientRect();
+    return {
+      x: bounds.left + bounds.width * left - viewport.left,
+      y: bounds.top + bounds.height * top - viewport.top,
+      sx: bounds.width * width / viewport.width,
+      sy: bounds.height * height / viewport.height,
+      width: viewport.width,
+      height: viewport.height,
+    };
+  }
+
+  function materialLayer(dialog, profile) {
+    const material = profile.transitionType.map(type => materialStyles[type]).find(Boolean);
+    if (!material) return null;
+    const layer = document.createElement("div");
+    layer.className = "reader-object-material";
+    layer.setAttribute("aria-hidden", "true");
+    const [x, y, width, height] = profile.anchorElement;
+    layer.style.setProperty("--object-border", material.border);
+    layer.style.setProperty("--object-shadow", material.shadow);
+    layer.style.backgroundColor = profile.backgroundColor;
+    const layers = [
+      [profile.lightingOverlay, "auto", "center"],
+      [material.texture, "auto", "center"],
+      [loaded.get(profile.artwork)?.naturalWidth ? `url("${profile.artwork}")` : null,
+        `${100 / width}% ${100 / height}%`, `${100 * x / (1 - width)}% ${100 * y / (1 - height)}%`],
+    ].filter(([image]) => image);
+    [layer.style.backgroundImage, layer.style.backgroundSize, layer.style.backgroundPosition] =
+      [0, 1, 2].map(index => layers.map(l => l[index]).join(", "));
+    dialog.append(layer);
+    return layer;
+  }
+
+  function tracePath(layer, profile, options) {
+    if (!layer || !profile.path || !profile.transitionType.includes("path-reveal")) return null;
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns, "svg");
+    const path = document.createElementNS(ns, "path");
+    svg.setAttribute("viewBox", profile.path.viewBox);
+    svg.style.cssText = "width:100%;height:100%;display:block";
+    path.setAttribute("d", profile.path.d);
+    path.setAttribute("fill", "none");
+    path.setAttribute("stroke", profile.path.stroke);
+    path.setAttribute("stroke-width", profile.path.width);
+    path.setAttribute("pathLength", "1");
+    path.style.strokeDasharray = "1";
+    svg.append(path);
+    layer.append(svg);
+    return path.animate([
+      { strokeDashoffset: 1, offset: 0 }, { strokeDashoffset: 1, offset: .3 }, { strokeDashoffset: 0 },
+    ], options);
+  }
+
+  function sequence(reader, steps, options) {
+    const doc = reader?.contentDocument;
+    return steps.flatMap(({ selector, start = 0, end }) =>
+      [...(doc?.querySelectorAll(selector) || [])].map(node => {
+        const opacity = Number(doc.defaultView.getComputedStyle(node).opacity);
+        return node.animate([
+          { opacity, offset: 0 }, { opacity, offset: start },
+          { opacity: 0, offset: end }, { opacity: 0, offset: 1 },
+        ], options);
+      }),
+    );
+  }
+
+  window.startRoomTransition = (dialog, entering, complete, { reader, ready = () => true } = {}) => {
+    if (!dialog.animate || (reduced.matches && dialog.dataset.chapter !== "q2")) return null;
+    const simple = reduced.matches;
+    const profile = sceneProfiles[dialog.dataset.chapter];
+    const spatial = !simple && profile && profile.transitionType.some(type => ["object-zoom", "shared-element", "paper-reveal", "portrait-reveal", "page-turn", "light-reveal", "path-reveal"].includes(type)) && supportsSpatial() && (!entering || profile.reverseTransition);
     const style = getComputedStyle(dialog);
-    const duration = Number(style.getPropertyValue("--room-transition-duration")) || 1050;
-    const easing = style.getPropertyValue("--room-transition-easing").trim() || "ease-in-out";
+    const duration = simple ? 180 : spatial ? profile.duration : Number(style.getPropertyValue("--room-transition-duration")) || 1050;
+    const easing = simple ? "ease-out" : spatial ? profile.easing : style.getPropertyValue("--room-transition-easing").trim() || "ease-in-out";
     const options = { duration, easing, fill: "both", direction: entering ? "reverse" : "normal" };
-    const animations = [
-      dialog.animate([{ opacity: 1, scale: 1 }, { opacity: 0, scale: .98 }], options),
-      media.animate([{ scale: 1.025 }, { scale: 1 }], options),
-      ...controls.map(node => node.animate([
-        { opacity: 0 }, { opacity: 0, offset: .58 }, { opacity: 1 },
-      ], options)),
-    ];
-    let reversed = false, finished = false;
-    const cleanUp = () => {
+    const material = spatial ? materialLayer(dialog, profile) : null;
+    const animations = [];
+    const transformOrigin = media.style.transformOrigin;
+    dialog.dataset.narrativeTransition = spatial ? profile.sceneId : "crossfade";
+
+    if (spatial) {
+      const { x, y, sx, sy, width, height } = filmGeometry(profile, dialog);
+      const move = `translate(${x}px,${y}px) scale(${sx},${sy})`;
+      const fold = profile.transitionType.includes("page-turn") ? "rotateY(-14deg)" : "rotateX(2deg)";
+      const approach = `perspective(1200px) translate(${x * .22}px,${y * .22}px) scale(${.78 + sx * .22},${.78 + sy * .22}) ${fold}`;
+      if (profile.cameraPosition === "anchor") {
+        const bounds = media.getBoundingClientRect();
+        media.style.transformOrigin = `${x - bounds.left + width * sx / 2}px ${y - bounds.top + height * sy / 2}px`;
+      }
+      animations.push(dialog.animate([
+        { opacity: 1, transform: "none", transformOrigin: "0 0", clipPath: "inset(0)" },
+        { opacity: .98, transform: approach, transformOrigin: "0 0", clipPath: profile.maskShape, offset: .44 },
+        { opacity: .78, transform: move, transformOrigin: "0 0", clipPath: profile.maskShape, offset: .76 },
+        { opacity: 0, transform: move, transformOrigin: "0 0", clipPath: profile.maskShape },
+      ], options));
+      if (material) {
+        const reveal = profile.transitionType.includes("light-reveal") ? .17 : .30;
+        animations.push(material.animate([
+          { opacity: 0, offset: 0 }, { opacity: 0, offset: reveal }, { opacity: .15, offset: .49 },
+          { opacity: 1, offset: .82 }, { opacity: 1, offset: 1 },
+        ], options));
+        const trace = tracePath(material, profile, options);
+        if (trace) animations.push(trace);
+      }
+    } else {
+      animations.push(dialog.animate(simple
+        ? [{ opacity: 1 }, { opacity: 0 }]
+        : [{ opacity: 1, scale: 1 }, { opacity: 0, scale: .98 }], options));
+    }
+    if (!simple) animations.push(media.animate([{ scale: spatial ? profile.cameraScale : 1.025 }, { scale: 1 }], options));
+    animations.push(...controls.map(node => node.animate([
+      { opacity: 0 }, { opacity: 0, offset: .66 }, { opacity: 1 },
+    ], options)));
+
+    let reversed = false, finished = false, waitFrame = 0, morphFrame = 0, morph = null;
+    function cleanUp() {
       if (finished) return false;
       finished = true;
+      cancelAnimationFrame(waitFrame);
+      cancelAnimationFrame(morphFrame);
       reduced.removeEventListener("change", onMotion);
       dialog.removeEventListener("close", cancel);
       return true;
-    };
-    const cancel = () => {
-      if (cleanUp()) animations.forEach(animation => animation.cancel());
-    };
-    const finish = () => {
-      if (!cleanUp()) return;
-      // Commit the reader state while animation styles still cover the handoff.
-      complete(reversed);
+    }
+    function release() {
       animations.forEach(animation => animation.cancel());
-    };
-    const onMotion = () => { if (reduced.matches) finish(); };
+      media.style.transformOrigin = transformOrigin;
+      material?.remove();
+      morph?.remove();
+      delete dialog.dataset.narrativeTransition;
+    }
+    function cancel() { if (cleanUp()) release(); }
+    function finish() {
+      if (!cleanUp()) return;
+      try { complete(reversed); }
+      finally { release(); }
+    }
+    function onMotion() { if (reduced.matches) finish(); }
+    function play() {
+      if (spatial) {
+        animations.push(...sequence(reader, entering ? profile.contentEnterSequence : profile.contentExitSequence, options));
+        if (profile.pathMorph) morph = window.createScenePathMorph?.(reader, media, profile.pathMorph);
+        if (morph) {
+          animations.push(...sequence(reader, [{ selector: ".sc-dots, .sc-ont", start: .19, end: .44 }], options));
+          animations.push(dialog.querySelector(".chapter-reader-header").animate([
+            { opacity: 1, offset: 0 }, { opacity: 0, offset: .33 }, { opacity: 0, offset: 1 },
+          ], options));
+        }
+      }
+      function drawMorph() {
+        if (finished) return;
+        morph.draw(animations[0].effect.getComputedTiming().progress);
+        morphFrame = requestAnimationFrame(drawMorph);
+      }
+      animations.forEach(animation => animation.play());
+      if (morph) morphFrame = requestAnimationFrame(drawMorph);
+      Promise.allSettled(animations.map(animation => animation.finished)).then(finish);
+    }
+
     reduced.addEventListener("change", onMotion);
     dialog.addEventListener("close", cancel);
-    Promise.allSettled(animations.map(animation => animation.finished)).then(finish);
+    if (entering && spatial && !ready()) {
+      animations.forEach(animation => { animation.pause(); animation.currentTime = 0; });
+      const start = performance.now();
+      const wait = now => {
+        if (ready() || now - start > 550) play();
+        else waitFrame = requestAnimationFrame(wait);
+      };
+      waitFrame = requestAnimationFrame(wait);
+    } else play();
+
     return {
+      advance(delta) {
+        if (finished || reversed || entering) return;
+        const next = Math.min(duration - 60, Number(animations[0].currentTime) + Math.min(140, Math.abs(delta) * .7));
+        if (next > animations[0].currentTime) animations.forEach(animation => { animation.currentTime = next; });
+      },
       reverse() {
         if (finished || reversed) return;
         reversed = true;
