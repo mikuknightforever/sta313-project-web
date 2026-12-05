@@ -358,7 +358,7 @@
       document.getElementById("previousYear").disabled = t === 0;
       document.getElementById("nextYear").disabled = t === NQ - 1;
     }
-    document.getElementById("tNow").innerHTML = `<b>${LAB[t]}</b> · ${phaseOf(t)}${isOut(t) ? '<span class="tag">projection</span>' : ""}`;
+    document.getElementById("tNow").innerHTML = `<b>${LAB[t]}</b><span class="sep"> · </span><span class="ph">${phaseOf(t)}</span>${isOut(t) ? '<span class="tag">projection</span>' : ""}`;
     document.getElementById("f1Title").textContent = (V.fig1.title ? V.fig1.title(A) : (S.mode === "yoy"
       ? `Change in each CMA's gap against a year earlier, ${LAB[t]}` : `Gap between the ODSP and OW single-person shares in each CMA, ${LAB[t]}`)) +
       (isOut(t) && !V.fig1.title ? ` (outlook, ${ruleOf().label.toLowerCase()} rule)` : "");
