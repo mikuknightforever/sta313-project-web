@@ -71,6 +71,9 @@ python3 teddy-door/tools/prepare-toronto-video.py /path/to/Toronto-Home-Map-Port
 ```bash
 python3 teddy-door/tests/test_playback.py
 python3 teddy-door/tests/test_scroll_journey.py
+python3 teddy-door/tests/test_stationary_wheel_journey.py
+python3 teddy-door/tests/test_focus_gate.py
+python3 q2-final/tests/test_year_wheel.py
 python3 teddy-door/tests/test_q1_wheel_routing.py
 python3 teddy-door/tests/test_reverse_scroll.py
 python3 teddy-door/tests/test_q2_reentry.py
@@ -84,6 +87,8 @@ python3 q3-final/tests/test_q3_reverse_scroll.py
 验证真实成片元数据、各章节的正反向定位、连续快速滚动、按钮、手机完整画面及旋转、减少动态效果、失败重试、可配置裁片和替换时长。此套测试隔离统一阅读层以验证任意定位；真实章节入场、退出继续和重复进入由 `python3 q1/tests/test_integration.py` 等整合检查覆盖。浏览器自动化使用 Chromium，尚不代表原生 Safari 验收。
 
 滚动接续检查使用真实 wheel、触控和键盘输入，覆盖三章正向阅读、反向重入、Q2 第七幕的探索控件及内部滚动优先级、来源校验，以及结束区域调整窗口时保持位置。Windows/Safari 原生输入仍需在对应平台验证。
+
+`test_stationary_wheel_journey.py` 在固定指针位置用真实滚轮读完 Q2 的年份、三章及反向返回，不用按钮或程序跳转代替阅读。`test_focus_gate.py` 专门检查入口前后几像素的小幅滚动：播放器只能忽略时间戳的微秒级舍入，不能把入口前后几毫秒视为同一位置，否则章节会一直等待尚未显示的聚焦画面。Q2 的纸片入场位置限制在地图与第二图的交接边界之前；`test_year_wheel.py` 在不同窗口尺寸下检查入场后先遍历地图年份，再进入第二图。
 
 嵌入模式的 Q1 明确消费可取消的纵向 wheel，优先滚动指针下的局部区域，再滚动章节文档；保留小数像素、横向滚动和表单控件的行为。外层仅在实际命中当前问题 iframe 时补发误留在外层的滚轮输入，先由实际指针位置的图表处理，再补上未被消费的文档滚动；Q3 的内嵌地区页面也沿原路接收。Q2/Q3 继续使用各自的图表交互。Q3 正向入口保留窗户、太阳与月亮、研究问句，再进入图表；减少动态模式跳过动画，但保留窗户、问句和图表的阅读停点。
 

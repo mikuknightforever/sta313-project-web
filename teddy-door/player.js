@@ -120,8 +120,10 @@ window.StoryVideoPlayer = class StoryVideoPlayer {
     const video = this.video;
     if (video.readyState < 2 || video.seeking) return;
     const time = this.start + this.target * (this.end - this.start);
-    // Assigning an unchanged currentTime need not fire seeked.
-    if (Math.abs(video.currentTime - time) < 0.008) {
+    // Assigning an unchanged currentTime need not fire seeked. Only allow
+    // timestamp rounding here: an 8ms dead zone can straddle a chapter cue,
+    // leaving its requested focus unpresented and the reader waiting forever.
+    if (Math.abs(video.currentTime - time) < 0.000001) {
       clearTimeout(this.timer);
       this.report(video.currentTime);
       return;

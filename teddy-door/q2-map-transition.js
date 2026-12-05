@@ -212,8 +212,15 @@
           const captionTop = map.closest("#fig1").getBoundingClientRect().top - 12;
           landingScroll = Math.max(0, mapBounds.bottom - view.innerHeight + 16,
             Math.min(captionTop, mapBounds.top - leadingSpace));
-          view.scrollTo({ top: landingScroll, behavior: "instant" });
-        } else if (Math.abs(view.scrollY - landingScroll) > 2) {
+        }
+        // Stay on the map side of the map-to-story handoff. Centering the
+        // blocks alone can land inside that passage, where the next wheel
+        // would cover the map before its year sequence can consume input.
+        // Recheck during the animation too: resizing can move the boundary.
+        const story = frame.contentDocument.querySelector(".story-slide");
+        if (story) landingScroll = Math.min(landingScroll,
+          Math.max(0, story.getBoundingClientRect().top + view.scrollY - view.innerHeight));
+        if (Math.abs(view.scrollY - landingScroll) > 2) {
           view.scrollTo({ top: landingScroll, behavior: "instant" });
         }
         blocks = readBlocks(frame);
