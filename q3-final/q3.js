@@ -324,6 +324,17 @@
     d3.selectAll("#stepSeg button").attr("aria-pressed", s => String(S.step === s.id));
     d3.selectAll("#modeSeg button").attr("aria-pressed", function () { return String(this.dataset.mode === S.mode); });
     d3.selectAll("#periodSeg button").attr("aria-pressed", p => String(S.period && S.period.id === p.id));
+    if (STORY) {
+      const selected = PERIODS.findIndex(period => period.id === S.period?.id);
+      d3.selectAll(".period-nav #periodSeg button").each(function (_, index) {
+        const offset = index - (selected < 0 ? 2 : selected);
+        const distance = Math.abs(offset);
+        this.style.setProperty("--period-offset", Math.sign(offset) * [0, 46, 86, 121, 151][distance]);
+        this.style.setProperty("--period-tilt", `${offset * -11}deg`);
+        this.style.setProperty("--period-scale", 1 - distance * .052);
+        this.style.setProperty("--period-ink", `${100 - distance * 10}%`);
+      });
+    }
     d3.selectAll("#bandLegend button.b").attr("aria-pressed", b => String(!S.iso || S.iso === b.key));
   }
 
