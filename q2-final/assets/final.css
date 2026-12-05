@@ -1,5 +1,33 @@
 /* Chapter typefaces: Fraunces for the page title, DM Serif Display for subheadings and controls, Lora for body text.
-   Loaded from Google Fonts in index.html; Georgia is the fallback when they are unavailable. */
+   Bundled locally so the preview works offline; font licenses are in assets/fonts/. */
+@font-face {
+  font-family: "Fraunces";
+  src: url("fonts/fraunces-latin-wght-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "DM Serif Display";
+  src: url("fonts/dm-serif-display-latin-400-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Lora";
+  src: url("fonts/lora-latin-wght-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Lora";
+  src: url("fonts/lora-latin-wght-italic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 400 700;
+  font-display: swap;
+}
 :root {
   --title: "Fraunces", Georgia, "Times New Roman", serif;
   --serif: "DM Serif Display", Georgia, "Times New Roman", serif;

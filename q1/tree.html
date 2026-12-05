@@ -8,7 +8,7 @@
 
   <section id="narrative" class="narrative" aria-label="A continuous visual story of unemployment and assistance caseload changes">
     <div class="graphic-shell">
-      <div class="graphic-heading"><div><p class="eyebrow" id="scene-kicker">ONE QUARTER</p><h2 id="scene-title">Start with the shock.</h2></div><span id="story-position">2020 Q2</span></div>
+      <div class="graphic-heading"><div><p class="eyebrow" id="scene-kicker">ONE QUARTER</p><h2 id="scene-title">Start with the shock.</h2></div><div class="graphic-tools"><span id="story-position">2020 Q2</span><button id="toggle-tree-motion" class="motion-toggle" type="button" aria-pressed="true" aria-label="Turn off ambient tree motion">Motion on</button></div></div>
       <nav class="phase-nav" aria-label="Story stages">
         <button type="button" data-phase="0" aria-pressed="true">Shock</button>
         <button type="button" data-phase="1" aria-pressed="false">Programs</button>
@@ -16,14 +16,43 @@
         <button type="button" data-phase="3" aria-pressed="false">All quarters</button>
         <button type="button" data-phase="4" aria-pressed="false">Read radii</button>
         <button type="button" data-phase="5" aria-pressed="false">Divergence</button>
-        <button type="button" data-phase="6" aria-pressed="false">Compare</button>
+        <button type="button" data-phase="6" aria-pressed="false">By direction</button>
+        <button type="button" data-phase="7" aria-pressed="false">Compare</button>
       </nav>
       <p id="compact-copy" class="compact-copy">In 2020 Q2, Ontario’s unemployment rate was 7.5 percentage points above a year earlier.</p>
       <div id="focus-sequence" class="focus-sequence" aria-label="Year-over-year unemployment and OW changes for four quarters; pp means percentage points" hidden></div>
       <div class="viz-space"><svg id="story-viz" role="img" aria-label="One quarter expands into trees grouped by year, then into unemployment and caseload plots with shared scales"></svg></div>
+      <div id="point-tooltip" class="point-tooltip" role="tooltip" hidden>
+        <div class="tooltip-heading"><strong id="tooltip-quarter"></strong><span id="tooltip-program" class="tooltip-program"></span></div>
+        <div class="tooltip-change"><strong id="tooltip-yoy"></strong><span>Caseload change<br>from a year earlier</span></div>
+        <dl class="tooltip-values">
+          <div><dt>Cases</dt><dd id="tooltip-cases"></dd></div>
+          <div><dt>Year earlier <span id="tooltip-previous-quarter"></span></dt><dd id="tooltip-previous"></dd></div>
+          <div><dt>Change in cases</dt><dd id="tooltip-delta"></dd></div>
+        </dl>
+        <div class="tooltip-context"><span>Ontario unemployment</span><strong id="tooltip-unemployment"></strong><span id="tooltip-unemployment-change"></span></div>
+        <p class="tooltip-note" id="tooltip-action">Click or Enter to pin quarter</p>
+      </div>
+      <aside id="point-details" class="point-details" aria-labelledby="selected-label">
+        <div class="detail-heading">
+          <div><span class="detail-eyebrow">QUARTER IN FOCUS</span><strong id="selected-label">2020 Q2</strong><span id="selection-mode">Following the story</span></div>
+          <div class="explore-controls">
+            <label for="selected-quarter" class="sr-only">Choose a visible quarter</label><select id="selected-quarter" disabled></select>
+            <button id="pin-quarter" type="button" aria-pressed="false" disabled>Pin quarter</button>
+            <button id="follow-story" type="button" disabled>Follow story</button>
+          </div>
+        </div>
+        <p class="detail-pressure">Ontario unemployment <strong id="detail-unemployment">12.97%</strong><span><b id="read-u">+7.5</b> pp from a year earlier</span></p>
+        <table id="point-detail-table"><caption class="sr-only">OW and ODSP cases in the selected quarter compared with the same quarter a year earlier</caption><thead><tr><th scope="col">Program</th><th scope="col">Cases</th><th scope="col">Year earlier</th><th scope="col">Change</th><th scope="col">YoY</th></tr></thead><tbody>
+          <tr data-detail-program="OW"><th scope="row"><i class="detail-dot ow"></i>OW</th><td id="detail-ow-current">235,208</td><td id="detail-ow-previous">243,119</td><td id="detail-ow-change">−7,911</td><td id="read-ow">−3.3%</td></tr>
+          <tr data-detail-program="ODSP"><th scope="row"><i class="detail-dot odsp"></i>ODSP</th><td id="detail-odsp-current">380,006</td><td id="detail-odsp-previous">375,475</td><td id="detail-odsp-change">+4,531</td><td id="read-odsp">+1.2%</td></tr>
+        </tbody></table>
+        <div class="detail-foot"><p id="explore-hint">Scroll to reveal the program points.</p><p>Year earlier: <span id="previous-quarter">2019 Q2</span> · Cases rounded; not people.</p></div>
+        <p id="selection-announcement" class="sr-only" role="status" aria-live="polite"></p>
+      </aside>
       <div class="program-legend"><span><i class="ow"></i>Ontario Works</span><span><i class="odsp"></i>ODSP</span><span class="legend-note">Color identifies the program</span></div>
       <p id="scene-caption" class="scene-caption">Unemployment change from a year earlier in 2020 Q2, in percentage points.</p>
-      <div class="scrub-control"><label for="story-progress"><span id="control-label">Move through the story</span><output id="progress-label" for="story-progress">0%</output></label><input type="range" id="story-progress" min="0" max="6" step="0.001" value="0" aria-label="Move continuously forward or backward through the visual story"></div>
+      <div class="scrub-control"><label for="story-progress"><span id="control-label">Move through the story</span><output id="progress-label" for="story-progress">0%</output></label><input type="range" id="story-progress" min="0" max="7" step="0.001" value="0" aria-label="Move continuously forward or backward through the visual story"></div>
       <p id="scene-announcement" class="sr-only" role="status" aria-live="polite"></p>
     </div>
 
@@ -34,18 +63,12 @@
       <article class="story-step" data-step="3"><div><p class="eyebrow">THE FULL PERIOD</p><h3>Bring the other<br>quarters into view.</h3><p>The two trees expand by year to include <strong>all 32 comparable quarters from 2018 to 2025</strong>.</p><p>Put those four quarters in context: of the 31 quarters with nonzero unemployment changes, OW moved in the same direction in 21; ODSP did so in 20.</p></div></article>
       <article class="story-step" data-step="4"><div><p class="eyebrow">GIVE THE BRANCHES VALUES</p><h3>From the zero ring,<br>read growth and decline.</h3><p>Add a <strong>0% reference ring</strong>. Quarter leaves move with caseload changes from a year earlier: growth outside, decline inside.</p><p>A longer colored segment means a larger change. Both trees share a scale: OW varies more; ODSP stays closer to zero.</p></div></article>
       <article class="story-step" data-step="5"><div><p class="eyebrow">FOLLOW FOUR QUARTERS</p><h3>Unemployment above a year ago.<br>OW branches inside zero.</h3><p>In all four quarters, unemployment was above a year earlier and OW caseloads were below. OW’s decline widened from <strong>3.3% to 20.0%</strong>.</p><table class="focus-table"><caption>Two year-over-year changes in each quarter</caption><thead><tr><th>Quarter</th><th>Unemp. (pp)</th><th>OW (%)</th></tr></thead><tbody id="focus-table"></tbody></table><p>pp means percentage points. The two measures move in opposite directions; colored segment lengths show the size of caseload changes.</p></div></article>
-      <article class="story-step" data-step="6"><div><p class="eyebrow">COMPARE THE VALUES</p><h3>Beyond direction,<br>how large was the change?</h3><p>The same quarters unfold onto shared scales: unemployment changes horizontally, caseload changes vertically.</p><p>OW’s year-over-year changes range from about <strong>−21% to +21%</strong>; ODSP’s range from about <strong>−2% to +3%</strong>. Their changes differ substantially in size.</p></div></article>
+      <article class="story-step" data-step="6"><div><p class="eyebrow">FOLLOW THE SAME FOUR QUARTERS</p><h3>Same quarters.<br>Different branches.</h3><p>Keep watching the four ringed quarters: <strong>2020 Q2–2021 Q1</strong>. All four OW points enter the “unemployment up, cases down” branch.</p><p>ODSP splits: cases rose in <strong>two</strong> of these quarters and fell in <strong>two</strong>, while unemployment rose in all four.</p><p>The other quarters remain as context. Group totals count all <strong>32 quarters</strong>; focus counts track only these <strong>four</strong>. Zero changes stay separate. Direction describes association, not policy effects.</p></div></article>
+      <article class="story-step" data-step="7"><div><p class="eyebrow">COMPARE THE VALUES</p><h3>Beyond direction,<br>how large was the change?</h3><p>The same quarters unfold onto shared scales: unemployment changes horizontally, caseload changes vertically.</p><p>OW’s year-over-year changes range from about <strong>−21% to +21%</strong>; ODSP’s range from about <strong>−2% to +3%</strong>. Their changes differ substantially in size.</p></div></article>
     </div>
-  </section>
-
-  <section id="explorer" class="explorer" aria-labelledby="explore-title">
-    <div class="explorer-top"><div><p class="eyebrow">FOLLOW A QUARTER</p><h2 id="explore-title">Return to a specific quarter.</h2></div><div class="explore-controls"><label for="selected-quarter">Quarter<select id="selected-quarter" disabled></select></label><button id="pin-quarter" type="button" aria-pressed="false" disabled>Pin this quarter</button></div></div>
-    <p class="explore-hint" id="explore-hint">Move to “Compare” to explore any quarter.</p>
-    <div class="quarter-readout"><strong id="selected-label">2020 Q2</strong><span>Unemployment YoY <b id="read-u">+7.5</b> pp</span><span>OW caseload YoY <b id="read-ow">−3.3%</b></span><span>ODSP caseload YoY <b id="read-odsp">+1.2%</b></span></div>
-    <p id="selection-announcement" class="sr-only" role="status" aria-live="polite"></p>
   </section>
 
   <section class="closing"><p class="eyebrow">WHAT THIS TELLS US</p><h2>Direction, size,<br>and timing all matter.</h2><p>Economic pressure and recorded caseloads sometimes moved together and sometimes diverged. The size of those changes also differed by program. Caseload changes alone do not establish changes in need or whether support is adequate. Next, compare household income with a basic-needs benchmark. <a href="#enough">Continue to income and basic needs</a></p></section>
 
-  <footer class="sources"><details><summary>Data, definitions, and every quarter</summary><p>The common year-over-year (YoY) window is 2018 Q1–2025 Q4: 32 quarters. Unemployment-rate changes are in percentage points (pp); caseload changes are in percent. Cases are administrative units, not individual people. OW and ODSP serve different populations.</p><p>The radial trees group observations by program, year, and quarter; angle follows quarter order. In “Read radii” and “Divergence,” a leaf’s signed radial distance from the 0% ring represents caseload YoY: positive outside, negative inside. Both programs use a linear radial scale from −24% to +24%. Colored radial segments encode magnitude; the total path length of gray grouping branches does not. Earlier equal-radius trees only organize observations. The final plots use horizontal and vertical position for unemployment and caseload YoY. Transitions between layouts do not add observations.</p><p>Year-over-year windows overlap, so quarterly observations are not independent. This chart does not estimate causality, response lags, coverage, or policy success. <a href="https://github.com/mikuknightforever/sta313-project-docs/blob/main/design/q1/crisis-prototype/METHODS.md" target="_blank" rel="noreferrer">Read the methods and sources</a></p><div class="table-wrap"><table><caption>Year-over-year changes across 32 quarters</caption><thead><tr><th>Quarter</th><th>Unemployment (pp)</th><th>OW caseload (%)</th><th>ODSP caseload (%)</th></tr></thead><tbody id="data-rows"></tbody></table></div></details><div class="footer-line"><span>Q1 · MOVING TOGETHER?</span><a href="https://r2d3.us/visual-intro-to-machine-learning-part-2/" target="_blank" rel="noreferrer">Visual storytelling reference · R2D3</a></div></footer>
+  <footer class="sources"><details><summary>Data, definitions, and every quarter</summary><p>The common year-over-year (YoY) window is 2018 Q1–2025 Q4: 32 quarters. Unemployment-rate changes are in percentage points (pp); caseload changes are in percent. Cases are administrative units, not individual people. OW and ODSP serve different populations.</p><p>The radial trees group observations by program, year, and quarter; angle follows quarter order. In “Read radii” and “Divergence,” a leaf’s signed radial distance from the 0% ring represents caseload YoY: positive outside, negative inside. Both programs use a linear radial scale from −24% to +24%. Colored radial segments encode magnitude; the total path length of gray grouping branches does not. Earlier equal-radius trees only organize observations. “By direction” regroups the same points; its branch lengths are structural, and group labels report counts out of 32 quarters per program. Rings track the same four focus quarters (2020 Q2–2021 Q1) into their direction groups; each focus count has a denominator of four. Other quarters are muted but remain selectable. A zero change (within numerical precision) is kept separate. The detail panel compares unrounded source values with the same quarter one year earlier; only displayed case counts are rounded. The final plots use horizontal and vertical position for unemployment and caseload YoY. Subtle ambient motion is decorative: numerical radii stay fixed, and the scatter positions do not move. Transitions between layouts do not add observations.</p><p>Year-over-year windows overlap, so quarterly observations are not independent. This chart does not estimate causality, response lags, coverage, or policy success. <a href="https://github.com/mikuknightforever/sta313-project-docs/blob/main/design/q1/crisis-prototype/METHODS.md" target="_blank" rel="noreferrer">Read the methods and sources</a></p><div class="table-wrap"><table><caption>Year-over-year changes across 32 quarters</caption><thead><tr><th>Quarter</th><th>Unemployment (pp)</th><th>OW caseload (%)</th><th>ODSP caseload (%)</th></tr></thead><tbody id="data-rows"></tbody></table></div></details><div class="footer-line"><span>Q1 · MOVING TOGETHER?</span><a href="https://r2d3.us/visual-intro-to-machine-learning-part-2/" target="_blank" rel="noreferrer">Visual storytelling reference · R2D3</a></div></footer>
 </section>

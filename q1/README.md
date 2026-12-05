@@ -5,8 +5,9 @@ This chapter combines the user-selected designs:
 - Figure 1: the revised `q1-comparison` indexed difference-area chart, including
   all 36 quarters and an aligned unemployment panel.
 - Figure 2: the accepted `q1-radial-story` continuous temporal tree, numerical
-  radial encoding, four-quarter divergence sequence, and final shared scatter
-  axes. The same 64 program-quarter nodes persist throughout.
+  radial encoding, four-quarter divergence sequence, regrouping by change
+  direction, and final shared scatter axes. The same 64 program-quarter
+  nodes persist throughout; regrouping does not add observations.
 - Figure 3: the cinematic income/MBM columns, showing 2020 and 2024 as separate
   Toronto model-household snapshots. The default is 2024.
 
@@ -45,10 +46,60 @@ controller, and a dedicated SVG renderer. Figure 2 uses the chapter window's
 scroll position; it is not placed in another iframe. Compact or short viewports
 use its continuous progress control. Reduced motion snaps to complete states.
 
+Figure 2's fixed data panel follows the narrated quarter and compares both
+programs' current cases, cases four quarters earlier, absolute change and YoY,
+alongside the Ontario unemployment level and its YoY change in percentage points.
+The original unrounded values drive all calculations; displayed case counts are
+rounded to integers and represent case units, not individual beneficiaries.
+Previous-year values come directly from the bundle, including 2017 for the first
+comparable quarters in 2018.
+
+Visible points can be inspected from the tree stages onward. Hover or keyboard
+focus previews a quarter; click, tap, Enter or Space pins it in both programs.
+Left/Right moves between quarters in the focused program. The quarter selector
+offers the observations revealed so far. “Follow story” restores automatic
+selection; rewinding before a pinned observation is introduced also restores it.
+Morphing layouts do not accept point input until their positions settle.
+
+Selected leaves carry nearby two-line quarter/YoY labels with short leaders.
+Hover and keyboard focus show a styled, viewport-clamped card containing the
+quarter's exact display values instead of a browser-native SVG title bubble.
+The card can be hovered, dismissed with Escape, and closes on scrolling or a
+stage change. Its color identifies the program, not whether a change is good.
+Pinned comparisons stay fixed in the ledger while another point is inspected.
+
+Ambient tree motion uses slow, bounded drift: small movements at junctions and
+slightly larger, partly independent movements at quarter leaves. Structural
+junctions drift within 2.5 px and leaves within 8 px. Tree leaves are 14 px across
+(16 px when selected); stronger trunks and finer twigs keep the hierarchy visible.
+The scatter returns to its smaller markers. This motion is
+decorative, not a change in the observations. Numerical radial stages move leaves
+tangentially while preserving their exact value radius and the zero-to-value
+segment; the final scatter stays static. Hover, keyboard focus, or pinning pauses
+the motion for inspection. The “Motion on/off” control restores the canonical
+geometry when switched off. Reduced-motion preferences disable it, and animation
+does not run while the chart, browser tab, or embedded chapter is inactive.
+
+The eight stages end at progress 7: 6 groups by the signs of unemployment and
+caseload YoY, and 7 uses the shared scatter scales. Group labels use 32 quarters per program as the denominator and
+keep zero changes separate. The four 2020 Q2–2021 Q1 observations stay ringed as
+they move from radial values into direction groups: OW has four in unemployment-up,
+cases-down; ODSP has two there and two in unemployment-up, cases-up. Focus counts
+use four as their denominator; all-quarter group counts still use 32. Other
+quarters are muted but remain inspectable, then regain prominence in the scatter.
+The completed direction layout has a 70vh scroll hold (roughly a second of
+ordinary scrolling, depending on reading speed). Extra section height preserves
+the adjacent morph distances. The hold works in both directions, and stage
+navigation lands in its center; it does not lock scrolling or use a timer.
+Branch lengths in the grouping stages are structural;
+only the numerical radial stages and final scatter encode values by position.
+
 ```sh
 python3 q1/build.py
 python3 q1/tools/build-data.py --check --check-js
 python3 q1/tests/test_story.py
+python3 q1/tests/test_point_details.py
+python3 q1/tests/test_motion.py
 python3 q1/tests/test_integration.py
 ```
 

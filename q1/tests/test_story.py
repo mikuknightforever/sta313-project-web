@@ -22,7 +22,7 @@ ROWS = [row for row in json.loads(source_text[source_text.index('{'):].rstrip().
         if row['unemploymentYoY'] is not None]
 FOUR_ORDER = ['2020 Q2', '2020 Q3', '2020 Q4', '2021 Q1']
 FOUR = set(FOUR_ORDER)
-FINAL_PHASE = 6
+FINAL_PHASE = 7
 
 
 class StoryTests(unittest.TestCase):
@@ -56,24 +56,37 @@ class StoryTests(unittest.TestCase):
         response=self.page.goto(BASE+name,wait_until='load')
         self.assertEqual(response.status,200)
         self.page.wait_for_function("document.querySelector('#q1-tree-story').dataset.ready==='true'")
+        # Exact-coordinate regression checks exercise the public motion
+        # control; reduced-motion remains free to test morph accessibility.
+        motion = self.page.locator('#toggle-tree-motion')
+        if motion.get_attribute('aria-pressed') == 'true' and motion.is_enabled():
+            motion.click()
 
     def progress(self,value,tolerance=.005):
         self.page.wait_for_function("([v,t])=>Math.abs(Number(document.querySelector('#story-viz').dataset.progress)-v)<t",arg=[value,tolerance])
 
     def scroll_progress(self,value,expected=None):
-        self.page.evaluate("""value=>{
-          const centers=[...document.querySelectorAll('#q1-tree-story .story-step')].map(n=>{const b=n.getBoundingClientRect();return scrollY+b.top+b.height/2-innerHeight/2});
-          const lo=Math.min(centers.length-2,Math.floor(value));
-          scrollTo({top:centers[lo]+(centers[lo+1]-centers[lo])*(value-lo),behavior:'instant'});
-        }""",value)
-        self.progress(value if expected is None else expected)
+        # Public navigation controls request the scroll position. Tests must
+        # not assume every narrative stage occupies the same scroll distance.
+        if float(value).is_integer():
+            self.page.locator(f'#q1-tree-story .phase-nav button[data-phase="{int(value)}"]').click()
+        else:
+            self.page.locator('#story-progress').evaluate("""(input,value)=>{
+              input.value=String(value);input.dispatchEvent(new Event('input',{bubbles:true}));
+            }""",value)
+        target=value if expected is None else expected
+        self.progress(target,tolerance=.0001 if float(target).is_integer() else .005)
+        if self.page.locator('#q1-tree-story').get_attribute('data-mode')=='scroll':
+            self.page.evaluate("""()=>new Promise(resolve=>{
+              let last=scrollY,stable=0;
+              function check(){stable=scrollY===last?stable+1:0;last=scrollY;
+                if(stable>=4)resolve();else requestAnimationFrame(check);}
+              requestAnimationFrame(check);
+            })""")
+        self.progress(target,tolerance=.0001 if float(target).is_integer() else .005)
 
     def stage(self,value):
-        if self.page.locator('#q1-tree-story').get_attribute('data-mode')=='scroll':
-            self.scroll_progress(value)
-        else:
-            self.page.locator(f'.phase-nav button[data-phase="{value}"]').click()
-            self.progress(value)
+        self.scroll_progress(value)
 
     def text(self,selector,value):
         self.page.wait_for_function("([s,v])=>document.querySelector(s).textContent.trim()===v",arg=[selector,value])
@@ -201,8 +214,8 @@ class StoryTests(unittest.TestCase):
         self.assertEqual(self.page.locator('#q1-tree-story').get_attribute('data-mode'),'scroll')
         self.remember_nodes()
         snapshots={}
-        self.assertEqual(self.page.locator('#q1-tree-story .story-step').count(),7)
-        for phase,expected in [(0,(1,0)),(1,(1,1)),(2,(4,4)),(3,(32,32)),(4,(32,32)),(5,(32,32)),(6,(32,32))]:
+        self.assertEqual(self.page.locator('#q1-tree-story .story-step').count(),8)
+        for phase,expected in [(0,(1,0)),(1,(1,1)),(2,(4,4)),(3,(32,32)),(4,(32,32)),(5,(32,32)),(6,(32,32)),(7,(32,32))]:
             self.scroll_progress(phase)
             self.counts(*expected)
             self.same_nodes()
@@ -215,7 +228,7 @@ class StoryTests(unittest.TestCase):
                 self.page.screenshot(path=str(SHOTS/f'desktop-phase-{phase}.png'))
         # Actual document scrolling is the animation clock. These
         # comparisons include geometry, so an opacity-only swap cannot pass.
-        for value in [.5,1.5,2.5,3.5,5.5]:
+        for value in [.5,1.5,2.5,3.5,5.5,6.5]:
             self.scroll_progress(value)
             middle=self.geometry()
             lo=int(value)
@@ -234,7 +247,7 @@ class StoryTests(unittest.TestCase):
         self.assertEqual(self.chart().locator('.story-structure-caption').text_content(),
                          'Shared radius · color runs from zero to value')
         self.assert_geometry_equal(self.geometry(),snapshots[4])
-        for phase in [6,5,4,3,2,1,0]:
+        for phase in [7,6,5,4,3,2,1,0]:
             self.scroll_progress(phase)
             self.assertEqual(self.geometry(),snapshots[phase])
             self.same_nodes()
@@ -310,15 +323,17 @@ class StoryTests(unittest.TestCase):
     def test_05_responsive_explanation_and_screenshots(self):
         self.page.emulate_media(reduced_motion='reduce')
         self.open()
-        for name,width,height in [('desktop',1440,1000),('desktop-900',1440,900),('laptop',1024,768),('tablet',850,1000),('mobile',390,844),('narrow',320,740)]:
+        for name,width,height in [('desktop',1440,1000),('desktop-900',1440,900),('desktop-short',1440,800),('laptop',1024,768),('tablet',850,1000),('mobile',390,844),('narrow',320,740)]:
             self.page.set_viewport_size({'width':width,'height':height})
             self.page.wait_for_timeout(100)
-            for phase in [0,1,2,3,4,5,6]:
+            for phase in [0,1,2,3,4,5,6,7]:
                 self.stage(phase)
                 self.no_overflow(f'{name} phase {phase}')
-                if phase in (4,5,6):
-                    if width>=1000:
-                        for selector in ['.graphic-shell','#story-viz','.program-legend','#scene-caption','.scrub-control']:
+                if phase in (4,5,6,7):
+                    if self.page.locator('#q1-tree-story').get_attribute('data-mode')=='scroll':
+                        for selector in ['.graphic-shell','#story-viz','.program-legend','#scene-caption','.scrub-control','#point-details']:
+                            if not self.page.locator(selector).is_visible():
+                                continue
                             bounds=self.page.locator(selector).bounding_box()
                             self.assertGreaterEqual(bounds['y'],-1,f'{name} {selector} above viewport')
                             self.assertLessEqual(bounds['y']+bounds['height'],height+1,f'{name} {selector} below viewport')
@@ -364,6 +379,62 @@ class StoryTests(unittest.TestCase):
             self.assertTrue(item.is_visible())
             self.assertIn(pressure,item.inner_text())
             self.assertIn(cases,item.inner_text())
+
+    def test_07_direction_scene_holds_under_real_wheel_then_rewinds_and_continues(self):
+        self.open()
+        self.assertEqual(self.page.locator('#q1-tree-story').get_attribute('data-mode'),'scroll')
+        self.stage(6)
+        self.remember_nodes()
+        fixed=self.geometry()
+        center=self.page.evaluate('scrollY')
+        height=self.page.viewport_size['height']
+        self.page.mouse.move(self.page.viewport_size['width']-5,height/2)
+
+        def wheel_to(offset):
+            target=center+offset*height
+            current=self.page.evaluate('scrollY')
+            self.page.mouse.wheel(0,target-current)
+            self.page.wait_for_function('target=>Math.abs(scrollY-target)<2',arg=target)
+
+        for offset in (.25,-.25,.25):
+            wheel_to(offset)
+            self.progress(6,tolerance=.0001)
+            self.assert_geometry_equal(self.geometry(),fixed)
+            self.assertEqual(self.chart().get_attribute('data-interactive'),'true')
+            self.assertEqual(self.page.locator('.story-dot-hit[data-visible="true"]').count(),64)
+            self.same_nodes()
+        wheel_to(.55)
+        self.page.wait_for_function("()=>{const p=Number(document.querySelector('#story-viz').dataset.progress);return p>6&&p<7}")
+        self.assertNotEqual(self.geometry()['dots'],fixed['dots'])
+        wheel_to(.25)
+        self.progress(6,tolerance=.0001)
+        self.assert_geometry_equal(self.geometry(),fixed)
+        wheel_to(-.55)
+        self.page.wait_for_function("()=>{const p=Number(document.querySelector('#story-viz').dataset.progress);return p>5&&p<6}")
+        self.assertNotEqual(self.geometry()['dots'],fixed['dots'])
+        wheel_to(-.25)
+        self.progress(6,tolerance=.0001)
+        self.assert_geometry_equal(self.geometry(),fixed)
+        self.same_nodes()
+        self.page.screenshot(path=str(SHOTS/'direction-scroll-hold.png'))
+
+        # A range change must use the same mapping in both directions;
+        # phase 6 goes to the middle of its reading interval.
+        positions=[]
+        for value in (5.5,6,6.5,6,5.5):
+            self.page.locator('#story-progress').evaluate("""(input,value)=>{
+              input.value=String(value);input.dispatchEvent(new Event('input',{bubbles:true}));
+            }""",value)
+            self.progress(value)
+            self.page.evaluate('()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))')
+            positions.append(self.page.evaluate('scrollY'))
+            if value==6:
+                self.assertAlmostEqual(positions[-1],center,delta=1)
+                self.assert_geometry_equal(self.geometry(),fixed)
+            self.same_nodes()
+        self.assertLess(positions[0],positions[1])
+        self.assertLess(positions[1],positions[2])
+        self.assertAlmostEqual(positions[0],positions[4],delta=1)
 
 
 if __name__=='__main__':
