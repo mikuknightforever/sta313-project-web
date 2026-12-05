@@ -49,8 +49,8 @@
     const mobile = w < 520, left = mobile ? 28 : 48, right = w - (mobile ? 16 : 28);
     const top = 51, bottom = h - 69, span = bottom - top;
     const ordered = [...rows].sort((a, b) => (a.program === 'OW' ? 0 : 1) - (b.program === 'OW' ? 0 : 1));
-    const gap = mobile ? 32 : 66;
-    const columnW = Math.min(mobile ? 136 : 215, (right - left - gap) / ordered.length);
+    const gap = mobile ? 32 : 96;
+    const columnW = Math.min(mobile ? 136 : 280, (right - left - gap) / ordered.length);
     const totalW = ordered.length * columnW + gap * (ordered.length - 1);
     const firstX = (left + right - totalW) / 2;
     const hatch = el(defs, 'pattern', { id: `${id}-gap`, width: 9, height: 9, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(35)' });
