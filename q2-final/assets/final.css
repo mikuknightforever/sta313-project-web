@@ -238,7 +238,7 @@ select,
   }
 }
 
-/* Chapter map (flat blocks): a larger title, then a narrow left column (year, short key, replay) beside the map.
+/* Chapter map (flat blocks): a larger title, then a narrow left column (year and a short key) beside the map.
    Title, left column and whole map share one screen, straight on the white page. The CMA card floats over the
    map's empty top-right corner and appears only after a click on a block. */
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
@@ -262,7 +262,6 @@ main.page { padding-top: 22px; }
 #map .key .key-t b { color: var(--ink); font-weight: 600; }
 /* the chapter map uses the wider page so the map itself can grow */
 .q-head, #map { max-width: 1320px; }
-#map .map-assembly-button { align-self: flex-start; margin: 0; font-size: 12.5px; padding: 5px 10px; }
 #map .map-grid { display: block; position: relative; }
 #map #f1 svg { display: block; margin-inline: auto; }
 #map #card {

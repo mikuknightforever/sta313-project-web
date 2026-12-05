@@ -2,6 +2,7 @@
 
 const assemblyFigure = document.getElementById("fig1");
 const assemblyMap = document.getElementById("f1");
+// Optional: the chapter page no longer shows a replay button; the entrance still plays on its own.
 const assemblyButton = assemblyFigure.querySelector(".map-assembly-button");
 const assemblyMotion = matchMedia("(prefers-reduced-motion: no-preference)");
 let assemblyRun = 0;
@@ -15,9 +16,9 @@ function setAssemblyState(state) {
 }
 
 function prepareAssembly() {
-  assemblyButton.hidden = !assemblyMotion.matches;
+  if (assemblyButton) assemblyButton.hidden = !assemblyMotion.matches;
   setAssemblyState("ready");
-  assemblyButton.textContent = "Play map assembly";
+  if (assemblyButton) assemblyButton.textContent = "Play map assembly";
 }
 
 async function playAssembly() {
@@ -27,7 +28,7 @@ async function playAssembly() {
 
   const run = ++assemblyRun;
   setAssemblyState("running");
-  assemblyButton.textContent = "Replay map assembly";
+  if (assemblyButton) assemblyButton.textContent = "Replay map assembly";
   const animations = blocks.map((block, index) => {
     block.getAnimations().forEach(animation => animation.cancel());
     const angle = index * 2.39996;
@@ -78,7 +79,7 @@ function onAssemblyScroll() {
 }
 
 const renderObserver = new MutationObserver(scheduleAssemblyEntrance);
-assemblyButton.addEventListener("click", playAssembly);
+assemblyButton?.addEventListener("click", playAssembly);
 
 assemblyMotion.addEventListener("change", () => {
   assemblyRun++;
