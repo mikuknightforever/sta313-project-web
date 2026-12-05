@@ -1,0 +1,49 @@
+@font-face {
+  font-family: "Fraunces";
+  src: url("assets/fonts/fraunces-latin-wght-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "DM Serif Display";
+  src: url("assets/fonts/dm-serif-display-latin-400-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Lora";
+  src: url("assets/fonts/lora-latin-wght-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+:root {
+  --serif: "Fraunces", Georgia, serif;
+  --q3-subheading-font: "DM Serif Display", Georgia, serif;
+  --q3-body-font: "Lora", Georgia, serif;
+  --q3-chapter-size: clamp(20px, 2.2vw, 29px);
+}
+
+body, .stab-panel .rho-val, .stab-panel .take-box p {
+  font-family: var(--q3-body-font);
+}
+.question, h1, h2 {
+  font-family: var(--serif);
+}
+h3, h4, .card-panel h3, .ctx-head h3, .stab-panel .stab-h, .take-box h4,
+button, select, summary, .seg button, .legend button, .regional-footer button, .takeaway button {
+  font-family: var(--q3-subheading-font);
+}
+.chapter-heading h2, .regional-heading h2 {
+  font: 600 var(--q3-chapter-size)/1.25 var(--serif);
+}
+
+@media (max-width: 700px) {
+  :root { --q3-chapter-size: 21px; }
+}
+@media (max-height: 540px) {
+  :root { --q3-chapter-size: 18px; }
+}
