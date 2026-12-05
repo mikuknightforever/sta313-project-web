@@ -68,6 +68,15 @@ The card can be hovered, dismissed with Escape, and closes on scrolling or a
 stage change. Its color identifies the program, not whether a change is good.
 Pinned comparisons stay fixed in the ledger while another point is inspected.
 
+Ambient tree motion uses slow, bounded drift: small movements at junctions and
+slightly larger, partly independent movements at quarter leaves. This motion is
+decorative, not a change in the observations. Numerical radial stages move leaves
+tangentially while preserving their exact value radius and the zero-to-value
+segment; the final scatter stays static. Hover, keyboard focus, or pinning pauses
+the motion for inspection. The “Motion on/off” control restores the canonical
+geometry when switched off. Reduced-motion preferences disable it, and animation
+does not run while the chart, browser tab, or embedded chapter is inactive.
+
 The eight stages end at progress 7: 6 groups by the signs of unemployment and
 caseload YoY, and 7 uses the shared scatter scales. Group labels use 32 quarters per program as the denominator and
 keep zero changes separate. The four 2020 Q2–2021 Q1 observations stay ringed as

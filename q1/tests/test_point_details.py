@@ -109,6 +109,11 @@ class PointDetailsTests(unittest.TestCase):
     def open(self):
         self.page.goto(BASE, wait_until='load')
         self.page.locator('#q1-tree-story[data-ready="true"]').wait_for()
+        # Exact-coordinate regression checks exercise the public motion
+        # control; reduced-motion remains free to test morph accessibility.
+        motion = self.page.locator('#toggle-tree-motion')
+        if motion.get_attribute('aria-pressed') == 'true' and motion.is_enabled():
+            motion.click()
 
     def progress(self, value):
         self.page.wait_for_function("""v=>Math.abs(

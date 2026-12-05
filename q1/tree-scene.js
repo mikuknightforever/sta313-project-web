@@ -192,10 +192,122 @@
     let interactive = false;
     const resetHover = () => { onSelect?.(null, { kind: 'leave' }); };
     svg.addEventListener('pointerleave', resetHover);
+    let motionEnabled = false, motionPaused = false, motionReduced = false, motionWeight = 0;
+    let motionClock = 0, motionGain = 0, motionFrame = 0, motionLastTime = null, motionTicks = 0;
+    let motionGeometry = [];
+    const add = (a, b) => ({ x: a.x + b.x, y: a.y + b.y });
+    const scale = (v, factor) => ({ x: v.x * factor, y: v.y * factor });
+    const noise = (seed, time) => .64 * Math.sin(time * .61 + seed * 1.73)
+      + .26 * Math.sin(time * 1.09 + seed * 2.39) + .1 * Math.sin(time * 1.91 + seed * .83);
+    const drift = (seed, time, distance) => ({ x: noise(seed, time) * distance / Math.SQRT2,
+      y: noise(seed + 31.7, time) * distance / Math.SQRT2 });
+    const translate = (node, offset) => node.setAttribute('transform', `translate(${offset.x.toFixed(4)} ${offset.y.toFixed(4)})`);
+    const bentControl = (from, to, fraction, bend) => {
+      const length = Math.max(1, Math.hypot(to.x - from.x, to.y - from.y));
+      const control = pos(from, to, fraction);
+      return { x: control.x - (to.y - from.y) / length * bend,
+        y: control.y + (to.x - from.x) / length * bend };
+    };
+    function applyMotion(gain) {
+      // These bindings contain canonical positions from the last layout.
+      // Ambient frames only update coordinates; they never measure text,
+      // resolve label collisions, change values, or rebuild SVG elements.
+      const strength = gain * motionWeight;
+      motionGeometry.forEach(geometry => {
+        const { panel, center, rootPosition, numericMix, relationMix, scatterMix } = geometry;
+        const yearOffsets = new Map(), groupOffsets = new Map();
+        geometry.years.forEach(({ item, base, seed }) => {
+          const offset = drift(seed, motionClock, 1.2 * strength * (1 - relationMix));
+          yearOffsets.set(item.year, offset);
+          const location = add(base, offset);
+          attrs(item.dot, { cx: location.x, cy: location.y });
+          const control = bentControl(rootPosition, location, .5, noise(seed + 9, motionClock) * strength);
+          attrs(item.path, { d: strength ? `M${xy(rootPosition)} Q${xy(control)} ${xy(location)}` : `M${xy(rootPosition)} L${xy(location)}` });
+          translate(item.label, scale(offset, 1 - numericMix));
+        });
+        geometry.groups.forEach(({ group, base, seed }) => {
+          const offset = drift(seed, motionClock, 1.2 * strength);
+          groupOffsets.set(group.key, offset);
+          const location = add(base, offset);
+          attrs(group.node, { cx: location.x, cy: location.y });
+          const control = bentControl(center, location, .5, noise(seed + 9, motionClock) * strength);
+          attrs(group.path, { d: strength ? `M${xy(center)} Q${xy(control)} ${xy(location)}` : `M${xy(center)} L${xy(location)}` });
+        });
+        geometry.leaves.forEach(binding => {
+          const { item, location, branchSource, hierarchyEndpoint, zeroPosition, seed, selected } = binding;
+          const yearOffset = yearOffsets.get(item.row.year), groupOffset = groupOffsets.get(binding.group);
+          const parentOffset = scale(pos(yearOffset, groupOffset, relationMix), 1 - scatterMix);
+          const freeOffset = add(parentOffset, drift(seed, motionClock, 2.8 * strength));
+          const radius = Math.hypot(location.x - center.x, location.y - center.y);
+          const angle = clamp((noise(seed, motionClock) * 2.8 + noise(binding.parentSeed, motionClock) * .8) * strength / Math.max(radius, 1), -.035, .035);
+          const rotate = point => {
+            const x = point.x - center.x, y = point.y - center.y;
+            return { x: center.x + x * Math.cos(angle) - y * Math.sin(angle),
+              y: center.y + x * Math.sin(angle) + y * Math.cos(angle) };
+          };
+          const radialLocation = rotate(location);
+          const moved = pos(add(location, freeOffset), radialLocation, numericMix);
+          const offset = { x: moved.x - location.x, y: moved.y - location.y };
+          const source = add(branchSource, parentOffset);
+          const rotatedZero = rotate(zeroPosition);
+          const zeroOffset = { x: rotatedZero.x - zeroPosition.x, y: rotatedZero.y - zeroPosition.y };
+          const endpoint = add(hierarchyEndpoint, pos(offset, zeroOffset, numericMix));
+          const control = bentControl(source, endpoint, .38, noise(seed + 9, motionClock) * .8 * strength);
+          [item.dot, item.hit, item.focusHalo].forEach(node => attrs(node, { cx: moved.x, cy: moved.y }));
+          attrs(item.branch, { d: `M${xy(source)} Q${xy(control)} ${xy(endpoint)}` });
+          attrs(item.value, { d: `M${xy(endpoint)} L${xy(moved)}` });
+          translate(item.label, offset);
+          translate(item.focusLeader, offset);
+          if (selected) {
+            attrs(panel.halo, { cx: moved.x, cy: moved.y });
+            [panel.readout, panel.readoutBackground, panel.selectionLeader].forEach(node => translate(node, offset));
+          }
+        });
+      });
+      svg.dataset.motionTime = motionClock.toFixed(4);
+      svg.dataset.motionFrame = String(motionTicks);
+    }
+    function motionTick(timestamp) {
+      motionFrame = 0;
+      if (!motionEnabled || motionPaused || motionReduced || motionWeight <= 0) return;
+      const elapsed = motionLastTime == null ? 0 : Math.min(.05, (timestamp - motionLastTime) / 1000);
+      motionLastTime = timestamp;
+      motionClock += elapsed;
+      motionGain = Math.min(1, motionGain + elapsed);
+      motionTicks++;
+      applyMotion(ease(motionGain));
+      motionFrame = requestAnimationFrame(motionTick);
+    }
+    function syncMotion() {
+      const allowed = motionEnabled && !motionReduced && motionWeight > 0;
+      svg.dataset.motion = !motionEnabled || motionReduced ? 'disabled' : !allowed ? 'static' : motionPaused ? 'paused' : 'running';
+      applyMotion(allowed ? ease(motionGain) : 0);
+      if (allowed && !motionPaused) {
+        if (!motionFrame) motionFrame = requestAnimationFrame(motionTick);
+      } else {
+        if (motionFrame) cancelAnimationFrame(motionFrame);
+        motionFrame = 0;
+        motionLastTime = null;
+      }
+    }
+    function setMotion({ enabled = motionEnabled, paused = motionPaused } = {}) {
+      if (!enabled && motionEnabled) motionGain = 0;
+      motionEnabled = Boolean(enabled);
+      motionPaused = Boolean(paused);
+      syncMotion();
+    }
     function render({ progress = 0, quarter = FIRST, reducedMotion = false, selectionSource = 'story' } = {}) {
+      // Remove old offsets before laying out a new canonical frame. The same
+      // frozen clock is reapplied below, including during hover/pin renders.
+      applyMotion(0);
+      motionGeometry = [];
       const progressNumber = clamp(Number(progress) || 0, 0, 7);
       const t1 = ease(progressNumber), t2 = ease(progressNumber - 1), t3 = ease(progressNumber - 2), t4 = ease(progressNumber - 3);
       const tRelation = ease(progressNumber - 5), tScatter = ease(progressNumber - 6);
+      motionReduced = Boolean(reducedMotion);
+      const morphWeight = progressNumber >= 4 && progressNumber <= 5 ? 1 : Math.cos(Math.PI * (progressNumber % 1)) ** 2;
+      motionWeight = progressNumber >= 2 && progressNumber < 7 ? morphWeight * (1 - tScatter) : 0;
+      if (motionWeight < 1e-8) motionWeight = 0;
       const focusSweep = clamp((progressNumber - 4) * 4, 0, 4);
       // Keep the four-quarter cohort legible as it moves into direction
       // branches. Only the final scatter restores all quarters equally.
@@ -249,6 +361,9 @@
         attrs(panel.radialCaption, { x: treeCenter.x, y: box.bottom - 5, opacity: radialOpacity });
         const endpoint = { x: width * (pi === 0 ? .25 : .75), y: seedCenter.y + Math.min(125, height * .19) };
         const rootPosition = pos(seedCenter, treeCenter, t2);
+        const ambient = { panel, center: treeCenter, rootPosition, numericMix: t4 * (1 - tRelation),
+          relationMix: tRelation, scatterMix: tScatter, years: [], groups: [], leaves: [] };
+        motionGeometry.push(ambient);
         attrs(panel.title, { x: mix(endpoint.x, treeCenter.x, t2), y: mix(endpoint.y - 30, top + 17, t2), opacity: t1 });
         panel.readoutQuarter.textContent = `${chosen.quarter} `;
         panel.readoutValue.textContent = `${sign(chosen[panel.key])}%`;
@@ -276,7 +391,7 @@
         attrs(panel.xTitle, { x: (plot.left + plot.right) / 2, y: plot.bottom + 38, opacity: axisOpacity });
         attrs(panel.yTitle, { x: plot.left, y: plot.top - 12, 'text-anchor': 'start', opacity: axisOpacity });
         const yearPositions = new Map();
-        panel.years.forEach(item => {
+        panel.years.forEach((item, yearIndex) => {
           const indices = rows.map((r, i) => r.year === item.year ? i : -1).filter(i => i >= 0);
           const fullAngle = -Math.PI / 2 + (indices.reduce((a, b) => a + b, 0) / indices.length + .5) * TAU / rows.length;
           const shortIndices = FOUR.map((q, i) => byQuarter.get(q)?.year === item.year ? i : -1).filter(i => i >= 0);
@@ -294,6 +409,7 @@
           const yearLabelPoint = pos({ x: vanishPoint.x + (isRight ? 20 : -20), y: vanishPoint.y - 6 }, outerYear, t4);
           const labelFocusOpacity = (item.year === 2020 || item.year === 2021) ? 1 - focusMix : 1;
           attrs(item.label, { x: yearLabelPoint.x, y: yearLabelPoint.y, 'text-anchor': 'middle', opacity: yearOpacity * labelFocusOpacity });
+          ambient.years.push({ item, base: vanishPoint, seed: 100 + pi * 67 + yearIndex * 5.7 });
         });
         const groupedPositions = { relation: new Map() };
         ['relation'].forEach(kind => {
@@ -333,6 +449,7 @@
             if (group.focusCount && Math.sin(middle) < -.25) labelY -= 15;
             attrs(group.text, { x: labelX, y: labelY, opacity: groupOpacity });
             group.text.querySelectorAll('tspan').forEach(span => span.setAttribute('x', labelX));
+            ambient.groups.push({ group, base: node, seed: 300 + pi * 67 + groupIndex * 7.3 });
           });
         });
         let visibleCount = 0;
@@ -375,6 +492,9 @@
           attrs(item.branch, { d: `M${xy(branchSource)} Q${xy(branchControl)} ${xy(hierarchyEndpoint)}`, opacity: opacity * (1 - tScatter) * (first ? t1 : 1) * mix(1, .58, t4), stroke: emphasized ? panel.color : '#cbd0d4', 'stroke-width': emphasized ? 1.5 : 1 });
           attrs(item.value, { d: `M${xy(hierarchyEndpoint)} L${xy(location)}`, opacity: radialOpacity * opacity });
           attrs(item.focusHalo, { cx: location.x, cy: location.y, opacity: focused * focusMix });
+          ambient.leaves.push({ item, location, branchSource, hierarchyEndpoint, zeroPosition,
+            group: relationPoint.key, selected, seed: 500 + pi * 103 + index * 3.7,
+            parentSeed: 100 + pi * 67 + years.indexOf(row.year) * 5.7 });
           let labelOpacity = first ? t1 * (1 - t3) : shortIndex >= 0 ? t2 * (1 - t3) : 0;
           item.label.textContent = `${row.quarter.replace('2020 ', '')}  ${sign(row[panel.key])}%`;
           let lx = timePosition.x, ly = timePosition.y;
@@ -428,9 +548,10 @@
         svg.dataset[pi === 0 ? 'visibleOwCount' : 'visibleOdspCount'] = String(visibleCount);
       });
       svg.dataset.visibleCount = String(visibleTotal);
+      syncMotion();
     }
     render();
-    return { render, destroy() { svg.removeEventListener('pointerleave', resetHover); panels.forEach(p => p.points.forEach(i => i.cleanup())); root.remove(); desc.remove(); } };
+    return { render, setMotion, destroy() { if (motionFrame) cancelAnimationFrame(motionFrame); motionFrame = 0; motionGeometry = []; svg.removeEventListener('pointerleave', resetHover); panels.forEach(p => p.points.forEach(i => i.cleanup())); root.remove(); desc.remove(); } };
   }
   window.Q1TreeStory = { create };
 }());

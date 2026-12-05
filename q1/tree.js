@@ -23,8 +23,10 @@
     {kicker:'FOLLOW THE SAME FOUR QUARTERS',title:'Same quarters. Different branches.',period:'2020 Q2–2021 Q1 · in context',copy:'Follow the four ringed quarters into their branches. All four OW quarters have rising unemployment and falling cases. ODSP splits: cases rise in two quarters and fall in two. The other quarters remain as context.',caption:'Rings: 2020 Q2–2021 Q1. Group totals use all 32 quarters; focus counts use these four. Branch lengths organize groups, not values.'},
     {kicker:'COMPARE THE VALUES',title:'How large were the changes?',period:'2018–2025 · 32 quarters',copy:'The same quarters unfold onto shared scales. OW changes range from about −21% to +21%; ODSP from −2% to +3%. Direction, size, and timing all matter.',caption:'Horizontal: unemployment YoY (pp). Vertical: caseload YoY (%). Both plots share scales; zero lines only separate directions.'},
   ];
-  const state = {progress:clamp(Number(root.dataset.startProgress) || 0),quarter:'2020 Q2',pinned:false};
+  const state = {progress:clamp(Number(root.dataset.startProgress) || 0),quarter:'2020 Q2',pinned:false,motionEnabled:true};
   let mode = '', frame = 0, animation = 0, lastPhase = -1, announce = false;
+  let motionVisible=false;
+  let chapterActive=!window.ChapterBridge?.embedded || window.ChapterBridge.active;
   let inspection = null;
   let tooltipPoint = null, tooltipTimer = 0;
   const tooltip = $('#point-tooltip');
@@ -33,6 +35,7 @@
     tooltipPoint = null;
     tooltip.hidden = true;
     $$('.story-dot-hit[aria-describedby]').forEach(point=>point.removeAttribute('aria-describedby'));
+    syncMotion();
   }
   function leavePoint() {
     clearTimeout(tooltipTimer);
@@ -93,6 +96,7 @@
     }
     if (rows.some(row => row.quarter === value.quarter)) state.quarter = value.quarter;
     if (typeof value.pinned === 'boolean') state.pinned = value.pinned;
+    if (typeof value.motionEnabled === 'boolean') state.motionEnabled = value.motionEnabled;
   }
   restore(window.openai?.widgetState);
   function remember() {
@@ -106,6 +110,7 @@
     if (state.progress < 1 || !visibleQuarters(renderedProgress()).includes(quarter)) return;
     clearTimeout(tooltipTimer);
     if (event.program) tooltipPoint={quarter,program:event.program,kind:event.kind};
+    syncMotion();
     if (['hover','focus'].includes(event.kind)) {
       if (state.pinned) { schedule(); return; }
       inspection={quarter,kind:event.kind};
@@ -117,6 +122,16 @@
     schedule();
     if (event.kind === 'click') remember();
   });
+  function syncMotion() {
+    const allowed=state.motionEnabled && !reduced.matches;
+    view.setMotion({enabled:allowed && motionVisible && chapterActive && !document.hidden,
+      paused:state.pinned || Boolean(inspection) || Boolean(tooltipPoint) || $('#story-viz').contains(document.activeElement)});
+    const control=$('#toggle-tree-motion');
+    control.setAttribute('aria-pressed',String(allowed));
+    control.textContent=allowed ? 'Motion on' : 'Motion off';
+    control.disabled=reduced.matches;
+    control.setAttribute('aria-label',reduced.matches ? 'Ambient motion is off because reduced motion is enabled' : allowed ? 'Turn off ambient tree motion' : 'Turn on ambient tree motion');
+  }
   function schedule() { if (!frame) frame = requestAnimationFrame(() => { frame = 0; render(); }); }
   function renderedProgress() { return reduced.matches ? Math.round(state.progress) : state.progress; }
   function render() {
@@ -133,6 +148,7 @@
     const focusRow=byQuarter.get(FOUR[focusIndex]);
     const focusCopy = `${focusRow.quarter}: unemployment YoY ${signed(focusRow.unemploymentYoY)} pp; OW caseload YoY ${signed(focusRow.owYoY)}%. The leaf sits inside zero: fewer cases than a year earlier.`;
     view.render({progress:position,quarter,reducedMotion:reduced.matches,selectionSource:source});
+    syncMotion();
     renderTooltip();
     $('#scene-kicker').textContent = chapter.kicker;
     $('#scene-title').textContent = chapter.title;
@@ -274,13 +290,17 @@
   $('#selected-quarter').addEventListener('change',event=>{state.quarter=event.target.value;state.pinned=true;inspection=null;announce=true;schedule();remember();});
   $('#pin-quarter').addEventListener('click',()=>{state.quarter=root.dataset.quarter;state.pinned=!state.pinned;inspection=null;announce=true;schedule();remember();});
   $('#follow-story').addEventListener('click',()=>{state.pinned=false;inspection=null;announce=true;schedule();remember();});
+  $('#toggle-tree-motion').addEventListener('click',()=>{state.motionEnabled=!state.motionEnabled;syncMotion();remember();});
   tooltip.addEventListener('pointerenter',()=>clearTimeout(tooltipTimer));
   tooltip.addEventListener('pointerleave',leavePoint);
   $('#story-viz').addEventListener('pointerout',event=>{
     if (event.target.closest('.story-dot-hit') && !event.relatedTarget?.closest?.('.story-dot-hit')) leavePoint();
   });
   $('#story-viz').addEventListener('focusout',event=>{
-    if (!event.relatedTarget?.closest?.('.story-dot-hit')) hideTooltip();
+    if (!event.relatedTarget?.closest?.('.story-dot-hit')) {
+      if (inspection?.kind==='focus') inspection=null;
+      hideTooltip();schedule();
+    }
   });
   // Hover does not move keyboard focus into this chart. Catch Escape before
   // the chapter bridge so it dismisses this card before closing the reader.
@@ -294,6 +314,17 @@
   desktop.addEventListener('change',setMode);
   reduced.addEventListener('change',()=>{cancelAnimationFrame(animation);animation=0;schedule();});
   window.addEventListener('resize',()=>{readScroll();schedule();});
+  document.addEventListener('visibilitychange',syncMotion);
+  window.addEventListener('pagehide',()=>{motionVisible=false;syncMotion();});
+  window.addEventListener('pageshow',()=>{
+    const box=$('#story-viz').getBoundingClientRect();
+    motionVisible=box.bottom>0 && box.top<innerHeight;syncMotion();
+  });
+  window.ChapterBridge?.onActiveChange(active=>{chapterActive=active;syncMotion();});
+  const motionObserver=new IntersectionObserver(entries=>{
+    motionVisible=entries.some(entry=>entry.isIntersecting);syncMotion();
+  });
+  motionObserver.observe($('#story-viz'));
   window.addEventListener('openai:set_globals',event=>{if(event.detail?.globals?.widgetState){restore(event.detail.globals.widgetState);if(mode==='manual')schedule();}});
   let size='';const observer=new ResizeObserver(()=>{const b=$('#story-viz').getBoundingClientRect(),next=b.width+':'+b.height;if(next!==size){size=next;schedule();}});observer.observe($('#story-viz'));
   setMode();render();root.dataset.ready='true';

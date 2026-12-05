@@ -56,6 +56,11 @@ class StoryTests(unittest.TestCase):
         response=self.page.goto(BASE+name,wait_until='load')
         self.assertEqual(response.status,200)
         self.page.wait_for_function("document.querySelector('#q1-tree-story').dataset.ready==='true'")
+        # Exact-coordinate regression checks exercise the public motion
+        # control; reduced-motion remains free to test morph accessibility.
+        motion = self.page.locator('#toggle-tree-motion')
+        if motion.get_attribute('aria-pressed') == 'true' and motion.is_enabled():
+            motion.click()
 
     def progress(self,value,tolerance=.005):
         self.page.wait_for_function("([v,t])=>Math.abs(Number(document.querySelector('#story-viz').dataset.progress)-v)<t",arg=[value,tolerance])
