@@ -25,7 +25,7 @@ window.Q2Blocks = (kind, { animateQuarters = false } = {}) => {
     const head = document.querySelector(".q-head"), host = document.getElementById("f1");
     if (!head || !host || innerWidth < 821) return Infinity;
     const above = host.getBoundingClientRect().top - head.getBoundingClientRect().top;
-    return Math.max(340, innerHeight - above - 68);  // room left for the two-line note under the map
+    return Math.max(340, innerHeight - above - 24);
   }
 
   // ---------- N: the CMAs' own shapes (version K's map), north up and tilted, with M's colours ----------
@@ -233,6 +233,12 @@ window.Q2Blocks = (kind, { animateQuarters = false } = {}) => {
   }
   function legend(A) {
     const sw = c => `<svg width="14" height="14"><rect width="14" height="14" rx="2" style="fill:var(--c${c});stroke:var(--ring)"/></svg>`;
+    // Chapter page: a short key for the left column, one swatch per line.
+    if (A.chartOnly && kind === "treemap") {
+      const short = ["Narrowed 1.5+", "Narrowed 0.5–1.5", "Within ±0.5", "Widened 0.5–1.5", "Widened 1.5+"];
+      return `<p class="key-h">Change from a year earlier (pp)</p>` + short.map((l, c) => `<span>${sw(c)}${l}</span>`).join("") +
+        `<p class="key-h">On each block</p><span class="key-t"><b>Number</b> gap (pp)</span><span class="key-t"><b>Area</b> average single-person cases</span>`;
+    }
     return `<span class="lab-t">Top colour: change against a year earlier (pp):</span>` + A.CHG.map((l, c) => `<span>${sw(c)}${l}</span>`).join("") +
       `<span class="lab-t">Number: gap (pp)${kind === "tiles" ? "" : kind === "map" ? " · Shapes: CMA boundaries (location only)" : " · Footprint: average single-person cases"}</span>`;
   }
