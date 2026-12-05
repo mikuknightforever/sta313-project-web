@@ -126,8 +126,8 @@ class MotionTests(unittest.TestCase):
             self.motion('disabled')
             canonical = self.positions()
             for sample in (before, after):
-                self.assertLessEqual(max(self.displacement(canonical, sample)), 6.05,
-                                     'Each leaf must stay within 6 px of its canonical position')
+                self.assertLessEqual(max(self.displacement(canonical, sample)), 8.05,
+                                     'Each leaf must stay within 8 px of its canonical position')
             control.click()
             self.page.mouse.move(1435, 120)
             self.motion('running')

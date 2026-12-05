@@ -219,7 +219,7 @@
         const { panel, center, rootPosition, numericMix, relationMix, scatterMix } = geometry;
         const yearOffsets = new Map(), groupOffsets = new Map();
         geometry.years.forEach(({ item, base, seed }) => {
-          const offset = drift(seed, motionClock, 2 * strength * (1 - relationMix));
+          const offset = drift(seed, motionClock, 2.5 * strength * (1 - relationMix));
           yearOffsets.set(item.year, offset);
           const location = add(base, offset);
           attrs(item.dot, { cx: location.x, cy: location.y });
@@ -228,7 +228,7 @@
           translate(item.label, scale(offset, 1 - numericMix));
         });
         geometry.groups.forEach(({ group, base, seed }) => {
-          const offset = drift(seed, motionClock, 2 * strength);
+          const offset = drift(seed, motionClock, 2.5 * strength);
           groupOffsets.set(group.key, offset);
           const location = add(base, offset);
           attrs(group.node, { cx: location.x, cy: location.y });
@@ -239,11 +239,11 @@
           const { item, location, branchSource, hierarchyEndpoint, zeroPosition, seed, selected } = binding;
           const yearOffset = yearOffsets.get(item.row.year), groupOffset = groupOffsets.get(binding.group);
           const parentOffset = scale(pos(yearOffset, groupOffset, relationMix), 1 - scatterMix);
-          const combinedOffset = add(parentOffset, drift(seed, motionClock, 4.4 * strength));
+          const combinedOffset = add(parentOffset, drift(seed, motionClock, 5.8 * strength));
           // More visible drift, still bounded locally around each observation.
-          const freeOffset = scale(combinedOffset, Math.min(1, 6 / (Math.hypot(combinedOffset.x, combinedOffset.y) || 1)));
+          const freeOffset = scale(combinedOffset, Math.min(1, 8 / (Math.hypot(combinedOffset.x, combinedOffset.y) || 1)));
           const radius = Math.hypot(location.x - center.x, location.y - center.y);
-          const angle = clamp((noise(seed, motionClock) * 2.8 + noise(binding.parentSeed, motionClock) * .8) * strength / Math.max(radius, 1), -.035, .035);
+          const angle = clamp((noise(seed, motionClock) * 3.6 + noise(binding.parentSeed, motionClock)) * strength / Math.max(radius, 1), -.045, .045);
           const rotate = point => {
             const x = point.x - center.x, y = point.y - center.y;
             return { x: center.x + x * Math.cos(angle) - y * Math.sin(angle),
@@ -447,11 +447,11 @@
             if (group.key === 'up-down' || group.key === 'down-down') {
               const lowestLeaf = Math.max(...group.members.map(row => groupedPositions[kind].get(row.quarter).location.y), treeCenter.y);
               // Leave room for the larger focus rings and their ambient drift.
-              labelY = Math.min(lowestLeaf + 28, box.bottom - (group.focusCount ? 42 : 27));
+              labelY = Math.min(lowestLeaf + 32, box.bottom - (group.focusCount ? 42 : 27));
             }
             // The focus count adds a third line. Reserve that space above
             // upper fans; lower fans already have the outer margin available.
-            if (group.focusCount && Math.sin(middle) < -.25) labelY -= 22;
+            if (group.focusCount && Math.sin(middle) < -.25) labelY -= 26;
             attrs(group.text, { x: labelX, y: labelY, opacity: groupOpacity });
             group.text.querySelectorAll('tspan').forEach(span => span.setAttribute('x', labelX));
             ambient.groups.push({ group, base: node, seed: 300 + pi * 67 + groupIndex * 7.3 });
