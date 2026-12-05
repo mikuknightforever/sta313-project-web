@@ -814,7 +814,7 @@
     d3.selectAll("#scChips button").attr("aria-pressed", (d, j) => String(j === k));
     d3.selectAll("#scSteps .step").classed("on", function () { return +this.dataset.scene === k; });
     const scene = `${k + 1} of ${SCN.length}`;
-    const caption = SC.compact ? `Scene ${scene}` : `Figure 1 · scene ${scene}`;
+    const caption = `Scene ${scene}`;
     document.getElementById("scCap").innerHTML = `<b>${caption}.</b> ${scCaption(k)}`;
     d3.select("#scChart svg").attr("aria-label", `Scene ${k + 1}: ${scCaption(k)}`);
     window.__scene = k;
