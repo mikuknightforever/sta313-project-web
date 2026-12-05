@@ -1,11 +1,11 @@
 /* Figure 1 retains the comparison study's difference-area composition. */
-#q1-comparison{--bg:#10181e;--fg:#f3f4f0;--muted:#a7b5be;--rule:#ffffff25;--ow:#72beff;--odsp:#91c58c;--accent:#d5ee9d;background:var(--bg);color:var(--fg);font:16px/1.65 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;padding:0 max(22px,calc((100% - 1320px)/2));color-scheme:dark}
+#q1-comparison{--bg:var(--q1-paper,#FFFAF8);--fg:#24313b;--muted:#657078;--rule:#e5d8d3;--ow:#1c4f83;--odsp:#357736;--accent:#76544b;background:var(--bg);color:var(--fg);font:16px/1.65 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;padding:0 max(22px,calc((100% - 1320px)/2));color-scheme:light}
 #q1-comparison *{box-sizing:border-box}
 #q1-comparison p,#q1-comparison h2,#q1-comparison h3{margin:0}
 #q1-comparison button,#q1-comparison select,#q1-comparison input{font:inherit}
-#q1-comparison button,#q1-comparison select{color:var(--fg);background:transparent;border:1px solid #ffffff42;border-radius:3px;padding:9px 14px;min-height:44px;font-size:14px}
+#q1-comparison button,#q1-comparison select{color:var(--fg);background:transparent;border:1px solid #d8c4be;border-radius:3px;padding:9px 14px;min-height:44px;font-size:14px}
 #q1-comparison button{cursor:pointer}
-#q1-comparison button:hover{background:#ffffff12}
+#q1-comparison button:hover{background:var(--q1-navigation,#F8E6E3)}
 #q1-comparison button[aria-pressed=true]{color:var(--bg);background:var(--fg);border-color:var(--fg)}
 #q1-comparison select{background:var(--bg);max-width:100%}
 #q1-comparison :focus-visible{outline:2px solid var(--accent);outline-offset:5px}

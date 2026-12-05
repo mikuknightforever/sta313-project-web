@@ -265,3 +265,12 @@ html.chapter-reader-open{overflow:hidden}
 @media(prefers-reduced-motion:reduce){
   #chapter-dialog[open] .chapter-reader-header{animation:none}
 }
+
+/* The Q1 reader uses its chapter's warm paper and blush navigation. */
+#chapter-dialog[data-chapter="q1"]{background:#FFFAF8;color:#24313b}
+#chapter-dialog[data-chapter="q1"] .chapter-reader-header{background:#F8E6E3;border-bottom-color:#e5d8d3}
+#chapter-dialog[data-chapter="q1"] .reader-scroll-hint{color:#5c666e}
+#chapter-dialog[data-chapter="q1"] #close-chapter,#chapter-dialog[data-chapter="q1"] #retry-chapter{color:#24313b;border-color:#c9b3ac}
+#chapter-dialog[data-chapter="q1"] #close-chapter:hover,#chapter-dialog[data-chapter="q1"] #retry-chapter:hover{background:#FFFAF8}
+#chapter-dialog[data-chapter="q1"] #close-chapter:focus-visible,#chapter-dialog[data-chapter="q1"] #retry-chapter:focus-visible{outline-color:#1c4f83}
+#chapter-dialog[data-chapter="q1"] #chapter-reader-status,#chapter-frame-q1{background:#FFFAF8;color:#24313b}

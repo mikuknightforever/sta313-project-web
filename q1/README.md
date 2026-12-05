@@ -11,8 +11,10 @@ This chapter combines the user-selected designs:
 - Figure 3: the cinematic income/MBM columns, showing 2020 and 2024 as separate
   Toronto model-household snapshots. The default is 2024.
 
-All three read one `data.js` snapshot. OW remains blue and ODSP green across
-the chapter; the two programs use lighter variants on the dark first chart.
+All three read one `data.js` snapshot. The chapter uses warm-white `#FFFAF8`
+surfaces and blush `#F8E6E3` navigation, including the outer Q1 reader header.
+OW remains blue and ODSP green; the first chart uses darker variants for
+readability on the light background.
 Data, formulas, report-vintage limitations, and the pinned source commit are
 documented in `DATA.md`.
 
