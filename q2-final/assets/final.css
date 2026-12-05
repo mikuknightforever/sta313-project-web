@@ -6,23 +6,43 @@
   --sans: "Lora", Georgia, "Times New Roman", serif;
 }
 
-/* Chapter palette: #F4F9FC page, #D7EFFF light blue for controls and rules, #194F79 navy for selection and headings.
-   Only interface colours change; data colours (OW blue, ODSP orange, the block and highlight ramps) stay as they were. */
+/* Chapter palette "冰蓝雾灰" (palettes.html): #F4F9FC paper, #D7EFFF light blue, #194F79 navy, with the palette's
+   ink, muted, line and grid tones. The page itself is a slightly bluer rail tone so the white panels stand off it.
+   The neutral ramps (gap, phases, map walls) move from warm grey to cool slate with the same lightness order;
+   the block-top change colours move to teal (narrowed) / grey / blue-navy (widened) in the same lightness order.
+   Program colours (OW blue, ODSP orange) and the story's teal/purple highlights are unchanged. */
 :root {
   --pal-page: #F4F9FC;
   --pal-light: #D7EFFF;
   --pal-navy: #194F79;
-  --page: var(--pal-page);
-  --surface: var(--pal-page);
-  --tile: var(--pal-light);
+  --page: #E5F0F7;
+  --surface: #FFFFFF;
+  --tile: #E9F3FA;
+  --ink: #142F44;
+  --ink2: #4E6476;
+  --muted: #5D7385;
+  --grid: #DDE8F0;
+  --axis: #A9BFCF;
+  --ring: #C9DBE8;
+  --covid: rgba(118, 143, 163, .16);
   --btn: var(--pal-light);
   --btn-on: var(--pal-navy);
-  --btn-on-ink: #ffffff;
+  --btn-on-ink: #FFFFFF;
   --sel: var(--pal-navy);
   --d19: var(--pal-navy);
-  --grid: var(--pal-light);
-  --axis: #9fc3df;
-  --ring: rgba(25, 79, 121, .16);
+  --gap: #768FA3;
+  --gap-soft: rgba(118, 143, 163, .30);
+  --ph0: #B4C5D2; --ph1: #7890A3; --ph2: #3D5A70;
+  --agree: #D3DFE8;
+  /* map */
+  --land: var(--pal-page); --land-line: #C2D3DF; --cma-line: #6F8596;
+  --h0: #DDE7EE; --h1: #C2D0DB; --h2: #A3B4C1; --h3: #8396A5; --h4: #5E7181; --h5: #38495A;
+  /* block tops: change against a year earlier, narrowed (pale → teal) · within (grey) · widened (blue → navy);
+     lightness still falls from narrowed 1.5+ to widened 1.5+, so the order survives without hue */
+  --c0: #DDE9EE; --c1: #96C1BF; --c2: #A9B2B8; --c3: #6F9CC4; --c4: #194F79;
+  --ct0: #142F44; --ct1: #142F44; --ct2: #142F44; --ct3: #142F44; --ct4: #FFFFFF;
+  --wall: #C9D6E0; --cma-fill: #E6EEF4;
+  --hatch: rgba(20, 47, 68, .42);
 }
 
 h1, h2, h3, h4 { color: var(--pal-navy); }
@@ -118,8 +138,8 @@ select,
 #story .sc-gl.c.hl { opacity: 1; stroke-width: 2.8px; }
 #story .sc-gl.best { stroke: #137b78; }
 #story .sc-gl.worst { stroke: #9a3974; stroke-dasharray: 5 3; }
-#story .sc-gl.ont { stroke: #7c817f; stroke-width: 1.4px; opacity: .65; }
-#story .sc-env { fill: #bdc6c2; fill-opacity: .2; }
+#story .sc-gl.ont { stroke: #6F8596; stroke-width: 1.4px; opacity: .65; }
+#story .sc-env { fill: #A9BFCF; fill-opacity: .2; }
 #story .scl.best, .focus-best { fill: #137b78; color: #137b78; }
 #story .scl.worst, .focus-worst { fill: #9a3974; color: #9a3974; }
 #story .sc-mark.best { stroke: #137b78; }
