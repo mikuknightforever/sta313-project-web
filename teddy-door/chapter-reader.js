@@ -223,7 +223,7 @@
     lastScroll = progress;
     dialog.dataset.filmProgress = String(progress);
     dialog.dataset.entryState = "reading";
-    dialog.dataset.transition = reduced.matches ? "ready" : "opening";
+    dialog.dataset.transition = reduced.matches && active.id !== "q2" ? "ready" : "opening";
     title.textContent = active.title;
     document.documentElement.classList.add("chapter-reader-open");
     lockBackground();
@@ -247,16 +247,12 @@
     if (!active.loaded || active.failed) load(active);
     sendEntry(active);
     showStatus(active);
-    const paperEntry = active.id === "q2" && active.entryEdge === "start";
     const chapter = active;
-    const animating = chapter.id === "q1"
-      ? window.startQ1PortraitTransition?.(dialog, chapter.frame, chapter.entryEdge, () => !chapter.entryPending, finishTransition)
-      : paperEntry && window.startQ2MapTransition?.(dialog, chapter.frame, finishTransition);
-    if (!reduced.matches && !animating) {
+    if (!reduced.matches || chapter.id === "q2") {
       roomEntry = window.startRoomTransition?.(dialog, true, () => {
         roomEntry = null;
         finishTransition();
-      });
+      }, { reader: chapter.frame, ready: () => chapter.ready && !chapter.entryPending });
       if (!roomEntry) transitionTimer = setTimeout(finishTransition, 350);
     }
     active.frame.focus({ preventScroll: true });
@@ -305,7 +301,7 @@
   function close(direction = 1, animate = true) {
     if (!dialog.open || (animate && roomExit)) return;
     exitDirection = direction === -1 ? -1 : 1;
-    if (!animate || dialog.dataset.transition !== "ready" || !active?.ready || reduced.matches) {
+    if (!animate || dialog.dataset.transition !== "ready" || !active?.ready || (reduced.matches && active.id !== "q2")) {
       closeReader();
       return;
     }
@@ -317,7 +313,7 @@
       dialog.dataset.transition = "ready";
       enteredAt = performance.now();
       if (previousFocus?.isConnected) previousFocus.focus({preventScroll: true});
-    });
+    }, { reader: chapter.frame });
     if (!roomExit) { closeReader(); return; }
     reverseDelta = 0;
     dialog.dataset.transition = "closing";
@@ -365,6 +361,7 @@
       const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1);
       reverseDelta = Math.sign(delta) === -exitDirection ? reverseDelta + Math.abs(delta) : 0;
       if (reverseDelta >= 24) roomExit.reverse();
+      else if (Math.sign(delta) === exitDirection) roomExit.advance(delta);
       return;
     }
     if (!dialog.open || !active?.ready || active.frame.inert ||
