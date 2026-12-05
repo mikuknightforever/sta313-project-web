@@ -119,8 +119,18 @@ class MotionTests(unittest.TestCase):
         for phase in (3, 6):
             self.stage(phase)
             before, after = self.moving(1200)
-            self.assertLessEqual(max(self.displacement(before, after)), 8.1,
-                                 'A leaf must remain in a small local motion envelope')
+            # Measure the actual envelope against the canonical layout,
+            # not merely the distance between two nearby animation frames.
+            control = self.page.locator('#toggle-tree-motion')
+            control.click()
+            self.motion('disabled')
+            canonical = self.positions()
+            for sample in (before, after):
+                self.assertLessEqual(max(self.displacement(canonical, sample)), 6.05,
+                                     'Each leaf must stay within 6 px of its canonical position')
+            control.click()
+            self.page.mouse.move(1435, 120)
+            self.motion('running')
             # Translation or rigid rotation preserves every pair distance.
             # Independent branch motion changes distances within each tree.
             for program in ('OW', 'ODSP'):

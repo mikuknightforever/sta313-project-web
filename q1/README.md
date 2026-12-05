@@ -69,7 +69,10 @@ stage change. Its color identifies the program, not whether a change is good.
 Pinned comparisons stay fixed in the ledger while another point is inspected.
 
 Ambient tree motion uses slow, bounded drift: small movements at junctions and
-slightly larger, partly independent movements at quarter leaves. This motion is
+slightly larger, partly independent movements at quarter leaves. Structural
+junctions drift within 2 px and leaves within 6 px. Tree leaves are 11 px across
+(13 px when selected); stronger trunks and finer twigs keep the hierarchy visible.
+The scatter returns to its smaller markers. This motion is
 decorative, not a change in the observations. Numerical radial stages move leaves
 tangentially while preserving their exact value radius and the zero-to-value
 segment; the final scatter stays static. Hover, keyboard focus, or pinning pauses
