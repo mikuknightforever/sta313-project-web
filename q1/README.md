@@ -9,15 +9,27 @@ This chapter combines the user-selected designs:
   either chart, or focus it and use Left/Right, Home or End, to inspect any of
   the 36 quarters. Compact layouts advance the same beats while the date moves
   through the visible viewport, rather than relying on the horizontal cards.
-- Figure 2: the accepted `q1-radial-story` continuous temporal tree, numerical
+  Wide layouts fade between complete chart/readout snapshots; compact layouts
+  update the exact quarter immediately and finish a brief emphasis animation
+  while the date is still in view. Releasing the wheel does not stop either
+  transition halfway.
+- Figure 2: the accepted `q1-radial-story` temporal tree, numerical
   radial encoding, four-quarter divergence sequence, regrouping by change
   direction, and final shared scatter axes. The same 64 program-quarter
   nodes persist throughout; regrouping does not add observations. A left-hand
   stage wheel follows the scrolling narrative, centering the active stage with
   the same sliding, tilt and fade treatment as Q3. The horizontal stage bar
-  and bottom progress slider are removed.
+  and bottom progress slider are removed. Scrolling triggers timed transitions
+  between finished scenes; releasing the wheel never leaves the tree midway
+  through a morph. The four divergence quarters each have a complete highlight.
 - Figure 3: the cinematic income/MBM columns, showing 2020 and 2024 as separate
-  Toronto model-household snapshots. The default is 2024.
+  Toronto model-household snapshots. It starts at 2020 and alternates with 2024
+  after five seconds of reading time per year, fading between complete snapshots.
+  Playback starts only when the plot is visible and pauses outside the viewport,
+  in an inactive chapter/tab, or with reduced motion enabled. Selecting a year
+  pauses the cycle for inspection; leaving and revisiting the plot resumes it
+  after a fresh reading interval once focus leaves its controls. Keyboard focus
+  also pauses playback.
 
 All three read one `data.js` snapshot. The chapter uses warm-white `#FFFAF8`
 surfaces and blush `#F8E6E3` navigation, including the outer Q1 reader header.
@@ -75,9 +87,14 @@ controller, and a dedicated SVG renderer. Figure 2 uses the chapter window's
 scroll position; it is not placed in another iframe. Compact or short viewports
 use the left-hand stage wheel. Click a stage, scroll over the wheel, or focus
 a stage and use Up/Down, Home or End. Stage order has two ends even though
-the visual wheel wraps. Scrolling elsewhere on the desktop still follows the
-continuous narrative, including the longer By direction hold. Reduced motion
-snaps to complete states.
+the visual wheel wraps. Scrolling elsewhere on the desktop selects the next
+completed scene, including the longer By direction hold. Layout transitions
+finish in 820 ms; the four quarterly highlights take 480 ms each. If reading
+continues during a transition, only the latest requested scene is retained:
+the current transition finishes and briefly holds before advancing. Upward
+scrolling reverses the sequence. Page scrolling stays native, so chapter entry
+and exit keep their existing behavior. Reduced motion selects complete states
+immediately, including each of the four quarterly highlights.
 
 Figure 2's fixed data panel follows the narrated quarter and compares both
 programs' current cases, cases four quarters earlier, absolute change and YoY,
@@ -108,7 +125,8 @@ junctions drift within 2.5 px and leaves within 8 px. Tree leaves are 14 px acro
 The scatter returns to its smaller markers. This motion is
 decorative, not a change in the observations. Numerical radial stages move leaves
 tangentially while preserving their exact value radius and the zero-to-value
-segment; the final scatter stays static. Hover, keyboard focus, or pinning pauses
+segment. These baseline-ring stages use 30% more angular sway; time and direction
+trees retain their existing amplitude. The final scatter stays static. Hover, keyboard focus, or pinning pauses
 the motion for inspection. There is no separate motion toggle. Reduced-motion
 preferences disable ambient movement and restore the canonical geometry; animation
 does not run while the chart, browser tab, or embedded chapter is inactive.

@@ -7,6 +7,7 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const desktop = matchMedia('(min-width: 1000px) and (min-height: 740px)');
   const LAST = 7;
+  const STOPS = [0,1,2,3,4,4.25,4.5,4.75,5,6,7];
   const FOUR = ['2020 Q2','2020 Q3','2020 Q4','2021 Q1'];
   const clamp = value => Math.max(0, Math.min(LAST, value));
   const signed = value => (Math.abs(value) <= 1e-8 ? '' : value > 0 ? '+' : '−') + Math.abs(value).toFixed(1);
@@ -25,6 +26,8 @@
   ];
   const state = {progress:clamp(Number(root.dataset.startProgress) || 0),quarter:'2020 Q2',pinned:false};
   let mode = '', frame = 0, animation = 0, lastPhase = -1, announce = false;
+  let targetProgress = 0, queuedTarget = null, holdTimer = 0;
+  let navigationFrame = 0, navigating = false, scrollTarget = 0;
   let motionVisible=false;
   let chapterActive=!window.ChapterBridge?.embedded || window.ChapterBridge.active;
   let inspection = null;
@@ -84,7 +87,7 @@
     return position >= 3 ? rows.map(row=>row.quarter) : position >= 2 ? FOUR : ['2020 Q2'];
   }
   function automaticQuarter(position) {
-    return position > 4 && position <= 5 ? FOUR[Math.min(3,Math.floor((position-4)*4))] : '2020 Q2';
+    return position > 4 && position <= 5 ? FOUR[Math.max(0,Math.min(3,Math.ceil((position-4)*4)-1))] : '2020 Q2';
   }
   function restore(snapshot) {
     const value = snapshot?.privateContent || snapshot;
@@ -98,6 +101,7 @@
     if (typeof value.pinned === 'boolean') state.pinned = value.pinned;
   }
   restore(window.openai?.widgetState);
+  state.progress = targetProgress = scrollTarget = nearestStop(state.progress);
   function remember() {
     if (window.openai?.setWidgetState) window.openai.setWidgetState({modelContent:{view:'q1-radial-story',stage:chapters[Number(root.dataset.phase) || 0].title,quarter:root.dataset.quarter || state.quarter},privateContent:{view:'q1-radial-story',version:4,...state}}).catch(() => {});
   }
@@ -125,15 +129,15 @@
     const allowed=!reduced.matches;
     const pointFocused=document.activeElement?.matches?.('.story-dot-hit') && $('#story-viz').contains(document.activeElement);
     view.setMotion({enabled:allowed && motionVisible && chapterActive && !document.hidden,
-      paused:state.pinned || Boolean(inspection) || Boolean(tooltipPoint) || Boolean(pointFocused)});
+      paused:state.pinned || Boolean(inspection) || Boolean(tooltipPoint) || Boolean(pointFocused) || Boolean(animation)});
 
   }
   function schedule() { if (!frame) frame = requestAnimationFrame(() => { frame = 0; render(); }); }
-  function renderedProgress() { return reduced.matches ? Math.round(state.progress) : state.progress; }
+  function renderedProgress() { return state.progress; }
   function render() {
     const position = renderedProgress();
     const focusing = position > 4.001 && position <= 5;
-    const focusIndex = Math.max(0,Math.min(3,Math.floor((position - 4) * 4)));
+    const focusIndex = Math.max(0,Math.min(3,Math.ceil((position - 4) * 4) - 1));
     const phase = focusing ? 5 : Math.round(position), chapter = chapters[phase];
     const available=visibleQuarters(position);
     if (state.pinned && !available.includes(state.quarter)) state.pinned=false;
@@ -191,7 +195,7 @@
     }
     if (phase !== lastPhase && mode === 'manual') $('#scene-announcement').textContent = chapter.title + ' ' + chapter.copy;
     lastPhase = phase;
-    Object.assign(root.dataset,{progress:state.progress.toFixed(4),renderProgress:position.toFixed(4),phase:String(phase),quarter,selectionSource:source,focusQuarter:focusing ? FOUR[focusIndex] : '',focusIndex:focusing ? String(focusIndex) : '',pinned:String(state.pinned),reduced:String(reduced.matches)});
+    Object.assign(root.dataset,{transition:animation ? 'moving' : holdTimer ? 'holding' : 'settled',targetProgress:String(queuedTarget ?? targetProgress),progress:state.progress.toFixed(4),renderProgress:position.toFixed(4),phase:String(phase),quarter,selectionSource:source,focusQuarter:focusing ? FOUR[focusIndex] : '',focusIndex:focusing ? String(focusIndex) : '',pinned:String(state.pinned),reduced:String(reduced.matches)});
   }
   function syncPhaseWheel(phase) {
     const buttons = $$('.phase-nav button[data-phase]');
@@ -236,47 +240,99 @@
         break;
       }
     }
-    // Document scrolling lands on whole pixels. Treat subpixel keyframe
-    // differences as the keyframe so its labels and numeric mode agree.
-    if (Math.abs(value - Math.round(value)) < .001) value = Math.round(value);
-    if (Math.abs(state.progress-clamp(value))>.001) { inspection=null; hideTooltip(); }
-    state.progress = clamp(value);
+    // Scroll chooses a finished scene; elapsed time owns the visual transition.
+    // Hysteresis keeps small trackpad reversals from flickering across a boundary.
+    if (navigating) return;
+    const upper=STOPS.findIndex(stop=>stop>=value);
+    if (upper<=0) scrollTarget=upper===0 ? 0 : LAST;
+    else {
+      const low=STOPS[upper-1], high=STOPS[upper];
+      const threshold=scrollTarget===low ? .56 : scrollTarget===high ? .44 : .5;
+      scrollTarget=(value-low)/(high-low)>=threshold ? high : low;
+    }
+    transitionTo(scrollTarget);
+  }
+  function nearestStop(value) {
+    return STOPS.reduce((best,stop)=>Math.abs(stop-value)<=Math.abs(best-value) ? stop : best,0);
+  }
+  function settleTransition(value=queuedTarget ?? targetProgress) {
+    cancelAnimationFrame(animation); animation=0;
+    clearTimeout(holdTimer); holdTimer=0;
+    queuedTarget=null;
+    state.progress=targetProgress=nearestStop(value);
     schedule();
   }
+  function transitionTo(value, smooth=true) {
+    value=nearestStop(clamp(value));
+    if (!smooth || reduced.matches || !chapterActive || document.hidden || !motionVisible) {
+      settleTransition(value); return;
+    }
+    if (animation || holdTimer) {
+      // Retain only the latest intent, never a backlog of wheel events.
+      queuedTarget=value===targetProgress ? null : value;
+      return;
+    }
+    if (state.progress===value) { targetProgress=value; return; }
+    targetProgress=value;
+    inspection=null; hideTooltip();
+    const from=state.progress, start=performance.now();
+    const duration=from>=4 && from<=5 && value>=4 && value<=5 ? 480 : 820;
+    const tick=now=>{
+      const t=Math.min(1,(now-start)/duration), eased=t*t*(3-2*t);
+      state.progress=from+(value-from)*eased;
+      if (t<1) animation=requestAnimationFrame(tick);
+      else {
+        animation=0;
+        state.progress=value; // Exact endpoints, including the four quarter holds.
+        if (queuedTarget!==null && queuedTarget!==value) {
+          holdTimer=setTimeout(()=>{
+            holdTimer=0;
+            const next=queuedTarget; queuedTarget=null;
+            if (next!==null) transitionTo(next);
+            else schedule();
+          },220);
+        }
+        remember();
+      }
+      schedule();
+    };
+    animation=requestAnimationFrame(tick);
+    schedule();
+  }
+  function cancelNavigation() {
+    cancelAnimationFrame(navigationFrame); navigationFrame=0; navigating=false;
+  }
   function go(value, smooth = true) {
-    value = clamp(value);
-    inspection=null;
-    hideTooltip();
-    cancelAnimationFrame(animation); animation = 0;
-    if (mode === 'scroll') {
-      const points=scrollStops();
-      const upper=points.findIndex(point=>point.progress>=value);
+    value=nearestStop(clamp(value));
+    cancelNavigation();
+    scrollTarget=value;
+    inspection=null; hideTooltip();
+    if (mode==='scroll') {
+      const points=scrollStops(), upper=points.findIndex(point=>point.progress>=value);
       let top=points[0].y;
       if (value===6) top=anchors()[6];
       else if (upper>0) {
         const start=points[upper-1],end=points[upper];
         top=start.y+(end.y-start.y)*(value-start.progress)/(end.progress-start.progress);
       }
+      navigating=true;
       scrollTo({top,behavior:smooth && !reduced.matches ? 'smooth' : 'instant'});
-      if (!smooth || reduced.matches) { state.progress=value; schedule(); }
-    } else if (!smooth || reduced.matches) { state.progress=value; schedule(); }
-    else {
-      const from = state.progress, start = performance.now();
-      const tick = now => {
-        const t = Math.min(1,(now-start)/650), eased = t*t*(3-2*t);
-        state.progress = from + (value-from)*eased; schedule();
-        if (t < 1) animation = requestAnimationFrame(tick);
-        else { animation=0; remember(); }
+      const started=performance.now();
+      const watch=()=>{
+        if (Math.abs(scrollY-top)<2 || performance.now()-started>1500) {
+          navigating=false; navigationFrame=0; readScroll();
+        } else navigationFrame=requestAnimationFrame(watch);
       };
-      animation = requestAnimationFrame(tick);
+      navigationFrame=requestAnimationFrame(watch);
     }
+    transitionTo(value,smooth);
   }
   function setMode() {
     const next = root.dataset.inline === 'true' || !desktop.matches ? 'manual' : 'scroll';
     const previous = mode;
     mode = next; root.dataset.mode = mode;
-    $('#reading-cue').textContent = mode === 'scroll' ? 'Scroll down to unfold the relationship; scroll up to rewind.' : 'Choose a stage on the left to unfold the relationship.';
-    if (previous && previous !== next && next === 'scroll') go(state.progress,false);
+    $('#reading-cue').textContent = mode === 'scroll' ? 'Scroll to trigger the next scene; each transition finishes before the chart settles.' : 'Choose a stage on the left to unfold the relationship.';
+    if (previous && previous !== next) { settleTransition(); cancelNavigation(); if (next === 'scroll') go(targetProgress,false); }
     else if (mode === 'scroll') readScroll();
     schedule();
   }
@@ -342,23 +398,41 @@
     if (!event.target.closest('#point-tooltip,.story-dot-hit')) hideTooltip();
   });
   window.addEventListener('scroll',()=>{hideTooltip();readScroll();},{passive:true});
+  // A genuine reading gesture can interrupt a navigation scroll, but never
+  // freezes the graphic halfway through its own timed transition.
+  const resumeReading=event=>{
+    if (event.defaultPrevented || event.ctrlKey || event.shiftKey ||
+        event.target.closest?.('input,select,textarea,[contenteditable="true"],.phase-nav') ||
+        (event.type==='wheel' && (!event.deltaY || Math.abs(event.deltaX)>Math.abs(event.deltaY)))) return;
+    if (navigating) {
+      cancelNavigation(); requestAnimationFrame(readScroll);
+    }
+  };
+  // Observe before the embedded chapter bridge consumes ordinary reading
+  // wheels. This listener only releases our navigation lock; it never captures
+  // scrolling or prevents the bridge from handling the chapter boundaries.
+  window.addEventListener('wheel',resumeReading,{capture:true,passive:true});
+  window.addEventListener('touchstart',resumeReading,{passive:true});
+  window.addEventListener('keydown',event=>{
+    if (['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' '].includes(event.key)) resumeReading(event);
+  });
   desktop.addEventListener('change',setMode);
-  reduced.addEventListener('change',()=>{cancelAnimationFrame(animation);animation=0;schedule();});
-  window.addEventListener('resize',()=>{readScroll();schedule();});
-  document.addEventListener('visibilitychange',syncMotion);
-  window.addEventListener('pagehide',()=>{motionVisible=false;syncMotion();});
+  reduced.addEventListener('change',()=>{if (reduced.matches) settleTransition();schedule();});
+  window.addEventListener('resize',schedule);
+  document.addEventListener('visibilitychange',()=>{if (document.hidden) settleTransition();syncMotion();});
+  window.addEventListener('pagehide',()=>{motionVisible=false;settleTransition();cancelNavigation();syncMotion();});
   window.addEventListener('pageshow',()=>{
     const box=$('#story-viz').getBoundingClientRect();
     motionVisible=box.bottom>0 && box.top<innerHeight;syncMotion();
   });
-  window.ChapterBridge?.onActiveChange(active=>{chapterActive=active;syncMotion();});
+  window.ChapterBridge?.onActiveChange(active=>{chapterActive=active;if(!active){settleTransition();cancelNavigation();}syncMotion();});
   const motionObserver=new IntersectionObserver(entries=>{
-    motionVisible=entries.some(entry=>entry.isIntersecting);syncMotion();
+    motionVisible=entries.some(entry=>entry.isIntersecting);if(!motionVisible)settleTransition();syncMotion();
   });
   motionObserver.observe($('#story-viz'));
-  window.addEventListener('openai:set_globals',event=>{if(event.detail?.globals?.widgetState){restore(event.detail.globals.widgetState);if(mode==='manual')schedule();}});
+  window.addEventListener('openai:set_globals',event=>{if(event.detail?.globals?.widgetState){restore(event.detail.globals.widgetState);settleTransition(state.progress);scrollTarget=targetProgress;if(mode==='manual')schedule();}});
   let size='';const observer=new ResizeObserver(()=>{const b=$('#story-viz').getBoundingClientRect(),next=b.width+':'+b.height;if(next!==size){size=next;schedule();}});observer.observe($('#story-viz'));
   setMode();render();root.dataset.ready='true';
   // Label widths can change after font loading even when the SVG size does not.
-  document.fonts?.ready.then(()=>{readScroll();schedule();});
+  document.fonts?.ready.then(schedule);
 })();
