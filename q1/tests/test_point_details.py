@@ -126,12 +126,12 @@ class PointDetailsTests(unittest.TestCase):
         self.page.locator('#q1-tree-story[data-ready="true"]').wait_for()
 
     def progress(self, value):
-        self.page.wait_for_function("""v=>Math.abs(
-          Number(document.querySelector('#story-viz').dataset.progress)-v)<.005""", arg=value)
+        self.page.wait_for_function("""v=>document.querySelector('#q1-tree-story').dataset.transition==='settled'
+          && Number(document.querySelector('#story-viz').dataset.progress)===v""", arg=value)
 
     def stage(self, value):
-        # Whole phases use navigation; fractional phases exercise the actual
-        # document position between measured story anchors.
+        # Whole phases use navigation. Fractional 4..5 values are completed
+        # quarter highlights triggered by measured document positions.
         if float(value).is_integer():
             self.page.locator(f'#q1-tree-story .phase-nav button[data-phase="{int(value)}"]').click()
         else:
@@ -237,7 +237,7 @@ class PointDetailsTests(unittest.TestCase):
         self.open()
         self.page.evaluate("window.__detailTestNodes=[...document.querySelectorAll('#story-viz .story-dot')]")
         for index, quarter in enumerate(FOUR):
-            self.stage(4 + (index + .5) / 4)
+            self.stage(4 + (index + 1) / 4)
             self.selected(quarter, 'story')
             self.detail_values(quarter)
             self.same_nodes()
@@ -405,14 +405,48 @@ class PointDetailsTests(unittest.TestCase):
         self.open()
         self.page.mouse.move(1, 1)
         self.page.evaluate("window.__detailTestNodes=[...document.querySelectorAll('#story-viz .story-dot')]")
-        for progress in (5, 5.25, 5.5, 5.75, 6):
-            self.stage(progress)
-            self.same_nodes()
+        self.stage(5)
+        snapshot = """()=>({
+          progress:Number(document.querySelector('#story-viz').dataset.progress),
+          sameNodes:[...document.querySelectorAll('#story-viz .story-dot')]
+            .every((node,index)=>node===window.__detailTestNodes[index]),
+          programs:Object.fromEntries(['OW','ODSP'].map(program=>[program,{
+            points:[...document.querySelectorAll('.story-dot[data-program="'+program+'"]')]
+              .map(n=>({quarter:n.dataset.quarter,focused:n.dataset.focused==='true',opacity:Number(n.getAttribute('opacity'))})),
+            halos:[...document.querySelectorAll('.story-focus-halo[data-program="'+program+'"]')]
+              .map(n=>({quarter:n.dataset.quarter,opacity:Number(n.getAttribute('opacity'))}))
+          }]))
+        })"""
+        samples=[self.page.evaluate(snapshot)]
+        # Capture DOM evidence on animation frames while the real navigation
+        # transition plays; intermediate states can no longer be parked by scroll.
+        self.page.evaluate("""()=>{
+          const snapshot=SNAPSHOT, targets=[5.25,5.5,5.75], samples=[];
+          window.__qaCohortFrames=new Promise(resolve=>{
+            const started=performance.now();
+            function tick(){
+              const p=Number(document.querySelector('#story-viz').dataset.progress);
+              if(targets.length&&p>=targets[0]&&p<6){samples.push(snapshot());targets.shift();}
+              if(!targets.length)resolve({samples});
+              else if(performance.now()-started>4000)resolve({samples,error:'Missing timed morph samples'});
+              else requestAnimationFrame(tick);
+            }
+            requestAnimationFrame(tick);
+          });
+        }""".replace('SNAPSHOT',snapshot))
+        self.page.locator('#q1-tree-story .phase-nav button[data-phase="6"]').click()
+        moving=self.page.evaluate('window.__qaCohortFrames')
+        self.assertNotIn('error',moving,moving)
+        self.assertEqual(len(moving['samples']),3)
+        samples.extend(moving['samples'])
+        self.progress(6)
+        samples.append(self.page.evaluate(snapshot))
+        for sample in samples:
+            progress=sample['progress']
+            self.assertTrue(sample['sameNodes'])
             for program in ('OW', 'ODSP'):
-                points = self.page.locator(f'.story-dot[data-program="{program}"]')
-                evidence = points.evaluate_all("""nodes=>nodes.map(n=>({
-                    quarter:n.dataset.quarter,focused:n.dataset.focused==='true',
-                    opacity:Number(n.getAttribute('opacity'))}))""")
+                evidence = sample['programs'][program]['points']
+                self.assertEqual(len(evidence),32)
                 focus = [point for point in evidence if point['focused']]
                 context = [point for point in evidence if not point['focused']]
                 self.assertEqual({point['quarter'] for point in focus}, set(FOUR),
@@ -420,10 +454,9 @@ class PointDetailsTests(unittest.TestCase):
                 self.assertEqual(len(context), 28)
                 self.assertGreater(min(point['opacity'] for point in focus),
                                    max(point['opacity'] for point in context))
+                halos={halo['quarter']:halo['opacity'] for halo in sample['programs'][program]['halos']}
                 for quarter in FOUR:
-                    halo = self.page.locator(
-                        f'.story-focus-halo[data-program="{program}"][data-quarter="{quarter}"]')
-                    self.assertGreater(float(halo.get_attribute('opacity')), .9)
+                    self.assertGreater(halos[quarter], .9)
         self.assertEqual(self.page.locator('#story-viz').get_attribute('data-interactive'), 'true')
         self.assertEqual(self.page.locator('.story-dot-hit[data-visible="true"]').count(), 64)
         for program in ('OW', 'ODSP'):

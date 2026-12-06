@@ -290,6 +290,7 @@ class IntegrationTests(unittest.TestCase):
         self.page.set_viewport_size({'width':850,'height':1000})
         self.open()
         frame = self.q1()
+        self.assertEqual(frame.locator('#q1-adequacy button[data-year="2020"]').get_attribute('aria-pressed'),'true')
         self.select_trend_quarter(frame, '2021 Q3')
         self.text(frame,'#ow-index-change','−24.0%')
         self.text(frame,'#odsp-index-change','−1.7%')
@@ -303,7 +304,6 @@ class IntegrationTests(unittest.TestCase):
         self.text(frame,'#read-u','−2.8')
         self.text(frame,'#read-ow','−16.0%')
         self.text(frame,'#read-odsp','−1.9%')
-        self.assertEqual(frame.locator('#q1-adequacy button[data-year="2024"]').get_attribute('aria-pressed'),'true')
         annual = frame.locator('#q1-adequacy')
         annual.scroll_into_view_if_needed()
         values = {}

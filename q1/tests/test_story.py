@@ -73,11 +73,12 @@ class StoryTests(unittest.TestCase):
         self.page.wait_for_function("document.querySelector('#q1-tree-story').dataset.ready==='true'")
 
     def progress(self,value,tolerance=.005):
-        self.page.wait_for_function("([v,t])=>Math.abs(Number(document.querySelector('#story-viz').dataset.progress)-v)<t",arg=[value,tolerance])
+        self.page.wait_for_function("""([v,t])=>document.querySelector('#q1-tree-story').dataset.transition==='settled'
+          && Math.abs(Number(document.querySelector('#story-viz').dataset.progress)-v)<t""",arg=[value,tolerance])
 
     def scroll_progress(self,value,expected=None):
-        # Whole phases use the visible navigation. Intermediate states use
-        # document scroll and the measured story anchors, never a chart API.
+        # Navigation and measured document positions trigger complete states.
+        # Fractional 4..5 stops are complete quarterly highlights, not morphs.
         if float(value).is_integer():
             self.page.locator(f'#q1-tree-story .phase-nav button[data-phase="{int(value)}"]').click()
         else:
@@ -245,18 +246,26 @@ class StoryTests(unittest.TestCase):
                     self.assertEqual(set(actual),FOUR)
             if phase in (0,3,4,5,6):
                 self.page.screenshot(path=str(SHOTS/f'desktop-phase-{phase}.png'))
-        # Actual document scrolling is the animation clock. These
-        # comparisons include geometry, so an opacity-only swap cannot pass.
+        # Intermediate geometry exists only while a triggered transition plays.
+        # These comparisons ensure an opacity-only swap cannot pass, then
+        # verify that every transition completes without further input.
         for value in [.5,1.5,2.5,3.5,5.5,6.5]:
-            self.scroll_progress(value)
-            middle=self.geometry()
             lo=int(value)
+            self.scroll_progress(lo)
+            self.page.locator(f'#q1-tree-story .phase-nav button[data-phase="{lo+1}"]').click()
+            self.page.wait_for_function("""lo=>{
+              const root=document.querySelector('#q1-tree-story'),p=Number(root.dataset.progress);
+              return root.dataset.transition==='moving'&&p>lo+.3&&p<lo+.7;
+            }""",arg=lo)
+            middle=self.geometry()
             for key in ['dots','branches']:
                 self.assertNotEqual(middle[key],snapshots[lo][key])
                 self.assertNotEqual(middle[key],snapshots[lo+1][key])
             self.same_nodes()
             if value in (3.5,5.5):
                 self.page.screenshot(path=str(SHOTS/f'desktop-morph-{value}.png'))
+            self.progress(lo+1,tolerance=.0001)
+            self.assert_geometry_equal(self.geometry(),snapshots[lo+1])
         self.scroll_progress(4.5)
         self.assert_geometry_equal(self.geometry(),snapshots[4])
         # A real navigation click scrolls to a whole-pixel document position;
@@ -381,9 +390,11 @@ class StoryTests(unittest.TestCase):
         fixed=self.geometry()
         self.remember_nodes()
         for index,(quarter,pressure,cases) in enumerate(zip(FOUR_ORDER,['+7.5','+4.9','+4.0','+2.7'],['−3.3%','−10.9%','−14.7%','−20.0%'])):
-            self.scroll_progress(4+(index+.5)/4)
+            self.scroll_progress(4+(index+1)/4)
             self.page.wait_for_function("q=>document.querySelector('#q1-tree-story').dataset.focusQuarter===q",arg=quarter)
-            caption=self.page.locator('#scene-caption').inner_text()
+            # At the fourth completed highlight, the caption summarizes all
+            # four quarters; its active quarter card still shows exact values.
+            caption=self.page.locator('#scene-caption' if index<3 else '#focus-sequence .is-current').inner_text()
             self.assertIn(quarter,caption)
             self.assertIn(pressure,caption)
             self.assertIn(cases,caption)
@@ -392,6 +403,10 @@ class StoryTests(unittest.TestCase):
             highlighted=self.page.locator('.story-dot[data-program="OW"][data-focused="true"]').evaluate_all('nodes=>nodes.map(n=>n.dataset.quarter)')
             self.assertIn(quarter,highlighted)
             self.assertTrue(set(highlighted).issubset(FOUR))
+            self.assertEqual(set(highlighted),set(FOUR_ORDER[:index+1]))
+            self.assertTrue(self.page.locator('.story-dot[data-program="OW"][data-focused="true"]')
+                            .evaluate_all('nodes=>nodes.every(n=>Number(n.dataset.focusIntensity)===1)'),
+                            'A completed quarter stop must finish its highlight')
         self.stage(5)
         self.assert_geometry_equal(self.geometry(),fixed)
         self.counts(32,32)
@@ -432,15 +447,17 @@ class StoryTests(unittest.TestCase):
             self.assertEqual(self.chart().get_attribute('data-interactive'),'true')
             self.assertEqual(self.page.locator('.story-dot-hit[data-visible="true"]').count(),64)
             self.same_nodes()
-        wheel_to(.55)
+        wheel_to(1.1)
         self.page.wait_for_function("()=>{const p=Number(document.querySelector('#story-viz').dataset.progress);return p>6&&p<7}")
         self.assertNotEqual(self.geometry()['dots'],fixed['dots'])
+        self.progress(7,tolerance=.0001)
         wheel_to(.25)
         self.progress(6,tolerance=.0001)
         self.assert_geometry_equal(self.geometry(),fixed)
-        wheel_to(-.55)
+        wheel_to(-1.3)
         self.page.wait_for_function("()=>{const p=Number(document.querySelector('#story-viz').dataset.progress);return p>5&&p<6}")
         self.assertNotEqual(self.geometry()['dots'],fixed['dots'])
+        self.progress(5,tolerance=.0001)
         wheel_to(-.25)
         self.progress(6,tolerance=.0001)
         self.assert_geometry_equal(self.geometry(),fixed)
@@ -450,8 +467,8 @@ class StoryTests(unittest.TestCase):
         # Direct document scroll and navigation must reach the same positions
         # in both directions; phase 6 goes to the middle of its reading interval.
         positions=[]
-        for value in (5.5,6,6.5,6,5.5):
-            self.scroll_progress(value)
+        for value,finished in ((5.3,5),(6,6),(6.7,7),(6,6),(5.3,5)):
+            self.scroll_progress(value,expected=finished)
             self.page.evaluate('()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))')
             positions.append(self.page.evaluate('scrollY'))
             if value==6:

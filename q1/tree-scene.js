@@ -243,7 +243,9 @@
           // More visible drift, still bounded locally around each observation.
           const freeOffset = scale(combinedOffset, Math.min(1, 8 / (Math.hypot(combinedOffset.x, combinedOffset.y) || 1)));
           const radius = Math.hypot(location.x - center.x, location.y - center.y);
-          const angle = clamp((noise(seed, motionClock) * 3.6 + noise(binding.parentSeed, motionClock)) * strength / Math.max(radius, 1), -.045, .045);
+          // Increase only the baseline-ring sway by 30%; rotating both ends
+          // preserves the radius and length that encode each quarter's value.
+          const angle = 1.3 * clamp((noise(seed, motionClock) * 3.6 + noise(binding.parentSeed, motionClock)) * strength / Math.max(radius, 1), -.045, .045);
           const rotate = point => {
             const x = point.x - center.x, y = point.y - center.y;
             return { x: center.x + x * Math.cos(angle) - y * Math.sin(angle),

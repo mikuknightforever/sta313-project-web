@@ -809,16 +809,16 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <section class="scene enough-scene" id="enough" aria-labelledby="enough-title">
     <div class="scene-heading">
       <div><p class="eyebrow">The distance to enough</p><h2 id="enough-title">Receiving support.<br> <em>Still below the line.</em></h2></div>
-      <div class="annual-controls"><span>Toronto · single-adult examples</span><div class="segmented year-control" role="group" aria-label="Select an annual household scenario"><button type="button" data-year="2020" aria-pressed="false">2020</button><button type="button" data-year="2024" aria-pressed="true">2024</button></div></div>
+      <div class="annual-controls"><span>Toronto · single-adult examples</span><div class="segmented year-control" role="group" aria-label="Select a year to pause automatic switching"><button type="button" data-year="2020" aria-pressed="true" aria-label="Show 2020 and pause automatic switching">2020</button><button type="button" data-year="2024" aria-pressed="false" aria-label="Show 2024 and pause automatic switching">2024</button></div></div>
     </div>
     <div class="adequacy-layout">
       <div class="adequacy-context">
         <p class="section-description">How far does a year of welfare income go toward basic needs?</p>
-        <div class="benchmark-value"><span id="benchmark-year">2024 annual benchmark</span><strong id="benchmark-amount">$29,329</strong><small>CAD · Toronto · 2018-base MBM</small></div>
+        <div class="benchmark-value"><span id="benchmark-year">2020 annual benchmark</span><strong id="benchmark-amount">$24,722</strong><small>CAD · Toronto · 2018-base MBM</small></div>
         <ul class="adequacy-key" aria-label="How to read the chart"><li><i class="key-full"></i>Full bar: Toronto poverty line (MBM)</li><li><i class="key-income"></i>Colour: welfare income</li><li><i class="key-gap"></i>Hatched: income gap</li></ul>
         <p class="scope-note">Model single adults on assistance all year, with no earnings, renting privately.</p>
       </div>
-      <div class="adequacy-visual"><div class="chart-wrap adequacy-wrap"><svg id="adequacy-chart" class="main-chart" role="img" aria-label="Annual total welfare income compared with the Toronto poverty threshold"></svg></div><div class="income-readout" id="income-readout" aria-live="polite" aria-atomic="true"></div></div>
+      <div class="adequacy-visual"><div class="chart-wrap adequacy-wrap"><svg id="adequacy-chart" class="main-chart" role="img" aria-label="Annual total welfare income compared with the Toronto poverty threshold"></svg></div><div class="income-readout" id="income-readout"></div></div>
     </div>
     <div class="enough-footnotes"><p>Welfare income includes other transfers and tax credits. The benchmark adds no disability costs.</p><p id="annual-vintage">2020 and 2024 are separate snapshots, not a trend.</p></div>
     <details class="annual-details"><summary>View annual data and definitions</summary><p>Amounts are in Canadian dollars per year. The 2020 snapshot uses the report’s estimated threshold and includes a one-time GST/HST top-up. The 2024 snapshot uses that report’s published 2018-base MBM. Each retains its own report vintage; they are not a harmonized time series. These ratios do not measure how many people receive help or rank program performance.</p><div class="table-scroll" role="region" aria-label="Annual household scenario data table" tabindex="0"><table><caption>Toronto single-adult model households · Two separate annual snapshots</caption><thead><tr><th scope="col">Year</th><th scope="col">Program</th><th scope="col">Total welfare income</th><th scope="col">MBM benchmark</th><th scope="col">Share of benchmark</th><th scope="col">Income gap</th></tr></thead><tbody id="annual-table"></tbody></table></div><p class="annual-sources">Sources: <a href="https://maytree.com/wp-content/uploads/Welfare_in_Canada_2020.pdf" target="_blank" rel="noopener">Maytree · Welfare in Canada 2020</a>; <a href="https://maytree.com/wp-content/uploads/Welfare_in_Canada_2024.pdf" target="_blank" rel="noopener">2024 report</a>.</p></details>
@@ -2075,8 +2075,13 @@ window.Q1_DATA = {
     const $ = selector => root.querySelector(selector);
     const $$ = selector => [...root.querySelectorAll(selector)];
     const state = { quarter: '2019 Q4', focus: 'all' };
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const stages = $$('.story-step');
+    const visual = $$('.trend-readout, #trend-chart, .pressure-title, #pressure-chart');
     const format = value => (Math.abs(value) <= 1e-8 ? '' : value > 0 ? '+' : '−') + Math.abs(value).toFixed(1);
     let pendingDraw = 0, scrollFrame = 0, manualUntil = 0, lastObservedStep = -1;
+    let chapterActive = !window.ChapterBridge?.embedded || window.ChapterBridge.active;
+    let pageActive = true, transition = 0, activeStep = null, queuedStep = null, animations = [];
     function render() {
       const row = rows.find(item => item.quarter === state.quarter);
       $('#trend-date').textContent = row.quarter;
@@ -2092,16 +2097,90 @@ window.Q1_DATA = {
     }
     function setQuarter(quarter) {
       if (!rows.some(row => row.quarter === quarter)) return;
+      // Exact-value inspection always takes effect immediately, including
+      // while a narrative handoff is playing or another beat is queued.
+      cancelTransition();
       state.quarter = quarter; manualUntil = performance.now() + 1200; render();
     }
-    function applyStep(index, manual = false) {
-      const steps = $$('.story-step');
-      state.focus = steps[index].dataset.stage;
-      state.quarter = steps[index].dataset.quarter;
-      steps.forEach((step, i) => step.classList.toggle('is-active', i === index));
+    function commitStep(index) {
+      state.focus = stages[index].dataset.stage;
+      state.quarter = stages[index].dataset.quarter;
+      stages.forEach((step, i) => step.classList.toggle('is-active', i === index));
       $$('button[data-story]').forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
-      if (manual) { lastObservedStep = index; manualUntil = performance.now() + 1200; }
       render();
+    }
+    function clearAnimations() {
+      animations.forEach(animation => animation.cancel());
+      animations = [];
+    }
+    function cancelTransition(settle = false) {
+      const latest = queuedStep ?? activeStep;
+      transition++;
+      clearAnimations();
+      activeStep = queuedStep = null;
+      if (settle && latest !== null) commitStep(latest);
+    }
+    function canAnimate() {
+      return chapterActive && pageActive && !document.hidden && !reduced.matches
+        && visual.every(node => typeof node.animate === 'function')
+        && visual.some(node => { const box = node.getBoundingClientRect(); return box.bottom > 0 && box.top < innerHeight; });
+    }
+    function fade(from, to, duration) {
+      clearAnimations();
+      animations = visual.map(node => node.animate([{ opacity: from }, { opacity: to }],
+        { duration, easing: 'ease-in-out', fill: 'both' }));
+      return Promise.allSettled(animations.map(animation => animation.finished));
+    }
+    async function transitionTo(index) {
+      const current = ++transition;
+      activeStep = index;
+      // Both charts and their readouts change together at zero opacity.
+      // Only complete observations are rendered, never interpolated values.
+      await fade(1, 0, 180);
+      if (current !== transition) return;
+      commitStep(index);
+      await fade(0, 1, 360);
+      if (current !== transition) return;
+      clearAnimations();
+      activeStep = null;
+      const next = queuedStep;
+      queuedStep = null;
+      if (next !== null) applyStep(next);
+    }
+    async function settleCompactStep(index) {
+      // Compact reading beats are close together and the date is not sticky.
+      // Keep each exact quarter visible immediately, then finish its emphasis
+      // independently of further scrolling instead of queueing an unseen date.
+      const opacity = activeStep === null ? .55
+        : Math.max(.55, Number(getComputedStyle(visual[0]).opacity));
+      cancelTransition();
+      const current = ++transition;
+      activeStep = index;
+      commitStep(index);
+      await fade(opacity, 1, 300);
+      if (current !== transition) return;
+      clearAnimations();
+      activeStep = null;
+    }
+    function applyStep(index, manual = false) {
+      if (manual) { lastObservedStep = index; manualUntil = performance.now() + 1200; }
+      if (!canAnimate()) { cancelTransition(); commitStep(index); return; }
+      if (!wide.matches) {
+        if (activeStep === null && state.quarter === stages[index].dataset.quarter && state.focus === stages[index].dataset.stage) return;
+        settleCompactStep(index);
+        return;
+      }
+      if (activeStep !== null) {
+        // Finish the current handoff even if scrolling stops; retain only
+        // the latest requested beat when input arrives during the animation.
+        queuedStep = index === activeStep ? null : index;
+        return;
+      }
+      if (state.quarter === stages[index].dataset.quarter && state.focus === stages[index].dataset.stage) return;
+      transitionTo(index);
+    }
+    function syncTransition() {
+      if (!chapterActive || !pageActive || document.hidden || reduced.matches) cancelTransition(true);
     }
     $$('button[data-story]').forEach(button => button.addEventListener('click', () => applyStep(Number(button.dataset.story), true)));
     const wide = matchMedia('(min-width:801px) and (min-height:721px)');
@@ -2130,8 +2209,13 @@ window.Q1_DATA = {
       cancelAnimationFrame(pendingDraw); pendingDraw = requestAnimationFrame(render);
     });
     observer.observe($('#trend-chart')); observer.observe($('#pressure-chart'));
-    applyStep(0);
+    commitStep(0);
     scheduleScroll();
+    window.ChapterBridge?.onActiveChange(active => { chapterActive = active; syncTransition(); });
+    document.addEventListener('visibilitychange', syncTransition);
+    window.addEventListener('pagehide', () => { pageActive = false; syncTransition(); });
+    window.addEventListener('pageshow', () => { pageActive = true; syncTransition(); });
+    reduced.addEventListener('change', syncTransition);
     // Loaded typefaces can reflow the story without resizing either SVG.
     document.fonts?.ready.then(() => { render(); scheduleScroll(); });
     root.dataset.ready = 'true';
@@ -2385,7 +2469,9 @@ window.Q1_DATA = {
           // More visible drift, still bounded locally around each observation.
           const freeOffset = scale(combinedOffset, Math.min(1, 8 / (Math.hypot(combinedOffset.x, combinedOffset.y) || 1)));
           const radius = Math.hypot(location.x - center.x, location.y - center.y);
-          const angle = clamp((noise(seed, motionClock) * 3.6 + noise(binding.parentSeed, motionClock)) * strength / Math.max(radius, 1), -.045, .045);
+          // Increase only the baseline-ring sway by 30%; rotating both ends
+          // preserves the radius and length that encode each quarter's value.
+          const angle = 1.3 * clamp((noise(seed, motionClock) * 3.6 + noise(binding.parentSeed, motionClock)) * strength / Math.max(radius, 1), -.045, .045);
           const rotate = point => {
             const x = point.x - center.x, y = point.y - center.y;
             return { x: center.x + x * Math.cos(angle) - y * Math.sin(angle),
@@ -2712,6 +2798,7 @@ window.Q1_DATA = {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const desktop = matchMedia('(min-width: 1000px) and (min-height: 740px)');
   const LAST = 7;
+  const STOPS = [0,1,2,3,4,4.25,4.5,4.75,5,6,7];
   const FOUR = ['2020 Q2','2020 Q3','2020 Q4','2021 Q1'];
   const clamp = value => Math.max(0, Math.min(LAST, value));
   const signed = value => (Math.abs(value) <= 1e-8 ? '' : value > 0 ? '+' : '−') + Math.abs(value).toFixed(1);
@@ -2730,6 +2817,8 @@ window.Q1_DATA = {
   ];
   const state = {progress:clamp(Number(root.dataset.startProgress) || 0),quarter:'2020 Q2',pinned:false};
   let mode = '', frame = 0, animation = 0, lastPhase = -1, announce = false;
+  let targetProgress = 0, queuedTarget = null, holdTimer = 0;
+  let navigationFrame = 0, navigating = false, scrollTarget = 0;
   let motionVisible=false;
   let chapterActive=!window.ChapterBridge?.embedded || window.ChapterBridge.active;
   let inspection = null;
@@ -2789,7 +2878,7 @@ window.Q1_DATA = {
     return position >= 3 ? rows.map(row=>row.quarter) : position >= 2 ? FOUR : ['2020 Q2'];
   }
   function automaticQuarter(position) {
-    return position > 4 && position <= 5 ? FOUR[Math.min(3,Math.floor((position-4)*4))] : '2020 Q2';
+    return position > 4 && position <= 5 ? FOUR[Math.max(0,Math.min(3,Math.ceil((position-4)*4)-1))] : '2020 Q2';
   }
   function restore(snapshot) {
     const value = snapshot?.privateContent || snapshot;
@@ -2803,6 +2892,7 @@ window.Q1_DATA = {
     if (typeof value.pinned === 'boolean') state.pinned = value.pinned;
   }
   restore(window.openai?.widgetState);
+  state.progress = targetProgress = scrollTarget = nearestStop(state.progress);
   function remember() {
     if (window.openai?.setWidgetState) window.openai.setWidgetState({modelContent:{view:'q1-radial-story',stage:chapters[Number(root.dataset.phase) || 0].title,quarter:root.dataset.quarter || state.quarter},privateContent:{view:'q1-radial-story',version:4,...state}}).catch(() => {});
   }
@@ -2830,15 +2920,15 @@ window.Q1_DATA = {
     const allowed=!reduced.matches;
     const pointFocused=document.activeElement?.matches?.('.story-dot-hit') && $('#story-viz').contains(document.activeElement);
     view.setMotion({enabled:allowed && motionVisible && chapterActive && !document.hidden,
-      paused:state.pinned || Boolean(inspection) || Boolean(tooltipPoint) || Boolean(pointFocused)});
+      paused:state.pinned || Boolean(inspection) || Boolean(tooltipPoint) || Boolean(pointFocused) || Boolean(animation)});
 
   }
   function schedule() { if (!frame) frame = requestAnimationFrame(() => { frame = 0; render(); }); }
-  function renderedProgress() { return reduced.matches ? Math.round(state.progress) : state.progress; }
+  function renderedProgress() { return state.progress; }
   function render() {
     const position = renderedProgress();
     const focusing = position > 4.001 && position <= 5;
-    const focusIndex = Math.max(0,Math.min(3,Math.floor((position - 4) * 4)));
+    const focusIndex = Math.max(0,Math.min(3,Math.ceil((position - 4) * 4) - 1));
     const phase = focusing ? 5 : Math.round(position), chapter = chapters[phase];
     const available=visibleQuarters(position);
     if (state.pinned && !available.includes(state.quarter)) state.pinned=false;
@@ -2896,7 +2986,7 @@ window.Q1_DATA = {
     }
     if (phase !== lastPhase && mode === 'manual') $('#scene-announcement').textContent = chapter.title + ' ' + chapter.copy;
     lastPhase = phase;
-    Object.assign(root.dataset,{progress:state.progress.toFixed(4),renderProgress:position.toFixed(4),phase:String(phase),quarter,selectionSource:source,focusQuarter:focusing ? FOUR[focusIndex] : '',focusIndex:focusing ? String(focusIndex) : '',pinned:String(state.pinned),reduced:String(reduced.matches)});
+    Object.assign(root.dataset,{transition:animation ? 'moving' : holdTimer ? 'holding' : 'settled',targetProgress:String(queuedTarget ?? targetProgress),progress:state.progress.toFixed(4),renderProgress:position.toFixed(4),phase:String(phase),quarter,selectionSource:source,focusQuarter:focusing ? FOUR[focusIndex] : '',focusIndex:focusing ? String(focusIndex) : '',pinned:String(state.pinned),reduced:String(reduced.matches)});
   }
   function syncPhaseWheel(phase) {
     const buttons = $$('.phase-nav button[data-phase]');
@@ -2941,47 +3031,99 @@ window.Q1_DATA = {
         break;
       }
     }
-    // Document scrolling lands on whole pixels. Treat subpixel keyframe
-    // differences as the keyframe so its labels and numeric mode agree.
-    if (Math.abs(value - Math.round(value)) < .001) value = Math.round(value);
-    if (Math.abs(state.progress-clamp(value))>.001) { inspection=null; hideTooltip(); }
-    state.progress = clamp(value);
+    // Scroll chooses a finished scene; elapsed time owns the visual transition.
+    // Hysteresis keeps small trackpad reversals from flickering across a boundary.
+    if (navigating) return;
+    const upper=STOPS.findIndex(stop=>stop>=value);
+    if (upper<=0) scrollTarget=upper===0 ? 0 : LAST;
+    else {
+      const low=STOPS[upper-1], high=STOPS[upper];
+      const threshold=scrollTarget===low ? .56 : scrollTarget===high ? .44 : .5;
+      scrollTarget=(value-low)/(high-low)>=threshold ? high : low;
+    }
+    transitionTo(scrollTarget);
+  }
+  function nearestStop(value) {
+    return STOPS.reduce((best,stop)=>Math.abs(stop-value)<=Math.abs(best-value) ? stop : best,0);
+  }
+  function settleTransition(value=queuedTarget ?? targetProgress) {
+    cancelAnimationFrame(animation); animation=0;
+    clearTimeout(holdTimer); holdTimer=0;
+    queuedTarget=null;
+    state.progress=targetProgress=nearestStop(value);
     schedule();
   }
+  function transitionTo(value, smooth=true) {
+    value=nearestStop(clamp(value));
+    if (!smooth || reduced.matches || !chapterActive || document.hidden || !motionVisible) {
+      settleTransition(value); return;
+    }
+    if (animation || holdTimer) {
+      // Retain only the latest intent, never a backlog of wheel events.
+      queuedTarget=value===targetProgress ? null : value;
+      return;
+    }
+    if (state.progress===value) { targetProgress=value; return; }
+    targetProgress=value;
+    inspection=null; hideTooltip();
+    const from=state.progress, start=performance.now();
+    const duration=from>=4 && from<=5 && value>=4 && value<=5 ? 480 : 820;
+    const tick=now=>{
+      const t=Math.min(1,(now-start)/duration), eased=t*t*(3-2*t);
+      state.progress=from+(value-from)*eased;
+      if (t<1) animation=requestAnimationFrame(tick);
+      else {
+        animation=0;
+        state.progress=value; // Exact endpoints, including the four quarter holds.
+        if (queuedTarget!==null && queuedTarget!==value) {
+          holdTimer=setTimeout(()=>{
+            holdTimer=0;
+            const next=queuedTarget; queuedTarget=null;
+            if (next!==null) transitionTo(next);
+            else schedule();
+          },220);
+        }
+        remember();
+      }
+      schedule();
+    };
+    animation=requestAnimationFrame(tick);
+    schedule();
+  }
+  function cancelNavigation() {
+    cancelAnimationFrame(navigationFrame); navigationFrame=0; navigating=false;
+  }
   function go(value, smooth = true) {
-    value = clamp(value);
-    inspection=null;
-    hideTooltip();
-    cancelAnimationFrame(animation); animation = 0;
-    if (mode === 'scroll') {
-      const points=scrollStops();
-      const upper=points.findIndex(point=>point.progress>=value);
+    value=nearestStop(clamp(value));
+    cancelNavigation();
+    scrollTarget=value;
+    inspection=null; hideTooltip();
+    if (mode==='scroll') {
+      const points=scrollStops(), upper=points.findIndex(point=>point.progress>=value);
       let top=points[0].y;
       if (value===6) top=anchors()[6];
       else if (upper>0) {
         const start=points[upper-1],end=points[upper];
         top=start.y+(end.y-start.y)*(value-start.progress)/(end.progress-start.progress);
       }
+      navigating=true;
       scrollTo({top,behavior:smooth && !reduced.matches ? 'smooth' : 'instant'});
-      if (!smooth || reduced.matches) { state.progress=value; schedule(); }
-    } else if (!smooth || reduced.matches) { state.progress=value; schedule(); }
-    else {
-      const from = state.progress, start = performance.now();
-      const tick = now => {
-        const t = Math.min(1,(now-start)/650), eased = t*t*(3-2*t);
-        state.progress = from + (value-from)*eased; schedule();
-        if (t < 1) animation = requestAnimationFrame(tick);
-        else { animation=0; remember(); }
+      const started=performance.now();
+      const watch=()=>{
+        if (Math.abs(scrollY-top)<2 || performance.now()-started>1500) {
+          navigating=false; navigationFrame=0; readScroll();
+        } else navigationFrame=requestAnimationFrame(watch);
       };
-      animation = requestAnimationFrame(tick);
+      navigationFrame=requestAnimationFrame(watch);
     }
+    transitionTo(value,smooth);
   }
   function setMode() {
     const next = root.dataset.inline === 'true' || !desktop.matches ? 'manual' : 'scroll';
     const previous = mode;
     mode = next; root.dataset.mode = mode;
-    $('#reading-cue').textContent = mode === 'scroll' ? 'Scroll down to unfold the relationship; scroll up to rewind.' : 'Choose a stage on the left to unfold the relationship.';
-    if (previous && previous !== next && next === 'scroll') go(state.progress,false);
+    $('#reading-cue').textContent = mode === 'scroll' ? 'Scroll to trigger the next scene; each transition finishes before the chart settles.' : 'Choose a stage on the left to unfold the relationship.';
+    if (previous && previous !== next) { settleTransition(); cancelNavigation(); if (next === 'scroll') go(targetProgress,false); }
     else if (mode === 'scroll') readScroll();
     schedule();
   }
@@ -3047,25 +3189,43 @@ window.Q1_DATA = {
     if (!event.target.closest('#point-tooltip,.story-dot-hit')) hideTooltip();
   });
   window.addEventListener('scroll',()=>{hideTooltip();readScroll();},{passive:true});
+  // A genuine reading gesture can interrupt a navigation scroll, but never
+  // freezes the graphic halfway through its own timed transition.
+  const resumeReading=event=>{
+    if (event.defaultPrevented || event.ctrlKey || event.shiftKey ||
+        event.target.closest?.('input,select,textarea,[contenteditable="true"],.phase-nav') ||
+        (event.type==='wheel' && (!event.deltaY || Math.abs(event.deltaX)>Math.abs(event.deltaY)))) return;
+    if (navigating) {
+      cancelNavigation(); requestAnimationFrame(readScroll);
+    }
+  };
+  // Observe before the embedded chapter bridge consumes ordinary reading
+  // wheels. This listener only releases our navigation lock; it never captures
+  // scrolling or prevents the bridge from handling the chapter boundaries.
+  window.addEventListener('wheel',resumeReading,{capture:true,passive:true});
+  window.addEventListener('touchstart',resumeReading,{passive:true});
+  window.addEventListener('keydown',event=>{
+    if (['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' '].includes(event.key)) resumeReading(event);
+  });
   desktop.addEventListener('change',setMode);
-  reduced.addEventListener('change',()=>{cancelAnimationFrame(animation);animation=0;schedule();});
-  window.addEventListener('resize',()=>{readScroll();schedule();});
-  document.addEventListener('visibilitychange',syncMotion);
-  window.addEventListener('pagehide',()=>{motionVisible=false;syncMotion();});
+  reduced.addEventListener('change',()=>{if (reduced.matches) settleTransition();schedule();});
+  window.addEventListener('resize',schedule);
+  document.addEventListener('visibilitychange',()=>{if (document.hidden) settleTransition();syncMotion();});
+  window.addEventListener('pagehide',()=>{motionVisible=false;settleTransition();cancelNavigation();syncMotion();});
   window.addEventListener('pageshow',()=>{
     const box=$('#story-viz').getBoundingClientRect();
     motionVisible=box.bottom>0 && box.top<innerHeight;syncMotion();
   });
-  window.ChapterBridge?.onActiveChange(active=>{chapterActive=active;syncMotion();});
+  window.ChapterBridge?.onActiveChange(active=>{chapterActive=active;if(!active){settleTransition();cancelNavigation();}syncMotion();});
   const motionObserver=new IntersectionObserver(entries=>{
-    motionVisible=entries.some(entry=>entry.isIntersecting);syncMotion();
+    motionVisible=entries.some(entry=>entry.isIntersecting);if(!motionVisible)settleTransition();syncMotion();
   });
   motionObserver.observe($('#story-viz'));
-  window.addEventListener('openai:set_globals',event=>{if(event.detail?.globals?.widgetState){restore(event.detail.globals.widgetState);if(mode==='manual')schedule();}});
+  window.addEventListener('openai:set_globals',event=>{if(event.detail?.globals?.widgetState){restore(event.detail.globals.widgetState);settleTransition(state.progress);scrollTarget=targetProgress;if(mode==='manual')schedule();}});
   let size='';const observer=new ResizeObserver(()=>{const b=$('#story-viz').getBoundingClientRect(),next=b.width+':'+b.height;if(next!==size){size=next;schedule();}});observer.observe($('#story-viz'));
   setMode();render();root.dataset.ready='true';
   // Label widths can change after font loading even when the SVG size does not.
-  document.fonts?.ready.then(()=>{readScroll();schedule();});
+  document.fonts?.ready.then(schedule);
 })();
 
 /* Cinematic views, ordinary scales. All geometry is derived from Q1_DATA.
@@ -3182,7 +3342,12 @@ window.Q1_DATA = {
     const $ = selector => root.querySelector(selector);
     const $$ = selector => [...root.querySelectorAll(selector)];
     const money = value => '$' + Number(value).toLocaleString('en-CA', { maximumFractionDigits: 0 });
-    let year = 2024, resizeFrame = 0;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const READING_TIME = 5000;
+    let year = 2020, resizeFrame = 0, timer = 0, transition = 0;
+    let inView = false, pageActive = true, manualPause = false;
+    let chapterActive = !window.ChapterBridge?.embedded || window.ChapterBridge.active;
+    let animations = [];
     const selected = () => data.filter(row => row.year === year).sort((a, b) => a.program === b.program ? 0 : a.program === 'OW' ? -1 : 1);
     function draw() { charts.adequacy($('#adequacy-chart'), selected(), { theme: 'light', reveal: 1 }); }
     function render() {
@@ -3201,7 +3366,55 @@ window.Q1_DATA = {
       $$('.year-control button[data-year]').forEach(button => button.setAttribute('aria-pressed', String(Number(button.dataset.year) === year)));
       root.dataset.year = String(year); draw();
     }
-    $$('.year-control button[data-year]').forEach(button => button.addEventListener('click', () => { year = Number(button.dataset.year); render(); }));
+    function canPlay() {
+      return inView && chapterActive && pageActive && !document.hidden && !reduced.matches
+        && !manualPause && !root.contains(document.activeElement);
+    }
+    function clearTimer() { clearTimeout(timer); timer = 0; }
+    function cancelTransition() {
+      transition++;
+      animations.forEach(animation => animation.cancel());
+      animations = [];
+    }
+    function schedule() {
+      clearTimer();
+      root.dataset.autoplay = canPlay() ? 'playing' : 'paused';
+      if (canPlay()) timer = setTimeout(() => {
+        timer = 0;
+        if (canPlay()) showYear(year === 2020 ? 2024 : 2020, true);
+      }, READING_TIME);
+    }
+    function syncPlayback() { clearTimer(); cancelTransition(); schedule(); }
+    function fade(from, to, duration) {
+      animations = $$('.adequacy-visual, .benchmark-value, #annual-vintage')
+        .map(node => node.animate([{ opacity: from }, { opacity: to }], { duration, easing: 'ease-in-out', fill: 'both' }));
+      return Promise.allSettled(animations.map(animation => animation.finished));
+    }
+    async function showYear(next, automatic = false) {
+      clearTimer(); cancelTransition();
+      const current = transition;
+      // Fade between two complete snapshots; never fabricate intervening values.
+      const animate = !reduced.matches && inView && chapterActive && !document.hidden && Boolean(root.animate);
+      if (automatic && animate) {
+        await fade(1, 0, 180);
+        if (current !== transition) return;
+      }
+      year = next;
+      render();
+      animations.forEach(animation => animation.cancel());
+      animations = [];
+      if (animate) {
+        await fade(automatic ? 0 : .4, 1, 420);
+        if (current !== transition) return;
+        animations.forEach(animation => animation.cancel());
+        animations = [];
+      }
+      schedule();
+    }
+    $$('.year-control button[data-year]').forEach(button => button.addEventListener('click', () => {
+      manualPause = true;
+      showYear(Number(button.dataset.year));
+    }));
     data.forEach(row => {
       const tr = document.createElement('tr');
       [row.year, row.program, money(row.income), money(row.threshold), row.ratio.toFixed(1) + '%', money(row.gap)].forEach((value, i) => {
@@ -3212,6 +3425,21 @@ window.Q1_DATA = {
     });
     const observer = new ResizeObserver(() => { cancelAnimationFrame(resizeFrame); resizeFrame = requestAnimationFrame(draw); });
     observer.observe($('#adequacy-chart'));
+    const visibility = new IntersectionObserver(entries => {
+      const visible = entries.some(entry => entry.isIntersecting && entry.intersectionRatio >= .35);
+      if (visible === inView) return;
+      inView = visible;
+      if (!inView) manualPause = false;
+      syncPlayback();
+    }, { threshold: [0, .35] });
+    visibility.observe($('#adequacy-chart'));
+    window.ChapterBridge?.onActiveChange(active => { chapterActive = active; syncPlayback(); });
+    document.addEventListener('visibilitychange', syncPlayback);
+    window.addEventListener('pagehide', () => { pageActive = false; syncPlayback(); });
+    window.addEventListener('pageshow', () => { pageActive = true; syncPlayback(); });
+    reduced.addEventListener('change', syncPlayback);
+    root.addEventListener('focusin', syncPlayback);
+    root.addEventListener('focusout', () => requestAnimationFrame(syncPlayback));
     render(); root.dataset.ready = 'true';
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
