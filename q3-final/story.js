@@ -16,7 +16,8 @@
   const chrome = ".chapter-heading, .chart-tools, .chart-figure figcaption, .reading-note";
   let rows = [], charts = [], animation = 0, generation = 0;
   let stage = "window";
-  let openingTime = 0, openingTick = 0;
+  let openingTime = 0, openingTick = 0, filmOpening = false;
+  let tooltipPointer = null, tooltipScrollUntil = 0;
   const clamp = value => Math.max(0, Math.min(1, value));
   const ease = value => { const t = clamp(value); return t * t * (3 - 2 * t); };
   const date = (year, month) => new Date(Date.UTC(year, month - 1, 1));
@@ -72,12 +73,17 @@
       .attr("tabindex", 0).attr("role", "slider").attr("aria-label", "Explore quarter, use left and right arrow keys")
       .attr("aria-valuemin", 0).attr("aria-valuemax", rows.length - 1);
     overlay.on("pointermove pointerdown", event => {
+      const moved = !tooltipPointer || tooltipPointer.x !== event.clientX || tooltipPointer.y !== event.clientY;
+      tooltipPointer = {x: event.clientX, y: event.clientY};
+      // Scrolling can move a new SVG beneath a stationary pointer. Only a fresh
+      // inspection gesture should reopen a readout dismissed by navigation.
+      if (event.type === "pointermove" && (!moved || performance.now() < tooltipScrollUntil)) return;
       const [px] = d3.pointer(event, overlay.node());
       state.index = d3.bisector(r => r.date).center(rows, x.invert(px));
       updateReadout();
       showTooltip(event.clientX, event.clientY);
     });
-    overlay.on("pointerleave blur", () => { $("#readout").hidden = true; });
+    overlay.on("pointerleave blur", hideTooltip);
     overlay.on("keydown", event => {
       if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
       event.preventDefault();
@@ -92,6 +98,7 @@
 
   function render(animateMode = false) {
     if (!rows.length) return;
+    hideTooltip();
     // Capture the currently drawn geometry, including an interrupted transition.
     // Both modes have the same quarterly vertices, so every boundary moves together.
     const previous = new Map();
@@ -176,13 +183,31 @@
     });
   }
 
+  function hideTooltip() {
+    $("#readout").hidden = true;
+  }
+
+  function dismissScrollingTooltip() {
+    tooltipScrollUntil = performance.now() + 150;
+    hideTooltip();
+  }
+
   function showTooltip(x, y) {
+    if (stage !== "charts" || $("#analysis").inert || $("#analysis > .chapter").hidden ||
+        document.body.dataset.q3View !== "charts" || (embedded && !bridge.active)) return;
     const tip = $("#readout");
     tip.hidden = false;
     const bounds = tip.getBoundingClientRect();
     tip.style.left = Math.max(8, Math.min(innerWidth - bounds.width - 8, x + 16)) + "px";
     tip.style.top = Math.max(8, Math.min(innerHeight - bounds.height - 8, y + 16)) + "px";
   }
+
+  // Wheel-driven scene changes may prevent native scrolling and never fire
+  // pointerleave. Capture intent as well as scroll (keyboard/touch/scrollbar).
+  ["wheel", "touchmove", "scroll"].forEach(type =>
+    addEventListener(type, dismissScrollingTooltip, {capture: true, passive: true}));
+  addEventListener("blur", hideTooltip);
+  document.addEventListener("visibilitychange", hideTooltip);
 
   bands.forEach(b => {
     const button = document.createElement("button");
@@ -210,6 +235,7 @@
   new ResizeObserver(() => render()).observe($("#area"));
 
   function setStage(next) {
+    hideTooltip();
     stage = next;
     $("#intro").dataset.stage = next;
   }
@@ -248,6 +274,7 @@
     $(".room").style.opacity = "0";
     $(".sky").style.background = "#101417";
     $(".city").style.filter = "brightness(.55)";
+    $(".city").style.opacity = "1";
     $("#scene").style.transform = "translate(-50%,-50%) scale(1.45)";
     $(".sun").style.opacity = "0";
     $(".moon").style.opacity = "0";
@@ -267,7 +294,10 @@
 
   function drawOpening() {
     const t = openingTime / 1000, entry = ease(t / 1.2);
-    $(".room").style.opacity = 1 - entry;
+    // The host holds the actual film frame over this entrance. Do not blend
+    // the differently cropped standalone window into that shared shot.
+    $(".room").style.opacity = filmOpening ? 0 : 1 - entry;
+    $(".city").style.opacity = filmOpening ? ease((t - 1) / .2) : 1;
     $("#scene").style.transform = "translate(-50%,-50%) scale(" + (1 + entry * .45) + ")";
     const dusk = ease((t - 2.1) / 1.1), night = ease((t - 3) / .6);
     $(".sky").style.background = d3.interpolateRgb(d3.interpolateRgb("#f6cfbc", "#be7950")(dusk), "#101417")(night);
@@ -291,6 +321,11 @@
     openingTick = performance.now();
     function frame(now) {
       if (token !== generation || stage !== "opening" || (embedded && !bridge.active)) return;
+      if (filmOpening && window.frameElement?.dataset.filmEntry === "true" && !$(".city").complete) {
+        openingTick = now;
+        animation = requestAnimationFrame(frame);
+        return;
+      }
       openingTime = Math.min(4400, openingTime + Math.max(0, now - openingTick));
       openingTick = now;
       drawOpening();
@@ -303,6 +338,8 @@
   function play() {
     if (embedded && !bridge.active) return;
     if (stage !== "window") return;
+    filmOpening = embedded && window.frameElement?.dataset.filmEntry === "true";
+    if (filmOpening) window.frameElement.dataset.filmEntryReady = "true";
     $("#enter").hidden = true;
     if (reduced.matches) { showQuestion({focus: false}); return; }
     setStage("opening");
@@ -382,7 +419,7 @@
   window.q3StoryFlow = {
     play, replay, enterFromFilm, continueToCharts, returnToQuestion, returnToWindow,
     finish: () => finish({focus: false}),
-    getState: () => ({stage, ready: rows.length > 0, openingTime}),
+    getState: () => ({stage, ready: rows.length > 0, openingTime, filmOpening}),
   };
   reduced.addEventListener("change", () => {
     if (!reduced.matches) return;

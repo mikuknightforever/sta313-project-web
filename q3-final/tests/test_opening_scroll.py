@@ -39,9 +39,15 @@ class OpeningScrollTests(unittest.TestCase):
             const enter=document.querySelector('#enter'),scene=document.querySelector('#scene');
             if(!intro||!room||!enter||!scene)return null;
             const style=getComputedStyle(enter);
+            const handoff=window.parent.document.querySelector('#q3-window-entry');
+            const dialog=window.parent.document.querySelector('#chapter-dialog');
             return {stage:intro.dataset.stage,time:window.q3StoryFlow?.getState().openingTime,
               at:performance.now(),entryReceived:window.__openingEntries.length>0,
               room:Number(getComputedStyle(room).opacity),
+              city:Number(getComputedStyle(document.querySelector('.city')).opacity),
+              film:handoff?{opacity:Number(getComputedStyle(handoff).opacity),
+                scale:Number(handoff.dataset.scale),time:Number(handoff.dataset.openingTime)}:null,
+              hostScale:dialog?getComputedStyle(dialog).scale:null,
               prompt:!enter.hidden&&style.display!=='none'&&style.visibility!=='hidden',
               scale:new DOMMatrixReadOnly(getComputedStyle(scene).transform).a};
           };
@@ -89,7 +95,7 @@ class OpeningScrollTests(unittest.TestCase):
                 break
             self.page.mouse.wheel(0,650)
             self.page.wait_for_timeout(260)
-        self.page.wait_for_function("document.querySelector('#chapter-dialog').open && document.querySelector('#chapter-dialog').dataset.chapter==='q3' && document.querySelector('#chapter-dialog').dataset.transition==='ready'")
+        self.page.wait_for_function("document.querySelector('#chapter-dialog').open && document.querySelector('#chapter-dialog').dataset.chapter==='q3'")
         self.q3 = self.page.locator('#chapter-frame-q3').element_handle().content_frame()
         self.q3.wait_for_function("window.q3ScrollFlow && ChapterBridge.active && window.__openingEntries.length")
         self.assertEqual(self.q3.locator('#intro').get_attribute('data-stage'), 'question' if reduced else 'opening')
@@ -97,8 +103,13 @@ class OpeningScrollTests(unittest.TestCase):
         entry = self.q3.evaluate('window.__openingEntries.at(-1)')
         self.assertEqual(entry['edge'], 'start')
         self.assertEqual(entry['stage'], 'question' if reduced else 'opening')
-        self.assertEqual(entry['room'], 0 if reduced else 1,
-                         'Ordinary entry must begin at the original window, before its fade')
+        self.assertEqual(entry['room'], 0,
+                         'The differently cropped standalone room must not enter the film handoff')
+        if not reduced:
+            self.assertIsNotNone(entry['film'], 'Cover the reader with the exact current film frame before painting')
+            self.assertEqual(entry['film']['opacity'], 1)
+            self.assertAlmostEqual(entry['film']['scale'], 1, places=3)
+            self.assertIn(entry['hostScale'], ('none', '1'), 'Do not concurrently shrink the reader')
         self.assertFalse(entry['prompt'], 'Do not briefly expose the removed Scroll to continue stop')
         self.assertAlmostEqual(entry['scale'], 1.45 if reduced else 1, places=3)
         self.assertEqual(entry['time'], 4400 if reduced else 0)
@@ -108,7 +119,7 @@ class OpeningScrollTests(unittest.TestCase):
         self.assertTrue(samples, 'Observe actual exposed animation frames')
         self.assertEqual([s for s in samples if s['prompt']], [],
                          'No displayed Q3 frame may expose the removed start prompt')
-        entered = [s for s in samples if s['entryReceived']]
+        entered = [s for s in samples if s['entryReceived'] and not (s['stage'] == 'window' and s['film'] and s['film']['opacity'] == 1)]
         self.assertEqual([s for s in entered if s['stage'] == 'window'], [],
                          'Entry must move automatically instead of retaining a window reading stop')
         self.assertEqual([s for s in entered if s['room'] > .001 and
@@ -122,22 +133,26 @@ class OpeningScrollTests(unittest.TestCase):
     def assert_gradual_expansion(self):
         samples = self.q3.evaluate("window.__openingFrames.filter(s=>s.stage==='opening'&&s.time>0&&s.time<1200)")
         self.assertGreaterEqual(len(samples), 3, 'The expansion must have intermediate rendered frames')
-        self.assertTrue(all(1 <= s['scale'] <= 1.45 and 0 <= s['room'] <= 1 for s in samples))
-        # Computed CSS matrices round values extremely close to either end.
-        intermediate = [s for s in samples if 100 <= s['time'] <= 1100]
-        self.assertGreaterEqual(len(intermediate), 3)
-        self.assertTrue(all(1 < s['scale'] < 1.45 and 0 < s['room'] < 1 for s in intermediate))
+        self.assertTrue(all(s['room'] == 0 for s in samples), 'Never crossfade a second window artwork')
+        self.assertTrue(all(s['hostScale'] in ('none', '1') for s in samples))
+        moving = [s for s in samples if s['film'] and 100 <= s['film']['time'] <= 600]
+        self.assertGreaterEqual(len(moving), 3)
+        self.assertTrue(all(s['film']['scale'] > 1 and s['film']['opacity'] == 1 for s in moving))
+        self.assertEqual([s['film']['scale'] for s in moving], sorted(s['film']['scale'] for s in moving))
+        dissolving = [s for s in samples if s['film'] and 700 <= s['film']['time'] <= 950]
+        self.assertGreaterEqual(len(dissolving), 3)
+        self.assertTrue(all(0 < s['film']['opacity'] < 1 and s['city'] == 0 for s in dissolving),
+                        'Dissolve the live shot before revealing the different cutout silhouette')
+        arriving = [s for s in samples if 1050 <= s['time'] <= 1150]
+        self.assertTrue(arriving)
+        self.assertTrue(all(0 < s['city'] < 1 and (not s['film'] or s['film']['opacity'] == 0) for s in arriving))
         times = [s['time'] for s in samples]
-        self.assertEqual(times, sorted(times), 'Opening time must advance without jumping backwards')
-        self.assertEqual([s['scale'] for s in samples], sorted(s['scale'] for s in samples))
-        self.assertEqual([s['room'] for s in samples], sorted((s['room'] for s in samples), reverse=True))
-        self.assertGreater(times[-1] - times[0], 800, 'The zoom must remain visible for about 1.2 seconds')
+        self.assertEqual(times, sorted(times), 'One child clock must drive the whole handoff')
+        self.assertGreater(times[-1] - times[0], 800)
         self.assertGreater(samples[-1]['scale'] - samples[0]['scale'], .3)
         entry_at = self.q3.evaluate('window.__openingEntries[0].at')
-        # Screenshot/layout work can delay an observer relative to its RAF
-        # timestamp; measure wall time from the synchronous start instead.
         self.assertGreater(samples[-1]['at'] - entry_at, 1000,
-                           'The expansion must remain visible for at least a real second')
+                           'The complete expansion must last at least a real second')
 
     def wheel(self, delta):
         box = self.page.locator('#chapter-frame-q3').bounding_box()
@@ -210,7 +225,8 @@ class OpeningScrollTests(unittest.TestCase):
         self.q3.wait_for_function("ChapterBridge.active && window.__openingEntries.length===2")
         entry = self.q3.evaluate('window.__openingEntries.at(-1)')
         self.assertEqual((entry['edge'], entry['stage'], entry['time']), ('start', 'opening', 0))
-        self.assertEqual(entry['room'], 1)
+        self.assertEqual(entry['room'], 0)
+        self.assertIsNotNone(entry['film'])
         self.assertAlmostEqual(entry['scale'], 1, places=3)
         self.q3.wait_for_function("+getComputedStyle(document.querySelector('.sun')).opacity>.35")
         self.assert_no_static_window_stop()
@@ -234,7 +250,32 @@ class OpeningScrollTests(unittest.TestCase):
         self.q3.wait_for_function("+getComputedStyle(document.querySelector('.sun')).opacity>.35")
         self.assert_no_static_window_stop()
 
-    def test_05_standalone_keeps_its_original_window_entry(self):
+    def test_05_early_escape_resume_resize_and_reduced_motion_clean_up_handoff(self):
+        self.open_from_film()
+        self.assertTrue(self.page.locator('#q3-window-entry').count())
+        self.assertLess(self.q3.evaluate('q3StoryFlow.getState().openingTime'), 1000)
+        self.page.keyboard.press('Escape')
+        self.page.wait_for_function("!document.querySelector('#chapter-dialog').open")
+        self.assertEqual(self.page.locator('#q3-window-entry').count(), 0)
+        self.assertEqual(self.q3.evaluate('q3StoryFlow.getState().stage'), 'window')
+        self.page.locator('header [data-open-chapter="q3"]').click()
+        self.q3.wait_for_function("window.__openingEntries.length===2")
+        entry = self.q3.evaluate('window.__openingEntries.at(-1)')
+        self.assertEqual((entry['edge'], entry['stage'], entry['time']), ('resume', 'opening', 0))
+        self.assertEqual(entry['film']['opacity'], 1)
+        self.assertEqual(entry['room'], 0)
+        self.page.set_viewport_size({'width':853, 'height':500})
+        self.page.wait_for_function("document.querySelector('#q3-window-entry')?.width===853")
+        self.page.emulate_media(reduced_motion='reduce')
+        self.q3.wait_for_function("q3StoryFlow.getState().stage==='question'")
+        self.page.wait_for_function("!document.querySelector('#q3-window-entry') && document.querySelector('#chapter-dialog').dataset.transition==='ready'")
+        self.assertEqual(self.q3.locator('.city').evaluate('n=>+getComputedStyle(n).opacity'), 1)
+        self.assertEqual(self.q3.locator('.room').evaluate('n=>+getComputedStyle(n).opacity'), 0)
+        self.assertIsNone(self.page.locator('#chapter-frame-q3').get_attribute('data-film-entry'))
+        self.wheel(-450)
+        self.page.wait_for_function("!document.querySelector('#chapter-dialog').open")
+
+    def test_06_standalone_keeps_its_original_window_entry(self):
         self.page.emulate_media(reduced_motion='no-preference')
         self.page.goto(urljoin(BASE, '../q3-final/'))
         self.page.wait_for_function('window.q3ScrollFlow')

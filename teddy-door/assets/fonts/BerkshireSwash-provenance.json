@@ -1,0 +1,20 @@
+{
+  "package": "@fontsource/berkshire-swash",
+  "version": "5.3.0",
+  "license": "OFL-1.1",
+  "tarball": "https://registry.npmjs.org/@fontsource/berkshire-swash/-/berkshire-swash-5.3.0.tgz",
+  "integrity": "sha512-1CQiu4ORYeFfi7h6Mz5GYmCVl9bllv5z8/Ao51eZmoZjq0YKv04XBwLzKAzz5zmayNcTTQHFuHXqH0bkns0nyg==",
+  "integrity_verified": true,
+  "files": [
+    {
+      "name": "BerkshireSwash-OFL.txt",
+      "sha256": "25d84bdeca5cf73995a2194dcf363f7a796a65f3c01db1a2e6971ff6b8a98b02",
+      "bytes": 4436
+    },
+    {
+      "name": "berkshire-swash-latin-400-normal.woff2",
+      "sha256": "51831d748cc8e6dccff84ea6cdbcf6018224f017dd336a9e71627abc78717c0a",
+      "bytes": 17348
+    }
+  ]
+}

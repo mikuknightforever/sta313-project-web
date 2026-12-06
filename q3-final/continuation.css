@@ -96,6 +96,8 @@ html:has(#regional-journey) { overflow: hidden; }
   overflow: auto;
   overscroll-behavior-y: contain;
   scrollbar-width: thin;
+  /* Scene focus routes input without framing the entire chart. */
+  outline: none;
   will-change: transform;
 }
 

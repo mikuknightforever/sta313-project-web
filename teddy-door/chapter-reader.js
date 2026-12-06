@@ -266,7 +266,8 @@
     }
     if (!roomEntry && (!reduced.matches || ["q1", "q2"].includes(chapter.id))) {
       roomEntry = window.startRoomTransition?.(dialog, true, completeEntry,
-        { reader: chapter.frame, ready: () => chapter.ready && !chapter.entryPending });
+        { reader: chapter.frame, entryEdge: chapter.entryEdge, ready: () => chapter.ready && !chapter.entryPending,
+          unavailable: () => { chapter.entryPending = true; fail(chapter); } });
       if (!roomEntry) transitionTimer = setTimeout(finishTransition, 350);
     }
     active.frame.focus({ preventScroll: true });
@@ -383,7 +384,8 @@
       return;
     }
     if (!dialog.open || !active?.ready || active.frame.inert ||
-        dialog.dataset.transition !== "ready" || !event.cancelable || event.defaultPrevented || event.ctrlKey || event.shiftKey ||
+        (dialog.dataset.transition !== "ready" && dialog.dataset.narrativeTransition !== "q3-window") ||
+        !event.cancelable || event.defaultPrevented || event.ctrlKey || event.shiftKey ||
         !event.deltaY || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
     if (document.elementFromPoint(event.clientX, event.clientY) !== active.frame) return;
     const bounds = active.frame.getBoundingClientRect();
@@ -489,6 +491,6 @@
     if (event.data.type === "chapter:boundary" && dialog.open && active === chapter &&
         [1, -1].includes(event.data.direction) &&
         (event.data.direction !== chapter.direction || performance.now() - enteredAt > 350) &&
-        dialog.dataset.transition === "ready") close(event.data.direction, true, true);
+        (dialog.dataset.transition === "ready" || dialog.dataset.narrativeTransition === "q3-window")) close(event.data.direction, true, true);
   });
 })();

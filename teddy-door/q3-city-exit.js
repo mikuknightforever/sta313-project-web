@@ -102,7 +102,7 @@
 
     const seeds = particleTargets(ctx);
     for (const mark of marks) mark.node.style.visibility = "hidden";
-    const stageUI = [...document.querySelectorAll("#stage .topbar, #stage .navigation, #stage .chapter-invitation[data-scene=window]")];
+    const stageUI = [...document.querySelectorAll("#stage .topbar, #stage .navigation")];
     const header = dialog.querySelector(".chapter-reader-header");
     const readerUI = [frame, header];
     header.style.backgroundColor = getComputedStyle(dialog).backgroundColor;

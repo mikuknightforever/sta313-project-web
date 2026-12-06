@@ -40,6 +40,16 @@ available as history.
 
 ## Run the integrated site
 
+The public site is hosted with GitHub Pages at
+<https://mikuknightforever.github.io/sta313-project-web/>.
+Pages publishes `main` from the repository root after each update. The root
+`.nojekyll` file keeps this a plain static site; no npm build or hosted Python
+server is needed. Keep `index.html`, `teddy-door/`, `q1/`, `q2-final/`,
+`q3-final/`, and `shared/` together so chapter and media paths remain relative
+to the project URL. The film, data and fonts are served from the same site.
+
+For local development:
+
 From the repository root, with Python 3.9 or newer:
 
 ```sh
