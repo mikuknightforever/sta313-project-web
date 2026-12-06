@@ -40,9 +40,11 @@ available as history.
 
 ## Run the integrated site
 
-The public site is hosted with GitHub Pages at
+To enable public hosting, open the repository's **Settings → Pages**, choose
+**Deploy from a branch**, select **main** and **/ (root)**, then save.
+Once GitHub reports a successful deployment, the public URL will be
 <https://mikuknightforever.github.io/sta313-project-web/>.
-Pages publishes `main` from the repository root after each update. The root
+Pages will publish `main` from the repository root after each update. The root
 `.nojekyll` file keeps this a plain static site; no npm build or hosted Python
 server is needed. Keep `index.html`, `teddy-door/`, `q1/`, `q2-final/`,
 `q3-final/`, and `shared/` together so chapter and media paths remain relative
