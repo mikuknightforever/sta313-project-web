@@ -194,9 +194,10 @@
     if (dialog.open || typeof dialog.show !== "function") return;
     restarting = false;
     opener = source;
-    // Navigation shortcuts resume; crossing a film gate enters from that edge.
+    // Shortcuts resume a cached chapter. The first Q2 shortcut follows the paper-map entrance.
     chapter.direction = direction;
-    chapter.entryEdge = source ? "resume" : direction > 0 ? "start" : "end";
+    const firstMapVisit = chapter.id === "q2" && !chapter.loaded;
+    chapter.entryEdge = source && !firstMapVisit ? "resume" : direction > 0 ? "start" : "end";
     chapter.entryPending = true;
     pending = chapter;
     dialog.dataset.chapter = chapter.id;
@@ -223,7 +224,7 @@
     lastScroll = progress;
     dialog.dataset.filmProgress = String(progress);
     dialog.dataset.entryState = "reading";
-    dialog.dataset.transition = reduced.matches && active.id !== "q2" ? "ready" : "opening";
+    dialog.dataset.transition = reduced.matches && !["q1", "q2"].includes(active.id) ? "ready" : "opening";
     title.textContent = active.title;
     document.documentElement.classList.add("chapter-reader-open");
     lockBackground();
@@ -248,11 +249,24 @@
     sendEntry(active);
     showStatus(active);
     const chapter = active;
-    if (!reduced.matches || chapter.id === "q2") {
-      roomEntry = window.startRoomTransition?.(dialog, true, () => {
-        roomEntry = null;
-        finishTransition();
-      }, { reader: chapter.frame, ready: () => chapter.ready && !chapter.entryPending });
+    const completeEntry = () => {
+      roomEntry = null;
+      finishTransition();
+    };
+    if (chapter.id === "q1" && chapter.entryEdge !== "end") {
+      const conclusion = frameDocument(chapter.frame)?.querySelector(".report-conclusion")?.getBoundingClientRect();
+      const resumingConclusion = chapter.entryEdge === "resume" &&
+        conclusion?.top < chapter.frame.clientHeight && conclusion.bottom > 0;
+      if (!resumingConclusion) {
+        roomEntry = window.startQ1PortraitTransition?.(dialog, chapter.frame, chapter.entryEdge,
+          () => !chapter.entryPending, completeEntry);
+      }
+    } else if (chapter.id === "q2" && chapter.entryEdge === "start") {
+      roomEntry = window.startQ2MapTransition?.(dialog, chapter.frame, completeEntry);
+    }
+    if (!roomEntry && (!reduced.matches || ["q1", "q2"].includes(chapter.id))) {
+      roomEntry = window.startRoomTransition?.(dialog, true, completeEntry,
+        { reader: chapter.frame, ready: () => chapter.ready && !chapter.entryPending });
       if (!roomEntry) transitionTimer = setTimeout(finishTransition, 350);
     }
     active.frame.focus({ preventScroll: true });
@@ -301,7 +315,7 @@
   function close(direction = 1, animate = true) {
     if (!dialog.open || (animate && roomExit)) return;
     exitDirection = direction === -1 ? -1 : 1;
-    if (!animate || dialog.dataset.transition !== "ready" || !active?.ready || (reduced.matches && active.id !== "q2")) {
+    if (!animate || dialog.dataset.transition !== "ready" || !active?.ready || (reduced.matches && !["q1", "q2"].includes(active.id))) {
       closeReader();
       return;
     }

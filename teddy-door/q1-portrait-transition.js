@@ -149,16 +149,19 @@
     const background = getComputedStyle(dialog).backgroundColor;
     let start, request, animations, restoreLayers, print;
     let finished = false;
-    function finish() {
-      if (finished) return;
+    function cleanUp() {
+      if (finished) return false;
       finished = true;
       cancelAnimationFrame(request);
       animations?.forEach(animation => animation.cancel());
       motion.removeEventListener("change", onMotion);
-      dialog.removeEventListener("close", finish);
       canvas.remove();
       restoreLayers?.();
       delete frame.dataset.paperEntry;
+      return true;
+    }
+    function finish() {
+      if (!cleanUp()) return;
       if (dialog.open && dialog.dataset.chapter === "q1") {
         if (frame.dataset.ready === "true" && entrySent()) frame.inert = false;
         onFinish();
@@ -167,7 +170,6 @@
     function onMotion() {
       if (motion.matches) finish();
     }
-    dialog.addEventListener("close", finish, { once: true });
     motion.addEventListener("change", onMotion);
 
     function draw(now) {
@@ -240,7 +242,7 @@
       }
       request = requestAnimationFrame(draw);
     }
-    draw(opened);
-    return true;
+    request = requestAnimationFrame(draw);
+    return { cancel: cleanUp };
   };
 })();
