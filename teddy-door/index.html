@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f0e0cb">
   <meta name="description" content="Explore a Toronto home. Follow the tabletop map, family portrait and window into three questions about social assistance in Ontario.">
-  <title>Teddy's Map · The Woodland Trail</title>
+  <title>Ontario Social Assistance Over Time</title>
   <link rel="stylesheet" href="style.css">
   <script defer src="playback-config.js"></script>
   <script defer src="player.js"></script>
@@ -18,6 +18,71 @@
   <script defer src="room-transition.js"></script>
   <script defer src="chapter-reader.js"></script>
   <script defer src="reader-diagnostics.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Berkshire+Swash&display=swap');
+    .intro {
+      top: clamp(94px, 15.75vh, 142px);
+      left: max(20px, var(--gutter));
+      width: min(35vw, 550px);
+    }
+    #stage #title, #stage .opening-subtitle {
+      font-family: "Berkshire Swash", Georgia, serif;
+      font-weight: 400;
+      color: #fae7be;
+      text-shadow: 0 1px 3px #28170ee6, 0 2px 5px #28170e66;
+    }
+    .intro h1 {
+      font-size: clamp(2rem, 4.42vw, 4.45rem);
+      letter-spacing: .005em;
+      line-height: 1.05;
+    }
+    .opening-subtitle {
+      margin: .85rem 0 0;
+      font-size: clamp(1rem, 1.68vw, 1.42rem);
+      line-height: 1.4;
+      letter-spacing: .015em;
+      text-wrap: pretty;
+    }
+    .opening-scroll {
+      position: fixed;
+      z-index: 9;
+      left: 50%;
+      bottom: max(16px, env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      margin: 0;
+      padding: .4rem .7rem;
+      color: #392419;
+      background: #f7ecdccc;
+      border-radius: 6px;
+      font-size: .8rem;
+      white-space: nowrap;
+
+      pointer-events: none;
+    }
+    .stage:not([data-chapter="room"]) .opening-scroll { display: none; }
+    .stage[data-chapter="room"] .scroll-hint { visibility: hidden; }
+    @media (max-width: 850px) {
+      .intro h1 { font-size: clamp(1.65rem, 5.5vw, 2rem); }
+      .intro { top: clamp(94px, 15.75vh, 137px); width: min(36vw, 350px); }
+      .opening-subtitle { max-width: 100%; font-size: .98rem; white-space: normal; }
+      .intro h1 { line-height: 1; }
+    }
+    .stage[data-chapter="room"] .media-frame {
+      width: 100% !important;
+      height: 100% !important;
+    }
+    .stage[data-chapter="room"] :is(.story-video, .story-still) {
+      object-fit: cover;
+    }
+    .stage[data-chapter="room"] .vignette {
+      background: linear-gradient(to bottom, #23160d80, transparent 36%),
+                  linear-gradient(to top, #23160d52, transparent 18%);
+    }
+    .stage[data-chapter="room"] :is(.wordmark, .chapter-entry, .restart, .navigation) {
+      color: #fff6e9;
+      text-shadow: 0 1px 5px #24170e;
+    }
+  </style>
 </head>
 <body>
   <main class="journey" id="journey">
@@ -45,8 +110,8 @@
 
       <section class="intro" aria-labelledby="title">
         <p class="eyebrow" id="placeholder-label" hidden>Placeholder film preview</p>
-        <h1 id="title">Teddy's Map</h1>
-        <p class="entry-hint">Scroll to explore</p>
+        <h1 id="title">Ontario Social Assistance <br>Over Time</h1>
+        <p class="opening-subtitle">Crisis Response, Household Composition, and Regional Trends</p>
         <button class="enter" id="enter" type="button" hidden>Start exploring</button>
       </section>
 
@@ -68,6 +133,7 @@
         <button class="retry" id="retry" type="button" hidden>Retry film</button>
       </div>
 
+      <p class="opening-scroll" aria-hidden="true">Scroll to explore</p>
       <footer class="navigation">
         <span class="chapter" id="chapter">Living room</span>
         <div class="track" aria-hidden="true"><span></span></div>
