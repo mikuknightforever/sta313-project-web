@@ -312,7 +312,7 @@
     restoreFilm();
   }
 
-  function close(direction = 1, animate = true) {
+  function close(direction = 1, animate = true, boundary = false) {
     if (!dialog.open || (animate && roomExit)) return;
     exitDirection = direction === -1 ? -1 : 1;
     if (!animate || dialog.dataset.transition !== "ready" || !active?.ready || (reduced.matches && !["q1", "q2"].includes(active.id))) {
@@ -320,14 +320,18 @@
       return;
     }
     const chapter = active, previousFocus = focusedControl();
-    roomExit = window.startRoomTransition?.(dialog, false, reversed => {
+    const completeExit = reversed => {
       roomExit = null;
       if (!reversed) { closeReader(); return; }
       chapter.frame.inert = chapter.entryPending;
       dialog.dataset.transition = "ready";
       enteredAt = performance.now();
       if (previousFocus?.isConnected) previousFocus.focus({preventScroll: true});
-    }, { reader: chapter.frame });
+    };
+    if (boundary && chapter.id === "q3" && exitDirection === 1) {
+      roomExit = window.startQ3CityExit?.(dialog, chapter.frame, completeExit);
+    }
+    roomExit ||= window.startRoomTransition?.(dialog, false, completeExit, { reader: chapter.frame });
     if (!roomExit) { closeReader(); return; }
     reverseDelta = 0;
     dialog.dataset.transition = "closing";
@@ -485,6 +489,6 @@
     if (event.data.type === "chapter:boundary" && dialog.open && active === chapter &&
         [1, -1].includes(event.data.direction) &&
         (event.data.direction !== chapter.direction || performance.now() - enteredAt > 350) &&
-        dialog.dataset.transition === "ready") close(event.data.direction);
+        dialog.dataset.transition === "ready") close(event.data.direction, true, true);
   });
 })();
