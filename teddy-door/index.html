@@ -20,7 +20,7 @@
   <script defer src="chapter-reader.js"></script>
   <script defer src="reader-diagnostics.js"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Berkshire+Swash&display=swap');
+    @font-face { font-family: 'Berkshire Swash'; font-style: normal; font-weight: 400; font-display: swap; src: url('assets/fonts/berkshire-swash-latin-400-normal.woff2') format('woff2'); }
     .intro {
       top: clamp(94px, 15.75vh, 142px);
       left: max(20px, var(--gutter));
@@ -115,19 +115,6 @@
         <p class="opening-subtitle">Crisis Response, Household Composition, and Regional Trends</p>
         <button class="enter" id="enter" type="button" hidden>Start exploring</button>
       </section>
-
-      <aside class="chapter-invitation" data-scene="map" aria-label="Continue to Q2">
-        <p>How did the share of single-person cases change across Ontario?</p>
-        <span class="invitation-hint">Scroll into Q2</span>
-      </aside>
-      <aside class="chapter-invitation" data-scene="portrait" aria-label="Continue to Q1">
-        <p>Did support keep pace with the crisis?</p>
-        <span class="invitation-hint">Scroll into Q1</span>
-      </aside>
-      <aside class="chapter-invitation" data-scene="window" aria-label="Continue to Q3">
-        <p>How long have Ontario Works cases been open?</p>
-        <span class="invitation-hint">Scroll into Q3</span>
-      </aside>
 
       <div class="media-status" id="media-status" hidden>
         <p id="media-status-text" role="status" aria-live="polite"></p>

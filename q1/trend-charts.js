@@ -166,6 +166,11 @@
         node(point, 'title', {}, `${current.quarter}, ${program}: index ${format(current[key])}.`);
       }
     }
+    label(svg, right - 8, y(100) - 10, 'base line', {
+      fill: colors.muted, 'text-anchor': 'end', 'class': 'index-baseline-label',
+      stroke: colors.bg, 'stroke-width': 3, 'stroke-linejoin': 'round',
+      'paint-order': 'stroke', 'pointer-events': 'none',
+    });
     choose(svg, width, height, (px, py) => {
       if (px < left || px > right || py < top || py > bottom) return null;
       const index = clamp(Math.round((px - left) / (right - left) * (data.length - 1)), 0, data.length - 1);

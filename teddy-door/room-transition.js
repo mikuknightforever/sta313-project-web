@@ -4,7 +4,7 @@
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const scene = document.getElementById("stage");
   const media = document.getElementById("media-frame");
-  const controls = [...scene.querySelectorAll(".topbar, .navigation, .chapter-invitation")];
+  const controls = [...scene.querySelectorAll(".topbar, .navigation")];
 
   // Normalized coordinates on the original Toronto film stills.
   const sceneProfiles = {
@@ -182,8 +182,136 @@
     );
   }
 
-  window.startRoomTransition = (dialog, entering, complete, { reader, ready = () => true } = {}) => {
+  function enterWindow(dialog, reader, ready, complete, unavailable) {
+    const source = [...media.querySelectorAll("video, img")]
+      .find(node => !node.hidden && (node.videoWidth || node.naturalWidth));
+    if (!source || !reader) return null;
+    const snapshot = document.createElement("canvas"), layer = document.createElement("canvas");
+    const sourceContext = snapshot.getContext("2d"), context = layer.getContext("2d");
+    if (!sourceContext || !context) return null;
+    snapshot.width = source.videoWidth || source.naturalWidth;
+    snapshot.height = source.videoHeight || source.naturalHeight;
+    try { sourceContext.drawImage(source, 0, 0); }
+    catch (_) { return null; }
+    layer.id = "q3-window-entry";
+    layer.setAttribute("aria-hidden", "true");
+    layer.style.cssText = "position:absolute;inset:0;z-index:6;width:100%;height:100%;pointer-events:none";
+    dialog.append(layer);
+    reader.dataset.filmEntry = "true";
+    delete reader.dataset.filmEntryReady;
+    dialog.dataset.narrativeTransition = "q3-window";
+    const background = getComputedStyle(document.body).backgroundColor;
+    const started = performance.now();
+    let request = 0, finished = false, waiting = 0, previous = started;
+    const loadingChrome = [];
+    const ease = value => { const t = Math.max(0, Math.min(1, value)); return t * t * (3 - 2 * t); };
+    const mix = (a, b, t) => a + (b - a) * t;
+    function cleanup() {
+      if (finished) return false;
+      finished = true;
+      cancelAnimationFrame(request);
+      dialog.removeEventListener("close", cancel);
+      reduced.removeEventListener("change", onMotion);
+      layer.remove();
+      loadingChrome.forEach(({node, position, zIndex, animation}) => {
+        animation.cancel(); node.style.position = position; node.style.zIndex = zIndex;
+      });
+      delete reader.dataset.filmEntry;
+      delete reader.dataset.filmEntryReady;
+      delete dialog.dataset.narrativeTransition;
+      return true;
+    }
+    function cancel() {
+      if (!cleanup()) return;
+      const flow = reader.contentWindow?.q3StoryFlow, state = flow?.getState();
+      // A cancelled shared shot has no standalone background to resume from.
+      // Restart just this short lead-in; preserve later sun/moon/chart progress.
+      if (state?.filmOpening && state.stage === "opening" && state.openingTime < 1200) flow.returnToWindow();
+    }
+    function finish() { if (cleanup()) complete(false); }
+    function onMotion() { if (reduced.matches) finish(); }
+    function draw(now) {
+      if (!dialog.open) { cancel(); return; }
+      const viewport = dialog.getBoundingClientRect(), bounds = media.getBoundingClientRect();
+      const ratio = Math.min(devicePixelRatio, 2);
+      const width = Math.round(viewport.width * ratio), height = Math.round(viewport.height * ratio);
+      if (layer.width !== width || layer.height !== height) { layer.width = width; layer.height = height; }
+      const child = reader.contentWindow, doc = reader.contentDocument;
+      const state = child?.q3StoryFlow?.getState();
+      const city = doc?.querySelector(".city");
+      const accepted = ready() && reader.dataset.filmEntryReady === "true";
+      const startedOpening = accepted && state?.stage === "opening";
+      const time = startedOpening ? state.openingTime : 0;
+      const waitingForAssets = !accepted || !city?.complete;
+      if (!document.hidden && waitingForAssets) waiting += Math.min(250, now - previous);
+      previous = now;
+      if (waiting > 1500 && !loadingChrome.length) {
+        // Slow loads retain the current film, but keep a visible way back.
+        for (const node of dialog.querySelectorAll(".chapter-reader-header, #chapter-reader-status")) {
+          const position = node.style.position, zIndex = node.style.zIndex;
+          if (getComputedStyle(node).position === "static") node.style.position = "relative";
+          node.style.zIndex = "7";
+          loadingChrome.push({node, position, zIndex,
+            animation: node.animate([{opacity: 0}, {opacity: 1}], {duration: 300, fill: "both"})});
+        }
+      }
+      if (waiting > 20000 || !dialog.querySelector("#retry-chapter")?.hidden) {
+        if (cleanup()) { complete(false); unavailable?.(); }
+        return;
+      }
+      if ((accepted && state && ["question", "charts", "transition"].includes(state.stage)) || time >= 1200) {
+        finish(); return;
+      }
+      const fit = Math.min(bounds.width / snapshot.width, bounds.height / snapshot.height);
+      const film = { x: bounds.left - viewport.left + (bounds.width - snapshot.width * fit) / 2,
+        y: bounds.top - viewport.top + (bounds.height - snapshot.height * fit) / 2, scale: fit };
+      let landing = film;
+      if (city?.naturalWidth) {
+        const frame = reader.getBoundingClientRect(), box = city.getBoundingClientRect();
+        const cityFit = Math.min(box.width / city.naturalWidth, box.height / city.naturalHeight);
+        const scene = doc.querySelector("#scene"), sceneBox = scene.getBoundingClientRect();
+        const finalScale = 1.45 / new DOMMatrixReadOnly(child.getComputedStyle(scene).transform).a;
+        const originX = sceneBox.left + sceneBox.width * .5;
+        const originY = sceneBox.top + sceneBox.height * .65;
+        const cityX = box.left + (box.width - city.naturalWidth * cityFit) / 2;
+        const cityY = box.bottom - city.naturalHeight * cityFit;
+        const x = frame.left - viewport.left + originX + (cityX - originX) * finalScale;
+        const y = frame.top - viewport.top + originY + (cityY - originY) * finalScale;
+        // Approximate the skyline anchor in the 1920×1080 film for the camera
+        // approach. The sequential dissolve does not assume matching artwork.
+        const filmScale = cityFit * finalScale / .65;
+        landing = { x: x - 307 * filmScale, y: y - 228 * filmScale,
+          scale: filmScale * 1920 / snapshot.width };
+      }
+      // These assets have different silhouettes. Dissolve into the existing sky
+      // before revealing the cutout, so two CN Towers never overlap.
+      const grow = ease(time / 1000), fade = ease((time - 650) / 350);
+      const scale = mix(film.scale, landing.scale, grow);
+      context.setTransform(ratio, 0, 0, ratio, 0, 0);
+      context.clearRect(0, 0, viewport.width, viewport.height);
+      context.fillStyle = background;
+      context.fillRect(0, 0, viewport.width, viewport.height);
+      context.drawImage(snapshot, mix(film.x, landing.x, grow), mix(film.y, landing.y, grow),
+        snapshot.width * scale, snapshot.height * scale);
+      layer.style.opacity = String(1 - fade);
+      layer.dataset.openingTime = String(time);
+      layer.dataset.scale = String(scale / fit);
+      request = requestAnimationFrame(draw);
+    }
+    dialog.addEventListener("close", cancel);
+    reduced.addEventListener("change", onMotion);
+    draw(started);
+    return { cancel, advance() {}, reverse: cancel };
+  }
+
+  window.startRoomTransition = (dialog, entering, complete, { reader, ready = () => true, entryEdge, unavailable } = {}) => {
     if (!dialog.animate || (reduced.matches && !["q1", "q2"].includes(dialog.dataset.chapter))) return null;
+    const freshWindow = entryEdge === "start" || entryEdge === "resume" &&
+      (!reader?.contentWindow?.q3StoryFlow || reader.contentWindow.q3StoryFlow.getState().stage === "window");
+    if (entering && !reduced.matches && dialog.dataset.chapter === "q3" && freshWindow) {
+      const windowEntry = enterWindow(dialog, reader, ready, complete, unavailable);
+      if (windowEntry) return windowEntry;
+    }
     const simple = reduced.matches;
     const profile = sceneProfiles[dialog.dataset.chapter];
     const spatial = !simple && profile && profile.transitionType.some(type => ["object-zoom", "shared-element", "paper-reveal", "portrait-reveal", "page-turn", "light-reveal", "path-reveal"].includes(type)) && supportsSpatial() && (!entering || profile.reverseTransition);
